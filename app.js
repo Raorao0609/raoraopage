@@ -83,28 +83,26 @@ function renderStage(){
 
 function pointerSelect(e,item){
   e.preventDefault(); e.stopPropagation();
-  const targetUid=item.uid;
-  if(activeMode==="select" && selected!==targetUid){
-    selected=targetUid;
-  }else if(activeMode==="select" && selected===targetUid){
-    const candidates=itemsUnderPoint(e.clientX,e.clientY);
-    if(candidates.length>1){
-      const sig=candidates.map(i=>i.uid).join("|");
-      if(clickCycle.signature!==sig){clickCycle={signature:sig,index:0};}
-      else clickCycle.index=(clickCycle.index+1)%candidates.length;
-      selected=candidates[clickCycle.index].uid;
-    }
+  const candidates=itemsUnderPoint(e.clientX,e.clientY);
+  if(activeMode==="select" && candidates.length>1){
+    const sig=candidates.map(i=>i.uid).join("|");
+    if(clickCycle.signature!==sig || selected!==candidates[clickCycle.index]?.uid){clickCycle={signature:sig,index:Math.max(0,candidates.findIndex(i=>i.uid===selected))};}
+    else clickCycle.index=(clickCycle.index+1)%candidates.length;
+    selected=candidates[clickCycle.index].uid;
   }else{
-    selected=targetUid;
+    selected=item.uid;
+    clickCycle={signature:"",index:0};
   }
   renderStage();
   if(activeMode!=="select") dragItem(e,state.items.find(i=>i.uid===selected));
 }
 
 function itemsUnderPoint(cx,cy){
-  const stage=$("#stage").getBoundingClientRect();
-  const x=(cx-stage.left)/stage.width*100, y=(cy-stage.top)/stage.height*100;
-  return [...state.items].filter(i=>Math.abs(i.x-x)<12 && Math.abs(i.y-y)<12).sort((a,b)=>b.z-a.z);
+  return document.elementsFromPoint(cx,cy)
+    .filter(el=>el.classList?.contains("stage-item"))
+    .map(el=>state.items.find(i=>i.uid===el.dataset.uid))
+    .filter(Boolean)
+    .sort((a,b)=>b.z-a.z);
 }
 
 function dragItem(e,item){
@@ -133,13 +131,26 @@ function renderControls(){
 
 function renderLayers(){
   const box=$("#layerStack"); box.innerHTML="";
-  [...state.items].sort((a,b)=>b.z-a.z).forEach(item=>{
+  const ordered=[...state.items].sort((a,b)=>b.z-a.z);
+  ordered.forEach((item,index)=>{
     const a=state.assets.find(x=>x.id===item.assetId); if(!a)return;
     const row=document.createElement("div"); row.className="layer-row"+(item.uid===selected?" active":"");
-    row.innerHTML=`<span class="layer-dot"></span><span>${a.name}</span><span>#${item.z+1}</span>`;
-    row.onclick=()=>{selected=item.uid;renderStage();};
+    row.innerHTML=`<button class="layer-main" type="button"><span class="layer-dot"></span><span class="layer-name">${escapeHtml(a.name)}</span><span class="layer-number">#${item.z+1}</span></button><span class="layer-actions"><button class="layer-arrow" type="button" title="Move up one layer" ${index===0?'disabled':''}>↑</button><button class="layer-arrow" type="button" title="Move down one layer" ${index===ordered.length-1?'disabled':''}>↓</button></span>`;
+    row.querySelector('.layer-main').onclick=()=>{selected=item.uid;renderStage();};
+    const arrows=row.querySelectorAll('.layer-arrow');
+    arrows[0].onclick=(e)=>{e.stopPropagation();swapLayer(item.uid,1);};
+    arrows[1].onclick=(e)=>{e.stopPropagation();swapLayer(item.uid,-1);};
     box.appendChild(row);
   });
+}
+
+function swapLayer(uid,dir){
+  const ordered=[...state.items].sort((a,b)=>a.z-b.z);
+  const idx=ordered.findIndex(x=>x.uid===uid);
+  const target=idx+dir;
+  if(idx<0 || target<0 || target>=ordered.length)return;
+  const z=ordered[idx].z; ordered[idx].z=ordered[target].z; ordered[target].z=z;
+  normalizeLayers(); renderStage(); save();
 }
 
 function renderCollection(){
@@ -224,8 +235,17 @@ $("#stage").addEventListener("keydown",e=>{
   if(used){e.preventDefault();i.x=Math.max(1,Math.min(99,i.x));i.y=Math.max(2,Math.min(98,i.y));renderStage();save();}
 });
 
-$("#stage").addEventListener("click",e=>{if(e.target.id==="stage"){selected=null;renderStage();}});
-$("#closeCard").onclick=()=>$("#cardModal").classList.add("hidden");
+$("#stage").addEventListener("click",e=>{if(e.target.id==="stage"){selected=null;clickCycle={signature:"",index:0};renderStage();}});
+$("#cardModal").addEventListener("click",e=>{if(e.target.id==="cardModal"){$("#cardModal").classList.add("hidden");activeCollection=null;}});
+$("#keyModal").addEventListener("click",e=>{if(e.target.id==="keyModal")$("#keyModal").classList.add("hidden");});
+$(document).addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    $("#cardModal").classList.add("hidden");
+    $("#keyModal").classList.add("hidden");
+    activeCollection=null;
+  }
+});
+$("#closeCard").onclick=()=>{$("#cardModal").classList.add("hidden");activeCollection=null;};
 $("#saveName").onclick=()=>{if(activeCollection){activeCollection.name=$("#cardName").value.trim()||activeCollection.name;save();renderCollection();openCard(activeCollection);}};
 $("#deleteCard").onclick=()=>{if(!activeCollection)return;if(confirm("Delete this card from your collection?")){state.collections=state.collections.filter(c=>c.id!==activeCollection.id);save();activeCollection=null;$("#cardModal").classList.add("hidden");renderCollection();}};
 $("#downloadPdf").onclick=()=>window.print();

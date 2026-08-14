@@ -34,3 +34,19 @@ main{max-width:1500px;margin:auto;padding:38px 4vw 80px}
 @media(max-width:1100px){.studio-grid{grid-template-columns:220px minmax(0,1fr)}.right-panel{grid-column:1/-1;grid-template-columns:1fr 1fr}.stage{min-height:430px}}
 @media(max-width:760px){.topbar{padding:0 16px}.topbar nav{display:none}main{padding:24px 14px 50px}.studio-grid{display:block}.asset-panel{margin-bottom:14px}.right-panel{display:grid;grid-template-columns:1fr;margin-top:14px}.workbench-head{display:grid;grid-template-columns:1fr 1fr}.workbench-head>div:first-child{grid-column:1/-1}.tool-modes{grid-column:1/-1}.stage{height:110vw;min-height:380px}.collection-head{display:block}.collection-head h1{font-size:40px}.count-pill{display:inline-block;margin-top:12px}.key-row{display:block}.key-row button{width:100%;margin-top:8px}}
 @media print{body>*:not(#cardModal){display:none!important}#cardModal{display:block!important;position:static;background:white;padding:0}.modal-card{width:100%;box-shadow:none;padding:0}.close,.card-meta,.card-actions{display:none!important}.card-preview{height:90vh}}
+
+/* Flower Lab v5 refinements */
+.hero h1,.collection-head h1{font-family:"Noto Serif SC",serif;font-size:clamp(48px,7vw,92px);line-height:.94;font-weight:500;letter-spacing:-.06em}
+.hero h1 em,.collection-head h1 em{font-weight:600;color:#667c69}
+.collection-head h1{font-size:clamp(50px,7vw,88px)}
+.layer-help{font-size:10px;line-height:1.5;color:var(--muted);font-weight:600;margin:7px 0 8px}
+.layer-row{padding:0;overflow:hidden}
+.layer-main{display:flex;align-items:center;gap:7px;flex:1;min-width:0;border:0;background:none;padding:8px;cursor:pointer;font:inherit;text-align:left;color:inherit}
+.layer-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer-number{margin-left:auto;font-family:"DM Mono";font-size:8px;color:var(--muted)}
+.layer-actions{display:flex;gap:2px;padding:4px 5px 4px 0}
+.layer-arrow{border:1px solid var(--line);background:#fff;border-radius:6px;width:25px;height:24px;cursor:pointer;font-weight:800;line-height:1}
+.layer-arrow:disabled{opacity:.3;cursor:default}
+.layer-arrow:not(:disabled):hover{background:#ece9df}
+.modal{cursor:pointer}
+.modal-card,.key-modal{cursor:default}

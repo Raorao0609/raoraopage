@@ -1,16 +1,13 @@
-# Flower Lab v4
+# Flower Lab v5
 
 English-only static prototype for Raorao's personal site.
 
-## Included
-- Free vase positioning, scaling, rotation, flipping and layer control
-- Selection box and layer stack
-- Overlap selection cycling
-- Keyboard micro-movement: arrows = 1px, Shift + arrows = 10px
-- Direct snapshot cards: card artwork uses the exact saved workbench transforms
-- Editable card names, card deletion and print-to-PDF
-- Local Flower Lab Key UI, prepared for later cloud database authentication
-- Sample SVG assets that can be replaced with personal assets
+## v5 refinements
+- Restored the more editorial v3-style large hero and collection titles.
+- Layer Stack now has clear one-step up/down controls for precise layer ordering.
+- Overlapping assets use actual DOM hit-testing, making dense selections more precise.
+- Clicking the dimmed area outside a card closes the card modal; Escape also closes modals.
+- Finished cards continue to use a direct snapshot of the arrangement data without beautifying or re-layout.
 
-## Important
-This version uses browser localStorage. Cross-device synchronization requires connecting the key to a cloud database/authentication service.
+## Publish
+Keep `index.html`, `styles.css`, `app.js`, and `assets/` in the repository root.
