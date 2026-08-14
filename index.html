@@ -3,28 +3,232 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Flower Lab</title>
+  <title>Raorao Studio — Personal Website</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-mark">✦</span>
-      <span><strong>FLOWER LAB</strong><small>RAORAO STUDIO</small></span>
-    </a>
-    <nav>
-      <button class="nav-btn active" data-view="studio">STUDIO</button>
-      <button class="nav-btn" data-view="collection">COLLECTION</button>
-    </nav>
-    <button id="keyBtn" class="sync-pill">LAB KEY</button>
-  </header>
 
-  <main>
-    <section id="studioView" class="view active">
+<header class="topbar">
+  <a class="brand" href="#" data-site-view="home" aria-label="Raorao Studio home">
+    <span class="brand-mark">✦</span>
+    <span><strong>RAORAO STUDIO</strong><small>DESIGN · EXPERIMENT · PLAY</small></span>
+  </a>
+
+  <nav class="site-nav" aria-label="Main navigation">
+    <button class="site-nav-btn active" data-site-view="home">HOME</button>
+    <button class="site-nav-btn" data-site-view="work">WORK</button>
+    <button class="site-nav-btn" data-site-view="ideas">IDEAS</button>
+    <button class="site-nav-btn" data-site-view="about">ABOUT</button>
+  </nav>
+
+  <button id="siteKeyBtn" class="sync-pill">LAB KEY</button>
+</header>
+
+<main class="site-shell">
+
+  <!-- HOME -->
+  <section id="homeView" class="site-view active">
+    <section class="home-hero">
+      <div class="hero-index">01 / 04</div>
+      <div class="hero-copy">
+        <p class="eyebrow">RAORAO STUDIO · PERSONAL WEBSITE</p>
+        <h1>I make<br><em>things</em><br>that move.</h1>
+        <p class="hero-intro">
+          A small digital studio for visual experiments, interactive ideas,
+          playful tools and things I simply wanted to make.
+        </p>
+      </div>
+      <div class="hero-note">
+        <span>DESIGNER</span>
+        <span>CREATIVE TECHNOLOGIST</span>
+        <span>VISUAL EXPERIMENTER</span>
+      </div>
+      <a class="scroll-cue" href="#wildIdeas">SCROLL TO EXPLORE <span>↓</span></a>
+    </section>
+
+    <section class="statement-section">
+      <p class="eyebrow">A PERSONAL ARCHIVE</p>
+      <h2>Not everything needs<br><em>a reason to exist.</em></h2>
+      <p>Some things start as a sketch, a gesture, a material, a strange thought — and become something worth keeping.</p>
+    </section>
+
+    <section id="wildIdeas" class="ideas-section">
+      <div class="section-kicker">
+        <span>02 / 04</span>
+        <span>EXPERIMENTS</span>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MY WILD IDEAS</p>
+          <h2>My Wild<br><em>Ideas.</em></h2>
+        </div>
+        <p class="section-description">Small experiments, unexpected interactions, and unfinished thoughts that turned into real things.</p>
+      </div>
+
+      <div class="idea-feature" data-open-flowerlab>
+        <div class="idea-art">
+          <div class="idea-art-label">01</div>
+          <div class="idea-flower">
+            <div class="idea-petal p1"></div><div class="idea-petal p2"></div>
+            <div class="idea-petal p3"></div><div class="idea-petal p4"></div>
+            <div class="idea-center"></div>
+            <div class="idea-stem"></div>
+            <div class="idea-vase"></div>
+          </div>
+          <span class="idea-art-caption">INTERACTIVE COMPOSITION</span>
+        </div>
+        <div class="idea-feature-copy">
+          <p class="eyebrow">INTERACTIVE EXPERIMENT · 2026</p>
+          <h3>Flower<br><em>Lab.</em></h3>
+          <p>A playful digital workbench for arranging flowers, leaves and vases, then turning each composition into a collectible visual card.</p>
+          <button class="text-link" data-open-flowerlab>EXPLORE FLOWER LAB <span>↗</span></button>
+        </div>
+      </div>
+
+      <div class="idea-grid">
+        <article class="idea-card">
+          <span class="idea-number">02</span>
+          <p class="eyebrow">GESTURE STUDY</p>
+          <h3>Fingertip<br><em>Bloom.</em></h3>
+          <p>A gesture-based interaction where a fingertip becomes a growing flower.</p>
+          <span class="coming">IN PROGRESS</span>
+        </article>
+        <article class="idea-card">
+          <span class="idea-number">03</span>
+          <p class="eyebrow">LIGHT OBJECT</p>
+          <h3>Horse<br><em>Lantern.</em></h3>
+          <p>A paper-cut light object exploring movement, pattern and a contemporary visual language.</p>
+          <span class="coming">SELECTED WORK</span>
+        </article>
+        <article class="idea-card idea-card-empty">
+          <span class="idea-number">04</span>
+          <p class="eyebrow">NEXT EXPERIMENT</p>
+          <h3>More<br><em>to come.</em></h3>
+          <p>The archive stays open.</p>
+          <span class="coming">OPEN SPACE</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-about-preview">
+      <div class="section-kicker"><span>03 / 04</span><span>ABOUT</span></div>
+      <div class="about-preview-grid">
+        <h2>A little<br><em>about me.</em></h2>
+        <div>
+          <p class="eyebrow">RAORAO</p>
+          <p>I like making visual things that feel calm, tactile and a little unexpected — from physical objects to small interactive worlds.</p>
+          <button class="text-link" data-site-view="about">READ MORE <span>↗</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-footer-cta">
+      <p class="eyebrow">04 / 04 · KEEP EXPLORING</p>
+      <h2>Let's make<br><em>something strange.</em></h2>
+      <button class="outline-link" data-site-view="ideas">VIEW THE IDEAS <span>↗</span></button>
+    </section>
+  </section>
+
+  <!-- WORK -->
+  <section id="workView" class="site-view">
+    <div class="page-hero">
+      <p class="eyebrow">SELECTED WORK</p>
+      <h1>Things I<br><em>made.</em></h1>
+      <p>Selected visual and interactive projects from the studio.</p>
+    </div>
+    <div class="work-list">
+      <button class="work-row" data-open-flowerlab>
+        <span class="work-num">01</span>
+        <span class="work-name">Flower Lab</span>
+        <span class="work-type">INTERACTIVE TOOL</span>
+        <span class="work-arrow">↗</span>
+      </button>
+      <div class="work-row static-row">
+        <span class="work-num">02</span>
+        <span class="work-name">Horse Lantern</span>
+        <span class="work-type">OBJECT · PACKAGING</span>
+        <span class="work-arrow">—</span>
+      </div>
+      <div class="work-row static-row">
+        <span class="work-num">03</span>
+        <span class="work-name">Fingertip Bloom</span>
+        <span class="work-type">INTERACTION STUDY</span>
+        <span class="work-arrow">—</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- IDEAS -->
+  <section id="ideasView" class="site-view">
+    <div class="page-hero">
+      <p class="eyebrow">THE EXPERIMENT ARCHIVE</p>
+      <h1>My Wild<br><em>Ideas.</em></h1>
+      <p>A growing collection of experiments, studies and playful prototypes.</p>
+    </div>
+    <div class="archive-grid">
+      <article class="archive-card featured" data-open-flowerlab>
+        <div class="archive-art mini-flower-art"></div>
+        <div class="archive-meta"><span>01 · 2026</span><span>INTERACTIVE</span></div>
+        <h2>Flower Lab.</h2>
+        <p>Arrange, refine, save.</p>
+        <button class="text-link">OPEN LAB <span>↗</span></button>
+      </article>
+      <article class="archive-card">
+        <div class="archive-placeholder">02</div>
+        <div class="archive-meta"><span>02 · 2026</span><span>GESTURE</span></div>
+        <h2>Fingertip Bloom.</h2>
+        <p>Touch becomes growth.</p>
+        <span class="coming">IN PROGRESS</span>
+      </article>
+      <article class="archive-card">
+        <div class="archive-placeholder">03</div>
+        <div class="archive-meta"><span>03 · 2026</span><span>OBJECT</span></div>
+        <h2>Horse Lantern.</h2>
+        <p>Light, paper and motion.</p>
+        <span class="coming">SELECTED WORK</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="aboutView" class="site-view">
+    <div class="page-hero">
+      <p class="eyebrow">RAORAO STUDIO</p>
+      <h1>A little<br><em>about me.</em></h1>
+    </div>
+    <div class="about-page-grid">
+      <div class="about-large">I make visual experiences, physical objects and small interactive experiments.</div>
+      <div class="about-copy">
+        <p>I am interested in the space between design and play — where a visual idea can become a tool, a gesture can become an interaction, and a simple object can become a story.</p>
+        <p>This website is an evolving archive of those ideas.</p>
+        <div class="about-tags">
+          <span>VISUAL DESIGN</span><span>INTERACTION</span><span>CREATIVE TECHNOLOGY</span><span>OBJECTS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOWER LAB -->
+  <section id="flowerLabView" class="site-view">
+    <div class="lab-topline">
+      <button class="back-home" data-site-view="home">← BACK TO RAORAO STUDIO</button>
+      <div class="lab-brand"><strong>FLOWER LAB</strong><small>RAORAO STUDIO · INTERACTIVE EXPERIMENT</small></div>
+      <button id="keyBtn" class="sync-pill">LAB KEY</button>
+    </div>
+
+    <div class="lab-nav">
+      <button class="lab-nav-btn active" data-lab-view="studio">STUDIO</button>
+      <button class="lab-nav-btn" data-lab-view="collection">COLLECTION</button>
+    </div>
+
+    <section id="studioView" class="lab-view active">
       <div class="hero">
         <div>
           <p class="eyebrow">DIGITAL FLOWER EXPERIMENT</p>
-          <h1>Build your<br><em>own bouquet.</em></h1>
+          <h2>Build your<br><em>own bouquet.</em></h2>
           <p class="intro">Choose a vase, flowers and leaves. Place them freely, refine the composition, then save the exact arrangement as a collectible card.</p>
         </div>
       </div>
@@ -38,8 +242,7 @@
             <button class="tab" data-cat="vase">VASES</button>
           </div>
           <div id="assetGrid" class="asset-grid"></div>
-          <label class="upload-btn">
-            + UPLOAD ASSET
+          <label class="upload-btn">+ UPLOAD ASSET
             <input id="assetUpload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden>
           </label>
         </aside>
@@ -48,7 +251,7 @@
           <div class="workbench-head">
             <div>
               <p class="eyebrow">WORKBENCH</p>
-              <h2>Compose freely</h2>
+              <h3>Compose freely</h3>
             </div>
             <div class="tool-modes">
               <button class="mode active" data-mode="select">SELECT</button>
@@ -67,8 +270,7 @@
             </div>
             <div class="vase-guide"><span>VASE PLACEMENT GUIDE</span></div>
           </div>
-
-          <div class="stage-help">Click overlapping assets repeatedly to cycle through them. Use arrow keys for 1px movement and Shift + arrows for 10px.</div>
+          <div class="stage-help">Click overlapping assets repeatedly to cycle through them. Use arrow keys for fine movement.</div>
         </section>
 
         <aside class="right-panel">
@@ -94,61 +296,65 @@
 
           <section class="panel layer-panel">
             <div class="panel-title">LAYER STACK</div>
-            <p class="layer-help">Select an item, then use the arrows to move it one layer at a time.</p>
+            <p class="layer-help">#1 is the top layer. Select an item, then use the arrows to move it one layer at a time.</p>
             <div id="layerStack" class="layer-stack"></div>
           </section>
         </aside>
       </div>
     </section>
 
-    <section id="collectionView" class="view">
+    <section id="collectionView" class="lab-view">
       <div class="collection-head">
         <div>
           <p class="eyebrow">COLLECTION</p>
-          <h1>My <em>Collection.</em></h1>
+          <h2>My <em>Collection.</em></h2>
           <p>Every card is a direct visual snapshot of the finished workbench arrangement.</p>
         </div>
         <span id="collectionCount" class="count-pill">0 CARDS</span>
       </div>
       <div id="collectionGrid" class="collection-grid"></div>
     </section>
-  </main>
+  </section>
+</main>
 
-  <div id="cardModal" class="modal hidden">
-    <div class="modal-card">
-      <button id="closeCard" class="close">×</button>
-      <div id="cardPreview" class="card-preview"></div>
-      <div class="card-meta">
-        <input id="cardName" class="name-input">
-        <div class="card-date" id="cardDate"></div>
-      </div>
-      <div class="card-actions">
-        <button id="saveName" class="finish-btn">SAVE NAME</button>
-        <button id="downloadPdf" class="ghost-btn">PDF</button>
-        <button id="deleteCard" class="danger-btn">DELETE CARD</button>
-      </div>
+<!-- Card modal -->
+<div id="cardModal" class="modal hidden" aria-hidden="true">
+  <div class="modal-card">
+    <button id="closeCard" class="close" aria-label="Close">×</button>
+    <div id="cardPreview" class="card-preview"></div>
+    <div class="card-meta">
+      <input id="cardName" class="name-input" aria-label="Card name">
+      <div class="card-date" id="cardDate"></div>
+    </div>
+    <div class="card-actions">
+      <button id="saveName" class="finish-btn">SAVE NAME</button>
+      <button id="downloadImage" class="ghost-btn">DOWNLOAD IMAGE</button>
+      <button id="downloadPdf" class="ghost-btn">DOWNLOAD PDF</button>
+      <button id="deleteCard" class="danger-btn">DELETE CARD</button>
     </div>
   </div>
+</div>
 
-  <div id="keyModal" class="modal hidden">
-    <div class="key-modal">
-      <button id="closeKey" class="close">×</button>
-      <p class="eyebrow">PERSONAL LAB SPACE</p>
-      <h2>FLOWER LAB KEY</h2>
-      <p class="key-copy">Use one key to identify your lab. Cloud synchronization can be connected later without changing the artwork data model.</p>
-      <div class="key-display" id="keyDisplay">LOCAL-ONLY</div>
-      <div class="key-row">
-        <input id="keyInput" placeholder="ENTER YOUR KEY" autocomplete="off">
-        <button id="enterKey" class="finish-btn">ENTER LAB</button>
-      </div>
-      <div class="key-actions">
-        <button id="newKey" class="ghost-btn">CREATE NEW KEY</button>
-        <button id="copyKey" class="ghost-btn">COPY KEY</button>
-      </div>
-      <p id="keyStatus" class="key-status"></p>
+<!-- Lab key modal -->
+<div id="keyModal" class="modal hidden" aria-hidden="true">
+  <div class="key-modal">
+    <button id="closeKey" class="close" aria-label="Close">×</button>
+    <p class="eyebrow">PERSONAL LAB SPACE</p>
+    <h2>FLOWER LAB KEY</h2>
+    <p class="key-copy">Use one key to identify your lab. The current prototype keeps the key and artwork data locally on this device.</p>
+    <div class="key-display" id="keyDisplay">NO KEY YET</div>
+    <div class="key-row">
+      <input id="keyInput" placeholder="ENTER YOUR KEY" autocomplete="off">
+      <button id="enterKey" class="finish-btn">ENTER LAB</button>
     </div>
+    <div class="key-actions">
+      <button id="newKey" class="ghost-btn">CREATE NEW KEY</button>
+      <button id="copyKey" class="ghost-btn">COPY KEY</button>
+    </div>
+    <p id="keyStatus" class="key-status"></p>
   </div>
+</div>
 
-  <script src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

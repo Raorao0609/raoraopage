@@ -1,13 +1,35 @@
-# Flower Lab v5
+# Raorao Studio — v6
 
-English-only static prototype for Raorao's personal site.
+Pure-English personal website + Flower Lab.
 
-## v5 refinements
-- Restored the more editorial v3-style large hero and collection titles.
-- Layer Stack now has clear one-step up/down controls for precise layer ordering.
-- Overlapping assets use actual DOM hit-testing, making dense selections more precise.
-- Clicking the dimmed area outside a card closes the card modal; Escape also closes modals.
-- Finished cards continue to use a direct snapshot of the arrangement data without beautifying or re-layout.
+## V6 structure
 
-## Publish
-Keep `index.html`, `styles.css`, `app.js`, and `assets/` in the repository root.
+- Home: editorial personal homepage
+- Work: selected work
+- Ideas: **My Wild Ideas**
+- About: short personal introduction
+- Flower Lab: interactive flower composition tool
+- Collection: saved arrangement cards
+
+## Flower Lab fixes
+
+- Layer Stack now displays **#1 as the top layer**
+- Up/down controls actually reorder the layer
+- Lab Key opens reliably
+- Clicking anywhere outside the white modal closes it
+- Card image can be downloaded as PNG
+- Card PDF can be downloaded directly; if the PDF library is unavailable, the browser print dialog is used as a fallback
+
+## Keep your existing assets
+
+This v6 package intentionally does not replace the existing `assets/` folder. Keep the current repository's:
+
+- `assets/flowers/`
+- `assets/leaves/`
+- `assets/vases/`
+
+and replace only `index.html`, `app.js`, and `styles.css`.
+
+## Local data
+
+Flower Lab still uses browser `localStorage` for collections, uploaded assets and the Lab Key.
