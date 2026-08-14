@@ -13,11 +13,22 @@ const defaultAssets = [
   {id:"vase02",cat:"vase",name:"Round Vase",src:"assets/vases/vase02.svg"}
 ];
 
+function readLocalJSON(key,fallback){
+  try{
+    const raw=localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(err){
+    console.warn(`Resetting invalid local data for ${key}.`,err);
+    localStorage.removeItem(key);
+    return fallback;
+  }
+}
+
 const state = {
   assets:[...defaultAssets],
   items:[],
-  collections:JSON.parse(localStorage.getItem("flowerLab.collections") || "[]"),
-  customAssets:JSON.parse(localStorage.getItem("flowerLab.assets") || "[]"),
+  collections:readLocalJSON("flowerLab.collections",[]),
+  customAssets:readLocalJSON("flowerLab.assets",[]),
   labKey:localStorage.getItem("flowerLab.key") || "",
   activeCat:"flower"
 };
@@ -82,12 +93,22 @@ $$("[data-site-view]").forEach(btn=>{
   });
 });
 
-$$("[data-open-flowerlab]").forEach(btn=>{
-  btn.addEventListener("click",e=>{
-    e.preventDefault();
-    setSiteView("flowerlab");
-    showLabView("studio");
-  });
+function openFlowerLab(e){
+  if(e) e.preventDefault();
+  setSiteView("flowerlab");
+  showLabView("studio");
+}
+
+$$('[data-open-flowerlab]').forEach(btn=>{
+  btn.addEventListener("click",openFlowerLab);
+});
+
+// Delegated fallback: keeps Flower Lab links working even if the homepage is re-rendered.
+document.addEventListener("click",e=>{
+  const trigger=e.target.closest?.('[data-open-flowerlab]');
+  if(trigger){
+    openFlowerLab(e);
+  }
 });
 
 /* -----------------------------
