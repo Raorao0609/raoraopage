@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flower Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">✦</span>
+      <span><strong>FLOWER LAB</strong><small>RAORAO STUDIO</small></span>
+    </a>
+    <nav>
+      <button class="nav-btn active" data-view="studio">STUDIO</button>
+      <button class="nav-btn" data-view="collection">COLLECTION</button>
+    </nav>
+    <button id="keyBtn" class="sync-pill">LAB KEY</button>
+  </header>
+
+  <main>
+    <section id="studioView" class="view active">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">DIGITAL FLOWER EXPERIMENT</p>
+          <h1>Build your own arrangement.</h1>
+          <p class="intro">Choose a vase, flowers and leaves. Place them freely, refine the composition, then save the exact arrangement as a collectible card.</p>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <aside class="asset-panel panel">
+          <div class="panel-title">ASSET LIBRARY</div>
+          <div class="tabs">
+            <button class="tab active" data-cat="flower">FLOWERS</button>
+            <button class="tab" data-cat="leaf">LEAVES</button>
+            <button class="tab" data-cat="vase">VASES</button>
+          </div>
+          <div id="assetGrid" class="asset-grid"></div>
+          <label class="upload-btn">
+            + UPLOAD ASSET
+            <input id="assetUpload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden>
+          </label>
+        </aside>
+
+        <section class="workbench-wrap">
+          <div class="workbench-head">
+            <div>
+              <p class="eyebrow">WORKBENCH</p>
+              <h2>Compose freely</h2>
+            </div>
+            <div class="tool-modes">
+              <button class="mode active" data-mode="select">SELECT</button>
+              <button class="mode" data-mode="move">MOVE</button>
+              <button class="mode" data-mode="rotate">ROTATE</button>
+              <button class="mode" data-mode="scale">SCALE</button>
+            </div>
+            <button id="clearBtn" class="ghost-btn">CLEAR</button>
+            <button id="finishBtn" class="finish-btn">FINISH ARRANGEMENT</button>
+          </div>
+
+          <div id="stage" class="stage" tabindex="0">
+            <div id="emptyHint" class="empty-hint">
+              <strong>START YOUR ARRANGEMENT</strong>
+              <span>Choose assets from the library.</span>
+            </div>
+            <div class="vase-guide"><span>VASE PLACEMENT GUIDE</span></div>
+          </div>
+
+          <div class="stage-help">Click overlapping assets repeatedly to cycle through them. Use arrow keys for 1px movement and Shift + arrows for 10px.</div>
+        </section>
+
+        <aside class="right-panel">
+          <section id="controlsPanel" class="panel controls-panel hidden">
+            <div class="panel-title">SELECTED ASSET</div>
+            <div id="selectedName" class="selected-name">—</div>
+            <label>Scale <output id="scaleOut">100%</output>
+              <input id="scaleRange" type="range" min=".2" max="2.5" step=".01" value="1">
+            </label>
+            <label>Rotation <output id="rotateOut">0°</output>
+              <input id="rotateRange" type="range" min="-180" max="180" step="1" value="0">
+            </label>
+            <div class="button-row">
+              <button id="flipH" class="mini-btn">FLIP H</button>
+              <button id="flipV" class="mini-btn">FLIP V</button>
+            </div>
+            <div class="button-row">
+              <button id="bringFront" class="mini-btn">BRING FRONT</button>
+              <button id="bringBack" class="mini-btn">SEND BACK</button>
+            </div>
+            <button id="deleteSelected" class="danger-btn">DELETE SELECTED</button>
+          </section>
+
+          <section class="panel layer-panel">
+            <div class="panel-title">LAYER STACK</div>
+            <div id="layerStack" class="layer-stack"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="collectionView" class="view">
+      <div class="collection-head">
+        <div>
+          <p class="eyebrow">COLLECTION</p>
+          <h1>Your flower cards.</h1>
+          <p>Every card is a direct visual snapshot of the finished workbench arrangement.</p>
+        </div>
+        <span id="collectionCount" class="count-pill">0 CARDS</span>
+      </div>
+      <div id="collectionGrid" class="collection-grid"></div>
+    </section>
+  </main>
+
+  <div id="cardModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeCard" class="close">×</button>
+      <div id="cardPreview" class="card-preview"></div>
+      <div class="card-meta">
+        <input id="cardName" class="name-input">
+        <div class="card-date" id="cardDate"></div>
+      </div>
+      <div class="card-actions">
+        <button id="saveName" class="finish-btn">SAVE NAME</button>
+        <button id="downloadPdf" class="ghost-btn">PDF</button>
+        <button id="deleteCard" class="danger-btn">DELETE CARD</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="keyModal" class="modal hidden">
+    <div class="key-modal">
+      <button id="closeKey" class="close">×</button>
+      <p class="eyebrow">PERSONAL LAB SPACE</p>
+      <h2>FLOWER LAB KEY</h2>
+      <p class="key-copy">Use one key to identify your lab. Cloud synchronization can be connected later without changing the artwork data model.</p>
+      <div class="key-display" id="keyDisplay">LOCAL-ONLY</div>
+      <div class="key-row">
+        <input id="keyInput" placeholder="ENTER YOUR KEY" autocomplete="off">
+        <button id="enterKey" class="finish-btn">ENTER LAB</button>
+      </div>
+      <div class="key-actions">
+        <button id="newKey" class="ghost-btn">CREATE NEW KEY</button>
+        <button id="copyKey" class="ghost-btn">COPY KEY</button>
+      </div>
+      <p id="keyStatus" class="key-status"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
