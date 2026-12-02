@@ -1,157 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Flower Lab</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rao Rao — Design Portfolio</title>
+<style>
+:root{--paper:#f6f5f0;--ink:#17221f;--muted:#4e5e55;--line:#b8c0b6;--serif:"Baskerville","Times New Roman",serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}a{color:inherit;text-underline-offset:.28em}a:focus-visible{outline:2px solid #305d83;outline-offset:5px}
+header,main,footer{width:min(1260px,calc(100% - 96px));margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);color:var(--muted)}.brand{font-family:var(--serif);font-weight:600;font-size:24px;text-decoration:none}
+.hero{position:relative;padding:clamp(46px,8vw,108px) 0}.hero h1,h2,h3,p{margin:0}.hero h1,h2,h3{font-family:var(--serif);font-weight:400}.hero h1{font-size:clamp(60px,16vw,224px);letter-spacing:-.075em;line-height:.9}.hero h1{color:#34554b}.hero .label{margin:22px 0 0;color:var(--ink);font:italic clamp(24px,4vw,44px)/1.15 var(--serif)}.hero p{color:var(--muted);max-width:38ch;margin:24px 0 21px}.button{display:inline-block;padding:10px 17px;border:1px solid var(--ink);text-decoration:none}.button:hover{background:var(--ink);color:var(--paper)}
+
+.work{border-top:1px solid var(--line);padding:22px 0 60px;scroll-margin-top:18px}.work h2{font-size:clamp(36px,5vw,60px);line-height:1.05;letter-spacing:-.035em;margin-bottom:22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.card{display:block;text-decoration:none}.card:hover h3{text-decoration:underline;text-decoration-thickness:1px}.tile{position:relative;display:grid;place-items:center;overflow:hidden;min-height:clamp(135px,21vw,250px);background:#d8e1d1;color:#244939;font:italic clamp(38px,5.6vw,85px)/1 var(--serif);letter-spacing:-.065em}.tile::after{content:"";position:absolute;inset:10px;border:1px solid currentColor;opacity:.24;pointer-events:none}.blue{background:linear-gradient(126deg,#162844,#294a75 63%,#587b9f);color:#f3f3ea}.meta{padding:12px 0;border-bottom:1px solid var(--line)}h3{font-size:clamp(23px,3vw,33px);line-height:1.2}.meta p{color:var(--muted);margin-top:4px}
+@media(max-width:720px){header,main,footer{width:calc(100% - 36px)}.grid{grid-template-columns:1fr}.work{padding-bottom:36px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-mark">✦</span>
-      <span><strong>FLOWER LAB</strong><small>RAORAO STUDIO</small></span>
-    </a>
-    <nav>
-      <button class="nav-btn active" data-view="studio">STUDIO</button>
-      <button class="nav-btn" data-view="collection">COLLECTION</button>
-    </nav>
-    <button id="keyBtn" class="sync-pill">LAB KEY</button>
-  </header>
-
-  <main>
-    <section id="studioView" class="view active">
-      <div class="hero">
-        <div>
-          <p class="eyebrow">DIGITAL FLOWER EXPERIMENT</p>
-          <h1>Build your<br><em>own bouquet.</em></h1>
-          <p class="intro">Choose a vase, flowers and leaves. Place them freely, refine the composition, then save the exact arrangement as a collectible card.</p>
-        </div>
-      </div>
-
-      <div class="studio-grid">
-        <aside class="asset-panel panel">
-          <div class="panel-title">ASSET LIBRARY</div>
-          <div class="tabs">
-            <button class="tab active" data-cat="flower">FLOWERS</button>
-            <button class="tab" data-cat="leaf">LEAVES</button>
-            <button class="tab" data-cat="vase">VASES</button>
-          </div>
-          <div id="assetGrid" class="asset-grid"></div>
-          <label class="upload-btn">
-            + UPLOAD ASSET
-            <input id="assetUpload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden>
-          </label>
-        </aside>
-
-        <section class="workbench-wrap">
-          <div class="workbench-head">
-            <div>
-              <p class="eyebrow">WORKBENCH</p>
-              <h2>Compose freely</h2>
-            </div>
-            <div class="tool-modes">
-              <button class="mode active" data-mode="select">SELECT</button>
-              <button class="mode" data-mode="move">MOVE</button>
-              <button class="mode" data-mode="rotate">ROTATE</button>
-              <button class="mode" data-mode="scale">SCALE</button>
-            </div>
-            <button id="clearBtn" class="ghost-btn">CLEAR</button>
-            <button id="finishBtn" class="finish-btn">FINISH ARRANGEMENT</button>
-          </div>
-
-          <div id="stage" class="stage" tabindex="0">
-            <div id="emptyHint" class="empty-hint">
-              <strong>START YOUR ARRANGEMENT</strong>
-              <span>Choose assets from the library.</span>
-            </div>
-            <div class="vase-guide"><span>VASE PLACEMENT GUIDE</span></div>
-          </div>
-
-          <div class="stage-help">Click overlapping assets repeatedly to cycle through them. Use arrow keys for 1px movement and Shift + arrows for 10px.</div>
-        </section>
-
-        <aside class="right-panel">
-          <section id="controlsPanel" class="panel controls-panel hidden">
-            <div class="panel-title">SELECTED ASSET</div>
-            <div id="selectedName" class="selected-name">—</div>
-            <label>Scale <output id="scaleOut">100%</output>
-              <input id="scaleRange" type="range" min=".2" max="2.5" step=".01" value="1">
-            </label>
-            <label>Rotation <output id="rotateOut">0°</output>
-              <input id="rotateRange" type="range" min="-180" max="180" step="1" value="0">
-            </label>
-            <div class="button-row">
-              <button id="flipH" class="mini-btn">FLIP H</button>
-              <button id="flipV" class="mini-btn">FLIP V</button>
-            </div>
-            <div class="button-row">
-              <button id="bringFront" class="mini-btn">BRING FRONT</button>
-              <button id="bringBack" class="mini-btn">SEND BACK</button>
-            </div>
-            <button id="deleteSelected" class="danger-btn">DELETE SELECTED</button>
-          </section>
-
-          <section class="panel layer-panel">
-            <div class="panel-title">LAYER STACK</div>
-            <p class="layer-help">Select an item, then use the arrows to move it one layer at a time.</p>
-            <div id="layerStack" class="layer-stack"></div>
-          </section>
-        </aside>
-      </div>
-    </section>
-
-    <section id="collectionView" class="view">
-      <div class="collection-head">
-        <div>
-          <p class="eyebrow">COLLECTION</p>
-          <h1>My <em>Collection.</em></h1>
-          <p>Every card is a direct visual snapshot of the finished workbench arrangement.</p>
-        </div>
-        <span id="collectionCount" class="count-pill">0 CARDS</span>
-      </div>
-      <div id="collectionGrid" class="collection-grid"></div>
-    </section>
-  </main>
-
-  <div id="cardModal" class="modal hidden">
-    <div class="modal-card" role="dialog" aria-modal="true">
-      <button id="closeCard" class="close">×</button>
-      <div id="cardPreview" class="card-preview"></div>
-      <div class="card-meta">
-        <input id="cardName" class="name-input">
-        <div class="card-date" id="cardDate"></div>
-      </div>
-      <div class="card-actions">
-        <button id="saveName" class="finish-btn">SAVE NAME</button>
-        <button id="downloadImage" class="ghost-btn">DOWNLOAD IMAGE</button>
-        <button id="downloadPdf" class="ghost-btn">DOWNLOAD PDF</button>
-        <button id="deleteCard" class="danger-btn">DELETE CARD</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="keyModal" class="modal hidden">
-    <div class="key-modal">
-      <button id="closeKey" class="close">×</button>
-      <p class="eyebrow">PERSONAL LAB SPACE</p>
-      <h2>FLOWER LAB KEY</h2>
-      <p class="key-copy">Use one key to identify your lab. Cloud synchronization can be connected later without changing the artwork data model.</p>
-      <div class="key-display" id="keyDisplay">LOCAL-ONLY</div>
-      <div class="key-row">
-        <input id="keyInput" placeholder="ENTER YOUR KEY" autocomplete="off">
-        <button id="enterKey" class="finish-btn">ENTER LAB</button>
-      </div>
-      <div class="key-actions">
-        <button id="newKey" class="ghost-btn">CREATE NEW KEY</button>
-        <button id="copyKey" class="ghost-btn">COPY KEY</button>
-      </div>
-      <p id="keyStatus" class="key-status"></p>
-    </div>
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="app.js"></script>
+<body id="top">
+<header><a class="brand" href="#top">Rao Rao</a><a href="#work">Work</a></header>
+<main>
+<section class="hero" aria-labelledby="title">
+  <div><h1 id="title">Rao Rao</h1>
+  <p class="label">Design Portfolio</p>
+  <p>I design interactive experiences, graphics, and objects made by hand.</p>
+  <a class="button" href="#work">View projects</a></div>
+</section>
+<section id="work" class="work" aria-labelledby="work-title">
+<h2 id="work-title">Selected Work</h2>
+<div class="grid" style="grid-template-columns:minmax(0,680px)">
+  <a class="card" href="./blue/"><div class="tile blue" aria-hidden="true">Indigo</div><div class="meta"><h3>What Shade of Blue Today?</h3><p>Explore moods through indigo-dyed patterns.</p></div></a>
+</div>
+</section>
+</main>
+<footer><span>Rao Rao</span><a href="#top">Back to top</a></footer>
 </body>
 </html>
