@@ -26,6 +26,56 @@ html[data-workshop-input="keyboard"] #app h1[tabindex="-1"]:focus{outline:3px so
 .bound::before{top:0;transform-origin:top;transform:scaleY(calc(1 - var(--draw)))}
 .bound::after{left:0;transform-origin:right;transform:scaleX(calc(1 - var(--draw)))}
 .cordLoop{position:absolute;z-index:1;left:47%;top:45%;width:22%;height:12%;border:3px solid #e8d9b9;border-radius:70% 55% 65% 20%;background:transparent;transform-origin:left bottom;transform:translateY(-88%) rotate(-17deg) scaleY(calc(1 - var(--draw)));opacity:calc(1 - var(--draw))}
+
+.bubu-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.bubu-row h2{margin:0}
+.bubu-link{display:inline-flex;align-items:center;gap:.15rem;background:transparent;color:#264e74;border:0;padding:0 6px 0 0;font:inherit;font-size:.85rem;text-decoration:underline;text-underline-offset:.24em;cursor:pointer}
+.bubu-frame{display:inline-block;width:72px;aspect-ratio:6/5;position:relative;overflow:hidden;vertical-align:middle}
+.bubu-frame img{position:absolute;max-width:none;height:auto;display:block}
+.bubu-link .bubu-frame{animation:bubu-peek .8s ease-out both}
+@keyframes bubu-peek{0%{opacity:0;transform:translateY(6px) rotate(-7deg)}65%{opacity:1;transform:translateY(-2px) rotate(3deg)}100%{transform:none}}
+.bubu-dialog{box-sizing:border-box;width:min(340px,92vw);max-height:90dvh;overflow:auto;background:#fcf9f1;color:#213f5d;text-align:center;border:1px solid #9baeb9;border-radius:9px;padding:22px}
+.bubu-dialog::backdrop{background:#182f46a8}
+.bubu-dialog h2{font-size:1.3rem;margin:0}
+.bubu-dialog .bubu-frame{width:min(100%,264px)}
+.bubu-dialog p{margin:4px 0 16px}
+@media(prefers-reduced-motion:reduce){.bubu-link .bubu-frame{animation:none}}
+.bubu-frame[data-mood="放空"] img{width:104.568%;left:-2.284%;top:-15.392%}
+.bubu-frame[data-mood="疗愈"] img{width:93.921%;left:3.975%;top:-6.038%}
+.bubu-frame[data-mood="心动"] img{width:93.567%;left:4.037%;top:-5.827%}
+.bubu-frame[data-mood="社恐"] img{width:86.884%;left:7.144%;top:-2.213%}
+.bubu-frame[data-mood="焦虑"] img{width:93.744%;left:3.352%;top:-6.022%}
+.bubu-frame[data-mood="专注"] img{width:86.552%;left:7.587%;top:-2.221%}
+.bubu-frame[data-mood="上头"] img{width:105.164%;left:-1.660%;top:-14.407%}
+.bubu-frame[data-mood="摆烂"] img{width:120.449%;left:-10.326%;top:12.765%}
+
+.wishTitle .wish-bracket{color:#688499;font-weight:400}
+.bubu-dialog .portrait-stage{overflow:hidden;padding:16px 0 8px}
+.bubu-dialog .bubu-frame{transform-origin:50% 87%}
+@media(prefers-reduced-motion:no-preference){
+ .portrait-stage.play .bubu-frame{animation:var(--gesture) var(--duration,1.35s) ease-in-out 1 both}
+ .portrait-stage [data-mood="心动"]{--gesture:none}
+ .portrait-stage [data-mood="焦虑"]{--gesture:tremble}
+ .portrait-stage [data-mood="放空"]{--gesture:drift;--duration:3.2s}
+ .portrait-stage [data-mood="专注"]{--gesture:none}
+ .portrait-stage [data-mood="疗愈"]{--gesture:breathe;--duration:2.4s}
+ .portrait-stage [data-mood="上头"]{--gesture:hop;--duration:.95s}
+ .portrait-stage [data-mood="摆烂"]{--gesture:settle;--duration:1.7s}
+ .portrait-stage [data-mood="社恐"]{--gesture:peek;--duration:1.7s}
+}
+@keyframes tremble{0%,100%{transform:none}12%,36%{transform:translateX(-3px) rotate(-1deg)}24%,48%{transform:translateX(2px)}65%,76%{transform:translateY(1px)}}
+@keyframes drift{0%{transform:translateX(-9px)}48%,66%{transform:translateX(12px)}100%{transform:translateX(3px)}}
+@keyframes breathe{0%,100%{transform:none}48%{transform:scale(1.024,1.038)}}
+@keyframes hop{0%,100%{transform:none}20%{transform:scale(1.04,.94)}48%{transform:translateY(-14px) rotate(-3deg)}75%{transform:scale(1.03,.96)}88%{transform:translateY(-2px)}}
+@keyframes settle{from{transform:none}to{transform:translateY(4px) scale(1.035,.95)}}
+@keyframes peek{0%{transform:translateX(40%) rotate(7deg)}68%{transform:translateX(-2%) rotate(-3deg)}100%{transform:translateX(3%) rotate(1deg)}}
+
+@media(prefers-reduced-motion:no-preference){
+  .portrait-stage.play .pose-ready img:first-child{visibility:hidden}
+ .portrait-stage.play .pose-ready img.pose-strip{display:block;animation:poseFrames 1.65s steps(20,end) both}
+}
+.bubu-frame img.pose-strip{display:none;aspect-ratio:1;height:auto;object-fit:cover;object-position:center top}
+@keyframes poseFrames{from{object-position:center 0%}to{object-position:center 100%}}
 </style><header><div class=brand><i class=mark></i>蓝染心事</div><button id=restart>回到染坊</button></header><main id=app></main><footer>蓝染情绪方巾集　／　十三款布样</footer><script>
 const images=["assets/01.webp", "assets/02.webp", "assets/03.webp", "assets/04.webp", "assets/05.webp", "assets/06.webp", "assets/07.webp", "assets/08.webp", "assets/09.webp", "assets/10.webp", "assets/11.webp", "assets/12.webp", "assets/13.webp"];
 const groups=[
@@ -115,12 +165,55 @@ function texture(){
 }
 function blind(){random=true;id=1+Math.floor(Math.random()*13);g=groups.find(x=>x[2].includes(id));knot()}
 function knot(){screen(3,'慢慢抽出棉线',random?'今天偶遇的方巾就在布结里。':'布已经叠好。沿着棉线往右拉，让方巾慢慢展开。','<div class="bound" aria-hidden="true"><i class="cordLoop"></i></div>');let slider=el('input','',controls());slider.type='range';slider.min=0;slider.max=100;slider.value=0;slider.setAttribute('aria-label','向右抽出棉线');slider.oninput=()=>{document.querySelector('.bound').style.setProperty('--draw',Number(slider.value)/100);if(+slider.value===100)result()};button('点一下解结',result,'back');if(!random)button('调整扎结',texture,'back')}
+
+function showGuardian(mood){
+ const poses={心动:'抱着蓝染爱心，偷偷笑起来。',焦虑:'被绳结绕住了，额头冒出一滴汗。',放空:'软软地坐在云朵上，发一会儿呆。',专注:'摊开书本，认真写下眼前的想法。',疗愈:'闭上眼睛，把缝补好的爱心抱紧。',上头:'张开双手，开心得跳了起来。',摆烂:'把格纹毯子拉过来，软趴趴地躺一会儿。',社恐:'躲进蓝染布里，悄悄看一眼外面。'};
+ function portrait(parent){
+  const frame=el('span','bubu-frame',parent);
+  frame.dataset.mood=mood;
+  const img=el('img','',frame);
+  img.alt='';
+  img.src='assets/bubu/'+mood+'.webp';
+ }
+ const heading=el('h2','wishTitle',controls());
+ heading.innerHTML='<span class="wish-bracket">【</span>今日心情寄语<span class="wish-bracket">】</span>';
+ el('p','wish',controls()).textContent=wishes[id-1];
+ const row=el('div','bubu-row',controls());
+ const trigger=button('',async ()=>{
+  dialog.showModal();
+  try{await stage.querySelector('img').decode()}catch{return}
+  if(dialog.open)stage.classList.add('play');
+ },'bubu-link',row);
+ trigger.setAttribute('aria-haspopup','dialog');
+ trigger.setAttribute('aria-label','查看今日守护精灵：'+mood+'布布');
+ portrait(trigger);
+ el('span','',trigger).textContent='今日守护精灵 · '+mood+'布布 ›';
+ const dialog=el('dialog','bubu-dialog',controls());
+ dialog.setAttribute('aria-labelledby','bubu-name');
+ const title=el('h2','',dialog);
+ title.id='bubu-name';
+ title.textContent='蓝布布 · '+mood;
+ const stage=el('div','portrait-stage',dialog);
+ portrait(stage);
+ const spritePath={"专注": "assets/bubu/专注-motion.webp", "心动": "assets/bubu/心动-motion.webp"}[mood];
+ if(spritePath){
+  const frame=stage.querySelector('.bubu-frame');
+  const sprite=el('img','pose-strip',frame);
+  sprite.alt='';
+  sprite.src=spritePath;
+  sprite.decode().then(()=>frame.classList.add('pose-ready')).catch(()=>{});
+ }
+ el('p','',dialog).textContent=poses[mood];
+ button('回到方巾卡',()=>dialog.close(),'btn',dialog);
+ dialog.onclose=()=>{stage.classList.remove('play');trigger.focus({preventScroll:true})};
+}
+
 function result(){
  const picture=image(id,'square result',g[0]+' · '+names[id-1]);
  screen(4,names[id-1],details[id-1],picture+'<span class="tag">第 '+String(id).padStart(2,'0')+' 款</span>');
  app.querySelector('.cap').textContent='方巾卡 · 主情绪：'+g[0];
- el('h2','wishTitle',controls()).textContent='今日心情寄语';
- el('p','wish',controls()).textContent=wishes[id-1];
+ showGuardian(g[0]);
+
  const note=el('p','record',controls());
  note.textContent=random?'今日偶遇 · 随机抽到的方巾':['我的模拟染布记录','浸染 '+level+' 次',method,'「'+word+'」'+countKnots()+' 个扎结点'].join(' · ');
  compareTones();
