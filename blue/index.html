@@ -76,6 +76,11 @@ html[data-workshop-input="keyboard"] #app h1[tabindex="-1"]:focus{outline:3px so
 }
 .bubu-frame img.pose-strip{display:none;aspect-ratio:1;height:auto;object-fit:cover;object-position:center top}
 @keyframes poseFrames{from{object-position:center 0%}to{object-position:center 100%}}
+
+/* Touching the guardian card should not paint a second ring around its controls. */
+.bubu-link,.bubu-dialog button{-webkit-tap-highlight-color:transparent}
+html[data-workshop-input="pointer"] :is(.bubu-link,.bubu-dialog button):focus{outline:none}
+html[data-workshop-input="keyboard"] :is(.bubu-link,.bubu-dialog button):focus{outline:3px solid #bd621c;outline-offset:4px}
 </style><header><div class=brand><i class=mark></i>蓝染心事</div><button id=restart>回到染坊</button></header><main id=app></main><footer>蓝染情绪方巾集　／　十三款布样</footer><script>
 const images=["assets/01.webp", "assets/02.webp", "assets/03.webp", "assets/04.webp", "assets/05.webp", "assets/06.webp", "assets/07.webp", "assets/08.webp", "assets/09.webp", "assets/10.webp", "assets/11.webp", "assets/12.webp", "assets/13.webp"];
 const groups=[
