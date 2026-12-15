@@ -1,0 +1,59 @@
+flower.innerHTML=Array.from({length:6},(_,i)=>'<ellipse transform="rotate('+60*i+')" cy="-11" rx="8" ry="11" fill="#3874e7" stroke="none"/>').join('')+'<circle r="6" fill="#ffdf74" stroke="none"/>'
+;[day,night,sound,plus,minus,reset].forEach((b,i)=>{b.ariaLabel=b.title;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+['M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5L20 20M4 20l1.5-1.5m13-13L20 4','M21 14A9 9 0 0 1 10 3Q8 16 21 14Z','M9 17V6l11-3v12M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0','M5 12h14M12 5v14','M5 12h14','M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'][i]+'"/></svg>'})
+let audio,loop,i=0
+sound.onclick=()=>{if(loop){clearInterval(loop);loop=null;audio.close()}else{audio=new AudioContext;function note(){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=[392,493.88,587,740,659,587,440,329.63][i++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+2);o.connect(g).connect(audio.destination);o.start();o.stop(t+2)}note();loop=setInterval(note,620)}sound.classList.toggle("on",!!loop);sound.setAttribute("aria-pressed",!!loop)}
+day.onclick=()=>{document.body.classList.remove('dark');day.classList.add('on');night.classList.remove('on')}
+night.onclick=()=>{document.body.classList.add('dark');night.classList.add('on');day.classList.remove('on')}
+let zh=false,refreshRoom=()=>{}
+try{zh=localStorage.getItem('raorao-lang')==='zh'}catch{}
+const langParam=new URLSearchParams(location.search).get('lang')
+if(['en','zh'].includes(langParam)){zh=langParam==='zh';try{localStorage.setItem('raorao-lang',langParam);history.replaceState(null,'',location.pathname+location.hash)}catch{}}
+const tr=(en,cn)=>zh?cn:en
+function work(){
+return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="./blue/index.html?lang='+(zh?'zh':'en')+'" target="_blank" rel="noopener">'+tr('Explore Project ↗','进入体验 ↗')+'</a>']}
+function show(t,p,a=""){copy.innerHTML="<h2>"+t+"</h2><p>"+p+"</p>"+a;info.showModal()}
+function profile(){show(tr('Hi, I’m Raorao.','你好，我是饶娆。'),tr('I turn everyday feelings into things you can play with. My first project in this room is the indigo scarf on the wall.','我喜欢把日常里的小情绪做成可以玩的设计。房间里的第一件作品，是墙上那块蓝染方巾。'),'<em class="motto">'+tr('A room that grows with me.','一个随我一起生长的房间。')+'</em>')}
+function route(){
+const list=location.hash==='#works'
+if(info.open)info.close();if(!list)loadRoom()
+document.body.classList.toggle('list',list)
+for(let el of [worksTab,roomTab]){let active=(el===worksTab)===list;el.classList.toggle('on',active);el.setAttribute('aria-pressed',active)}
+document.title=(list?tr('Works | ','作品 | '):'')+tr('Raorao — Design Portfolio','饶娆 — 个人设计作品集')
+}
+function translate(){
+document.documentElement.lang=zh?'zh-CN':'en'
+images.forEach((img,i)=>img.alt=tr("View indigo textile ","放大查看蓝染纹样 ")+(i+1))
+document.querySelector('.brand small').textContent=tr('DESIGN PORTFOLIO','个人设计作品集')
+document.querySelector('.brand span').textContent=tr("Raorao's Room",'饶娆的小屋')
+lang.textContent=tr('中','EN')
+lang.title=tr('切换到中文','Switch to English')
+roomTab.textContent=tr('Room','小屋');worksTab.textContent=tr('Works','作品');aboutTab.textContent=tr('About','关于我')
+document.querySelector('.help').textContent=tr(matchMedia('(pointer: coarse)').matches?'Drag to rotate · Pinch to zoom · Tap dots to explore':'Drag to rotate · Scroll to zoom · Click dots to explore','拖动旋转 · 滚轮或双指缩放 · 点击光点探索')
+let [title,desc,url]=work()
+project.innerHTML='<small>'+tr('01 / INTERACTIVE DESIGN','01 / 数字交互设计')+'</small><h1>'+title+'</h1><p>'+desc+'</p>'+url
+info.querySelector('button').ariaLabel=tr('Close','关闭')
+let labels=zh?['白天','夜晚','背景音乐']:['Day','Night','Music']
+;[day,night,sound].forEach((b,i)=>b.title=b.ariaLabel=labels[i])
+route();refreshRoom()
+}
+ aboutTab.onclick=profile
+window.addEventListener('hashchange',route)
+lang.onclick=()=>{zh=!zh;try{localStorage.setItem('raorao-lang',zh?'zh':'en')}catch{}translate()}
+let started=false
+function loadRoom(){
+if(started)return
+started=true
+function next(src){let script=document.createElement('script');script.src=src;script.onerror=unavailable;document.body.append(script);return script}
+function unavailable(){toast.textContent=tr('3D unavailable · Open Works','暂时无法显示小屋，请点击作品');if(!location.hash)location.hash='works'}
+view.addEventListener('webglcontextcreationerror',unavailable)
+next('three.js').onload=()=>next('round.js').onload=()=>next('room.js')
+}
+info.onclose=()=>info.classList.remove('image')
+info.onclick=e=>{if(e.target===info)info.close()}
+const images=[...document.querySelectorAll('.gallery img')]
+images.forEach((img,i)=>{
+img.tabIndex=0;img.role='button'
+img.onclick=()=>{info.classList.add('image');copy.replaceChildren(new Image());copy.firstChild.src=img.src;copy.firstChild.alt=img.alt;info.showModal()}
+img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
+})
+translate()
