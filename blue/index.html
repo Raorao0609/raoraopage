@@ -120,7 +120,7 @@ function compareTones(){
 function related(){
  const other=g[2].find(n=>n!==id) || (id===8?1:id===9?5:10);
  const section=el('section','related',app);
- section.innerHTML=image(other,'mini',names[other-1])+'<div><small>'+tr('另一款方巾','Another scarf')+'</small><h2>'+names[other-1]+'</h2><p>'+details[other-1]+'</p></div><a href="patterns.html?lang='+(en?'en':'zh')+'" target="_blank" rel="noopener">'+tr('点击查看更多','View all patterns ↗')+' </a>';
+ section.innerHTML=image(other,'mini',names[other-1])+'<div><small>'+tr('另一款方巾','Another scarf')+'</small><h2>'+names[other-1]+'</h2><p>'+details[other-1]+'</p></div><a href="patterns.html?lang='+(en?'en':'zh')+'">'+tr('点击查看更多','View all patterns →')+' </a>';
 }
 function image(n,c='',alt=tr('蓝染布样',"Indigo textile")){return '<img class="'+c+'" src="'+images[n-1]+'" alt="'+alt+'">'}
 function screen(step,title,desc,board,hero=false){stepNow=step;app.innerHTML=(hero?'':'<nav class="progress" aria-label="'+tr("体验进度","Progress")+'">'+steps.map((s,i)=>'<span class="'+(i===step?'on':'')+'">'+s+'</span>').join('')+'</nav>')+'<div class="grid '+(hero?'hero':'')+'"><section class="copy"><span class="cap">'+(hero?'Indigo Mood Atelier':steps[step])+'</span><h1 tabindex="-1">'+title+'</h1><p class="lead">'+desc+'</p><div id="controls"></div></section><div class="board">'+board+'</div></div>';window.scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
@@ -240,4 +240,26 @@ document.addEventListener('keydown',event=>{
  if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&!['Alt','Control','Meta','Shift'].includes(event.key))
   document.documentElement.dataset.workshopInput='keyboard';
 },true);
-</script><script src="studio.js"></script></html>
+</script><script src="studio.js"></script><script>
+// Save only this history entry, so a fresh visit still opens the studio home.
+function rememberStudio(){
+ const saved={step:stepNow,mood:groups.indexOf(g),level,method,word,random,id,
+   slider:stepNow===3?app.querySelector('input').value:0,scroll:window.scrollY}
+ try{history.replaceState({studio:saved},'')}catch{}
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('a[href]')&&!e.target.closest('[download]'))rememberStudio()
+},true)
+window.addEventListener('pagehide',rememberStudio)
+const savedVisit=history.state?.studio
+if(savedVisit && performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+ const {step,mood,slider,scroll}=savedVisit
+ if(Number.isInteger(step)&&step>=0&&step<=4&&(step===0||groups[mood])){
+  g=groups[mood]
+  ;({level,method,word,random,id}=savedVisit)
+  ;[pick,dye,texture,knot,result][step]()
+  if(step===3){let bar=app.querySelector('input');bar.value=slider;bar.oninput()}
+  requestAnimationFrame(()=>window.scrollTo(0,scroll))
+ }
+}
+</script></html>

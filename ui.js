@@ -10,7 +10,7 @@ const langParam=new URLSearchParams(location.search).get('lang')
 if(['en','zh'].includes(langParam)){zh=langParam==='zh';try{localStorage.setItem('raorao-lang',langParam);history.replaceState(null,'',location.pathname+location.hash)}catch{}}
 const tr=(en,cn)=>zh?cn:en
 function work(){
-return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="./blue/index.html?lang='+(zh?'zh':'en')+'" target="_blank" rel="noopener">'+tr('Explore Project ↗','进入体验 ↗')+'</a>']}
+return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="./blue/index.html?lang='+(zh?'zh':'en')+'">'+tr('Explore Project →','进入体验 →')+'</a>']}
 function show(t,p,a=""){copy.innerHTML="<h2>"+t+"</h2><p>"+p+"</p>"+a;info.showModal()}
 function profile(){show(tr('Hi, I’m Raorao.','你好，我是饶娆。'),tr('I turn everyday feelings into things you can play with. My first project in this room is the indigo scarf on the wall.','我喜欢把日常里的小情绪做成可以玩的设计。房间里的第一件作品，是墙上那块蓝染方巾。'),'<em class="motto">'+tr('A room that grows with me.','一个随我一起生长的房间。')+'</em>')}
 function route(){
@@ -57,3 +57,10 @@ img.onclick=()=>{info.classList.add('image');copy.replaceChildren(new Image());c
 img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
 })
 translate()
+
+// Keep the portfolio in the language chosen during the visit.
+window.addEventListener('pageshow', e=>{
+ if(!e.persisted)return
+ try{const code=localStorage.getItem('raorao-lang')
+ if(code && zh!==(code==='zh')){zh=code==='zh';translate()}}catch{}
+})
