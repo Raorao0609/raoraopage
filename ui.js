@@ -15,7 +15,12 @@ function show(t,p,a=""){copy.innerHTML="<h2>"+t+"</h2><p>"+p+"</p>"+a;info.showM
 function profile(){show(tr('Hi, I’m Raorao.','你好，我是饶娆。'),tr('I turn everyday feelings into things you can play with. My first project in this room is the indigo scarf on the wall.','我喜欢把日常里的小情绪做成可以玩的设计。房间里的第一件作品，是墙上那块蓝染方巾。'),'<em class="motto">'+tr('A room that grows with me.','一个随我一起生长的房间。')+'</em>')}
 function route(){
 const list=location.hash==='#works'
-if(info.open)info.close();if(!list)loadRoom()
+if(info.open)info.close()
+caption(zh)
+const demo=location.hash==='#bloom'
+splash.classList.toggle('demo',demo)
+splash.classList.toggle('done',list||(!demo&&roomReady))
+if(!list&&!demo)loadRoom()
 document.body.classList.toggle('list',list)
 for(let el of [worksTab,roomTab]){let active=(el===worksTab)===list;el.classList.toggle('on',active);el.setAttribute('aria-pressed',active)}
 document.title=(list?tr('Works | ','作品 | '):'')+tr('Raorao — Design Portfolio','饶娆 — 个人设计作品集')
@@ -39,21 +44,28 @@ route();refreshRoom()
  aboutTab.onclick=profile
 window.addEventListener('hashchange',route)
 lang.onclick=()=>{zh=!zh;try{localStorage.setItem('raorao-lang',zh?'zh':'en')}catch{}translate()}
-let started=false
+let started=false,roomReady=false
+function firstPaint(){
+ if(roomReady)return
+ roomReady=true
+ requestAnimationFrame(()=>{if(location.hash!=='#bloom')splash.classList.add('done')})
+}
 function loadRoom(){
 if(started)return
 started=true
-function next(src){let script=document.createElement('script');script.src=src;script.onerror=unavailable;document.body.append(script);return script}
-function unavailable(){toast.textContent=tr('3D unavailable · Open Works','暂时无法显示小屋，请点击作品');if(!location.hash)location.hash='works'}
+function next(src){let script=document.createElement('script');script.async=false;script.src=src;script.onerror=unavailable;document.body.append(script);return script}
+function unavailable(){toast.textContent=tr('3D unavailable · Open Works','暂时无法显示小屋，请点击作品');splash.classList.add('done');location.hash='works'}
 view.addEventListener('webglcontextcreationerror',unavailable)
-next('three.js').onload=()=>next('round.js').onload=()=>next('room.js')
+next('three.js');next('round.js');next('room.js?v=bloom1').onload=()=>{
+ if(!roomReady&&!document.body.classList.contains('list'))unavailable()
+}
 }
 info.onclose=()=>info.classList.remove('image')
 info.onclick=e=>{if(e.target===info)info.close()}
 const images=[...document.querySelectorAll('.gallery img')]
 images.forEach((img,i)=>{
 img.tabIndex=0;img.role='button'
-img.onclick=()=>{info.classList.add('image');copy.replaceChildren(new Image());copy.firstChild.src=img.src;copy.firstChild.alt=img.alt;info.showModal()}
+img.onclick=()=>{info.classList.add('image');copy.replaceChildren(new Image());copy.firstChild.src=img.dataset.original;copy.firstChild.alt=img.alt;info.showModal()}
 img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
 })
 translate()

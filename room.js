@@ -3,9 +3,11 @@ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
 const milk=0xfffaf2,wood=0xe9a971,blue=0x467ce0,pink=0xff879d,gold=0xffbc41,ink=0x223661,leaf=0x459b76
 function group(x,y,z,parent=S){let g=new T.Group;g.position.set(x,y,z);parent.add(g);return g}
 function mesh(p,g,c,x,y,z){let m=new T.Mesh(g,c.isMaterial?c:new T.MeshStandardMaterial({color:c}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
-function box(p,c,x,y,z,w,h,d,r=.035){return mesh(p,r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),c,x,y,z)}
-function ball(p,c,x,y,z,a,b=a,d=a){let m=mesh(p,new T.SphereGeometry(1,24,16),c,x,y,z);m.scale.set(a,b,d);return m}
-function cyl(p,c,x,y,z,r,h,b=r){return mesh(p,new T.CylinderGeometry(r,b,h,32),c,x,y,z)}
+const unitBall=new T.SphereGeometry(1,24,16),geometries=new Map()
+function shared(key,make){if(!geometries.has(key))geometries.set(key,make());return geometries.get(key)}
+function box(p,c,x,y,z,w,h,d,r=.035){return mesh(p,shared([w,h,d,r].join(),()=>r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d)),c,x,y,z)}
+function ball(p,c,x,y,z,a,b=a,d=a){let m=mesh(p,unitBall,c,x,y,z);m.scale.set(a,b,d);return m}
+function cyl(p,c,x,y,z,r,h,b=r){return mesh(p,shared([r,b,h].join(),()=>new T.CylinderGeometry(r,b,h,32)),c,x,y,z)}
 function paint(draw){let e=document.createElement('canvas');e.width=e.height=512;let a=e.getContext('2d');draw(a);let t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return new T.MeshStandardMaterial({map:t})}
 const hemi=new T.HemisphereLight(0xfffaff,0xffe3dc,1.85),sun=new T.DirectionalLight(0xfff0dc,2.05)
 S.add(hemi,sun);sun.position.set(3,10,6);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.019;sun.shadow.bias=-.0002
@@ -77,7 +79,7 @@ function mode(v){dark=v;lit=v;lighting()}
 day.onclick=()=>mode(false);night.onclick=()=>mode(true)
 let spots=[]
 function pin(g,x,y,z,title,fn){let b=document.createElement('button');b.className='pin';b.innerHTML='<span>'+title+'</span>';b.ariaLabel=title;pins.append(b);b.onclick=fn;spots.push({b,g,v:g.localToWorld(new V(x,y,z)),fn})}
-pin(scarf,0,.81,.14,"",()=>{show(...work());copy.insertAdjacentHTML("afterbegin","<img src=indigo.webp alt=Indigo>")})
+pin(scarf,0,.81,.14,"",()=>{show(...work());copy.insertAdjacentHTML("afterbegin","<img src=blue/preview/01.webp alt=Indigo>")})
 pin(pc,-.65,1.32,.16,"",profile)
 pin(lamp,0,1.3,0,'开关台灯',()=>{lit=!lit;lighting()})
 pin(cat,0,1.1,0,'摸摸小猫',()=>{wake=performance.now()+1900;say(tr('Meow ~','喵 ～'))})
@@ -94,7 +96,7 @@ view.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))}
 onresize=()=>{R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.setSize(innerWidth,innerHeight);dirty=true};onresize()
 function draw(){requestAnimationFrame(draw);let n=performance.now();if(wake){head.position.y=.44+.29*Math.min(1,Math.max(0,(wake-n)/400),Math.max(0,(n-wake+1900)/300));head.rotation.z=(head.position.y-.44)*.65;if(n>wake)wake=0;dirty=true}
 if(!dirty||document.body.classList.contains("list"))return;dirty=false;let ratio=innerWidth/innerHeight,w=Math.max(12.6,ratio*(innerHeight<540?17:innerWidth<=960?15.8:13.9))/zoom
-C.position.set(Math.sin(yaw)*Math.cos(pitch)*25,2+Math.sin(pitch)*25,Math.cos(yaw)*Math.cos(pitch)*25);C.lookAt(0,2,0);Object.assign(C,{left:-w/2,right:w/2,top:w/ratio/2,bottom:-w/ratio/2});C.updateProjectionMatrix();stars.forEach((s,i)=>{s.position.set(((i*.618)%1-.5)*w,((i*.279)%1-.5)*w/ratio,-38).applyQuaternion(C.quaternion).add(C.position)});R.render(S,C)
+C.position.set(Math.sin(yaw)*Math.cos(pitch)*25,2+Math.sin(pitch)*25,Math.cos(yaw)*Math.cos(pitch)*25);C.lookAt(0,2,0);Object.assign(C,{left:-w/2,right:w/2,top:w/ratio/2,bottom:-w/ratio/2});C.updateProjectionMatrix();stars.forEach((s,i)=>{s.position.set(((i*.618)%1-.5)*w,((i*.279)%1-.5)*w/ratio,-38).applyQuaternion(C.quaternion).add(C.position)});R.render(S,C);firstPaint()
 for(let {b,v} of spots){let p=v.clone().project(C);b.style.left=(p.x+1)*50+'%';b.style.top=(1-p.y)*50+'%'}}
 // start below
 // Draped cotton, with the original indigo textile from the project
@@ -106,7 +108,7 @@ for(let i=0;i<pos.count;i++){
 }
 cloth.computeVertexNormals()
 let fabric=mesh(scarf,cloth,dye,0,0,.08)
-new T.TextureLoader().load('indigo.webp',map=>{map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;fabric.material=new T.MeshStandardMaterial({map,side:T.DoubleSide});dirty=true})
+new T.TextureLoader().load('blue/preview/01.webp',map=>{map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;fabric.material=new T.MeshStandardMaterial({map,side:T.DoubleSide});dirty=true})
 function cord(p,pts,c,r){return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new V(...v))),36,r,8,false),c,0,0,0)}
 for(let i of [-1,1]){
 box(scarf,wood,i*.85,1.22,.108,.09,.27,.07).rotation.z=i*.11

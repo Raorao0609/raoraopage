@@ -3,9 +3,38 @@
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 47% 45%,#f3faff,#c3e2ff);color:#203e71;font:15px Arial,'Microsoft Yahei',sans-serif;height:100dvh;--glass:#ffffffce;transition:background .5s}body.dark{background:radial-gradient(ellipse,#434983,#131e46);color:white;--glass:#283965eb}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer,aside,nav,button,.row{display:flex;align-items:center;gap:10px}header,footer,aside{position:absolute;z-index:2}header{left:3.4%;top:4%;letter-spacing:-1.4px;font:bold clamp(22px,2.35vw,39px) Georgia; font-style:italic}aside{right:3.4%;top:4%}button,nav,.help{border:none;border-radius:40px;background:var(--glass);color:inherit;box-shadow:0 4px 14px #34588912;justify-content:center}button{width:44px;height:44px;cursor:pointer;font:inherit;transition:.2s}button:hover,.on{background:#396edb;color:white;transform:translateY(-1px)}nav{padding:4px;gap:1px}nav button{width:38px;height:36px;background:none;box-shadow:none}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}footer{bottom:4%;left:50%;transform:translateX(-50%);white-space:nowrap}.help{padding:12px 21px;font-size:13px;letter-spacing:1px}.zoom{position:absolute;right:3.4%;bottom:4%;display:grid;gap:9px}.pin{position:absolute;width:19px;height:19px;border:3px solid white;background:#5384f2;box-shadow:0 0 0 6px #ffffff55,0 2px 7px #20386588;transform:translate(-50%,-50%)}.pin:hover{transform:translate(-50%,-50%) scale(1.12)}.pin span{position:absolute;bottom:26px;background:white;color:#234175;border-radius:16px;padding:6px 13px;white-space:nowrap;font-size:13px;display:none}.pin:hover span,.pin:first-child span{display:block}dialog{border:0;padding:32px;color:#244071;border-radius:28px;width:min(370px,89vw);box-shadow:0 20px 100px #16284f36}dialog::backdrop{background:#122f6044;backdrop-filter:blur(5px)}dialog button{float:right;background:#eef5ff}p{line-height:1.9}a{display:inline-block;background:#2862d6;color:white;border-radius:26px;padding:12px 20px;text-decoration:none}#toast{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);font-weight:bold;pointer-events:none;white-space:nowrap;text-shadow:0 0 9px white}
 @media(max-width:670px){.zoom{display:flex;bottom:13%;right:50%;transform:translateX(50%)}header{font-size:20px;gap:4px;top:5%}header svg{max-width:26px}aside{gap:4px}nav button{width:31px}.help{font-size:12px}.pin{width:16px;height:16px;padding:0}}
 </style><link rel="stylesheet" href="ui.css">
-<canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
+<style>
+#bloom{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#f5fbff,#c7e5ff);transition:opacity .38s,visibility .38s;color:#203e71}
+#bloom.done,.list #bloom{opacity:0;visibility:hidden;pointer-events:none}
+#bloom svg{width:128px;height:128px;stroke:none;overflow:visible;filter:drop-shadow(0 9px 12px #2762bf22)}
+#bloom ellipse{transform-origin:0 0;animation:unfurl 2.3s cubic-bezier(.33,0,.21,1) infinite both}
+@keyframes unfurl{0%,100%{transform:scale(.35);opacity:.32}35%,70%{transform:scale(1);opacity:1}46%{transform:scale(.94)}}
+#bloom circle{animation:pollen 1.15s ease-in-out infinite alternate}
+@keyframes pollen{from{transform:scale(.85)}to{transform:scale(1.08)}}
+#bloom strong{margin:14px 0 9px;font:italic bold clamp(26px,4vw,38px) Georgia,serif;letter-spacing:-.045em}
+#bloom span{font-size:14px;letter-spacing:.025em;color:#456797}
+#bloom a{display:none;margin-top:24px;font-size:14px;padding:10px 21px}
+#bloom.demo a{display:block}
+@media(prefers-reduced-motion:reduce){#bloom,#bloom *{animation:none!important;transition:none}}
+</style>
+<div id="bloom" role="status"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g transform="rotate(0)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.0s"/></g><g transform="rotate(60)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.105s"/></g><g transform="rotate(120)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.21s"/></g><g transform="rotate(180)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.315s"/></g><g transform="rotate(240)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.42s"/></g><g transform="rotate(300)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.525s"/></g><circle r="6.5" fill="#ffda64"/></svg><strong>Raorao's Room</strong><span>Getting my room ready…</span><a href="#room">Enter room →</a></div>
+<script>
+const splash=document.getElementById('bloom')
+function caption(cn){
+ splash.querySelector('strong').textContent=cn?'饶娆的小屋':"Raorao's Room"
+ splash.querySelector('span').textContent=cn?'正在整理我的小屋……':'Getting my room ready…'
+ splash.querySelector('a').textContent=cn?'进入小屋 →':'Enter room →'
+}
+try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorage.getItem('raorao-lang')==='zh')}catch{}
+if(location.hash==='#works')splash.classList.add('done')
+if(location.hash==='#bloom')splash.classList.add('demo')
+if(!['#works','#bloom'].includes(location.hash)){
+ for(const href of ['three.js','round.js','room.js?v=bloom1']){
+ const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
+}
+</script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
 <nav id="menu"><a id="roomTab" href="#room">Room</a><a id="worksTab" href="#works">Works</a><button id="aboutTab"></button></nav><aside><button id="lang"></button><nav><button id="day" class="on" title="白天"></button><button id="night" title="夜晚"></button></nav><button id="sound" title="背景音乐"></button></aside>
 <div id="pins"></div><footer><div class="help">拖动旋转　·　滚轮或双指缩放　·　点击光点探索</div></footer>
 <div class="zoom"><button id="plus" title="放大"></button><button id="minus" title="缩小"></button><button id="reset" title="回到初始视角"></button></div>
-<main id="collection"><article><div class="gallery"><img src="indigo.webp" alt=""><img src="wave.webp" alt=""><img src="dots.webp" alt=""></div><section id="project"></section></article></main><div id="toast"></div><dialog id="info"><button onclick="info.close()">✕</button><div id="copy"></div></dialog>
-<script src="ui.js"></script></html>
+<main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" src="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" src="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" src="blue/preview/07.webp" alt=""></div><section id="project"></section></article></main><div id="toast"></div><dialog id="info"><button onclick="info.close()">✕</button><div id="copy"></div></dialog>
+<script src="ui.js?v=bloom1"></script></html>
