@@ -48,7 +48,15 @@ for(let i=0;i<33000;i++){a.fillStyle=Math.random()>.5?'#ffffff26':'#062a6445';a.
  box(scarf,wood,0,1.22,0,2.75,.1,.1);for(let i=-10;i<=10;i++)box(scarf,milk,i*.108,-1.22,.04,.049,.14,.04)
 let shelf=group(1.79,3.52,.36,back);box(shelf,wood,0,0,0,3.7,.15,.66)
 for(let i=0;i<6;i++)box(shelf,[pink,gold,blue,milk][i%4],-1.5+i*.17,.41,0,.15,.57+i%3*.09,.44).rotation.z=i===5?-.22:0
-plant(shelf,1.25,.08,0,.86);box(shelf,milk,.28,.61,0,.92,1.07,.1);box(shelf,0xffadbb,.28,.61,.06,.8,.94,.03);ball(shelf,gold,.28,.61,.09,.28,.28,.03)
+plant(shelf,1.25,.08,0,.86);
+let snapCam=group(.07,.48,.03,shelf)
+box(snapCam,0xff72a5,0,0,0,1.16,.79,.43,.12)
+box(snapCam,milk,0,-.15,.205,1.10,.42,.055,.025)
+box(snapCam,0xff5094,-.31,.423,0,.23,.10,.19)
+box(snapCam,milk,.32,.239,.226,.29,.14,.06)
+for(let [r,z,col] of [[.32,.24,milk],[.265,.29,ink],[.18,.34,blue],[.137,.37,0x192449]])cyl(snapCam,col,-.075,0,z,r,.067).rotation.x=pi/2
+ball(snapCam,milk,-.13,.066,.414,.05,.05,.015)
+
 let bed=group(2.18,0,-1.71)
 shade(bed,0,0,4,5);box(bed,wood,0,.36,0,2.62,.54,3.38,.13);box(bed,wood,0,.87,-1.51,2.64,1.66,.3,.15);box(bed,milk,0,.76,0,2.6,.47,3.26,.2)
 let quilt=paint(a=>{a.fillStyle='#fff1ef';a.fillRect(0,0,512,512);a.fillStyle='#ff69898c';for(let i=0;i<6;i++){a.fillRect(i*86,0,43,512);a.fillRect(0,i*86,512,43)}})
@@ -84,6 +92,7 @@ pin(pc,-.65,1.32,.16,"",profile)
 pin(lamp,0,1.3,0,'开关台灯',()=>{lit=!lit;lighting()})
 pin(cat,0,1.1,0,'摸摸小猫',()=>{wake=performance.now()+1900;say(tr('Meow ~','喵 ～'))})
 pin(win,0,.86,.3,'切换昼夜',()=>mode(!dark))
+pin(snapCam,0,.68,.16,'Photo Booth',()=>location.assign(boothURL('room')))
 function scale(k){zoom=T.MathUtils.clamp(zoom*k,.74,2.2);dirty=true}
 plus.onclick=()=>scale(1.18);minus.onclick=()=>scale(.85);reset.onclick=()=>{yaw=.72;pitch=.52;zoom=1;dirty=true}
 let pts=new Map,moved=0
@@ -177,6 +186,7 @@ refreshRoom=()=>{
 let titles=zh?['白天','夜晚','背景音乐','放大','缩小','初始视角']:['Day','Night','Music','Zoom in','Zoom out','Reset view']
 ;[day,night,sound,plus,minus,reset].forEach((b,i)=>b.title=b.ariaLabel=titles[i])
 let words=zh?['蓝绪共生','关于我','开关台灯','摸摸小猫','切换昼夜']:['Indigo & Emotions','About me','Desk lamp','Pet the cat','Day / Night']
+words.push(tr("Photo Booth","电子大头贴机"))
 spots.forEach(({b},i)=>b.firstChild.textContent=b.ariaLabel=words[i])
 let a=display.map.image.getContext('2d');greeting(a)
 if(zh){a.fillStyle='#376bee';a.fillRect(0,0,512,512);a.fillStyle='white';a.font='bold 118px sans-serif';a.fillText('你好！',278,293)}

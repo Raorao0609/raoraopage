@@ -9,6 +9,7 @@ try{zh=localStorage.getItem('raorao-lang')==='zh'}catch{}
 const langParam=new URLSearchParams(location.search).get('lang')
 if(['en','zh'].includes(langParam)){zh=langParam==='zh';try{localStorage.setItem('raorao-lang',langParam);history.replaceState(null,'',location.pathname+location.hash)}catch{}}
 const tr=(en,cn)=>zh?cn:en
+function boothURL(from){return './photo-booth/index.html?from='+from+'&lang='+(zh?'zh':'en')}
 function work(){
 return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="./blue/index.html?lang='+(zh?'zh':'en')+'">'+tr('Explore Project →','进入体验 →')+'</a>']}
 function show(t,p,a=""){copy.innerHTML="<h2>"+t+"</h2><p>"+p+"</p>"+a;info.showModal()}
@@ -36,6 +37,9 @@ roomTab.textContent=tr('Room','小屋');worksTab.textContent=tr('Works','作品'
 document.querySelector('.help').textContent=tr(matchMedia('(pointer: coarse)').matches?'Drag to rotate · Pinch to zoom · Tap dots to explore':'Drag to rotate · Scroll to zoom · Click dots to explore','拖动旋转 · 滚轮或双指缩放 · 点击光点探索')
 let [title,desc,url]=work()
 project.innerHTML='<small>'+tr('01 / INTERACTIVE DESIGN','01 / 数字交互设计')+'</small><h1>'+title+'</h1><p>'+desc+'</p>'+url
+const photoTitle=tr('Photo Booth','电子大头贴机')
+boothArt.href=boothURL('works');boothArt.ariaLabel=photoTitle
+boothText.innerHTML='<small>'+tr('02 / INTERACTIVE DESIGN','02 / 数字交互设计')+'</small><h1>'+photoTitle+'</h1><p>'+tr('Step into the pink booth. Take a few photos or pick your own, try seven layouts and collect your print. Your photos stay on your device.','走进粉色拍照亭，拍一组照片，或者从相册里选几张。试试七种版式，挑个喜欢的相框，带走你的大头贴。照片仅在本机处理。')+'</p><a href="'+boothArt.href+'">'+tr('Enter the booth →','进入拍照亭 →')+'</a>'
 info.querySelector('button').ariaLabel=tr('Close','关闭')
 let labels=zh?['白天','夜晚','背景音乐']:['Day','Night','Music']
 ;[day,night,sound].forEach((b,i)=>b.title=b.ariaLabel=labels[i])
@@ -44,19 +48,20 @@ route();refreshRoom()
  aboutTab.onclick=profile
 window.addEventListener('hashchange',route)
 lang.onclick=()=>{zh=!zh;try{localStorage.setItem('raorao-lang',zh?'zh':'en')}catch{}translate()}
-let started=false,roomReady=false
+let failed=false,started=false,roomReady=false
 function firstPaint(){
  if(roomReady)return
  roomReady=true
  requestAnimationFrame(()=>{if(location.hash!=='#bloom')splash.classList.add('done')})
 }
 function loadRoom(){
+if(failed){location.hash='works';return}
 if(started)return
 started=true
 function next(src){let script=document.createElement('script');script.async=false;script.src=src;script.onerror=unavailable;document.body.append(script);return script}
-function unavailable(){toast.textContent=tr('3D unavailable · Open Works','暂时无法显示小屋，请点击作品');splash.classList.add('done');location.hash='works'}
+function unavailable(){failed=true;if(location.hash==='#bloom')return;toast.textContent=tr('3D unavailable · Open Works','暂时无法显示小屋，请点击作品');splash.classList.add('done');location.hash='works'}
 view.addEventListener('webglcontextcreationerror',unavailable)
-next('three.js');next('round.js');next('room.js?v=bloom1').onload=()=>{
+next('three.js');next('round.js');next('room.js?v=photo4').onload=()=>{
  if(!roomReady&&!document.body.classList.contains('list'))unavailable()
 }
 }
@@ -65,7 +70,9 @@ info.onclick=e=>{if(e.target===info)info.close()}
 const images=[...document.querySelectorAll('.gallery img')]
 images.forEach((img,i)=>{
 img.tabIndex=0;img.role='button'
-img.onclick=()=>{info.classList.add('image');copy.replaceChildren(new Image());copy.firstChild.src=img.dataset.original;copy.firstChild.alt=img.alt;info.showModal()}
+img.onclick=()=>{info.classList.add('image');copy.replaceChildren(new Image());const full=copy.firstChild;full.src=img.currentSrc||img.src
+const large=new Image();large.src=img.dataset.original
+large.decode().then(()=>{if(full.isConnected)full.src=large.src}).catch(()=>{});copy.firstChild.alt=img.alt;info.showModal()}
 img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
 })
 translate()

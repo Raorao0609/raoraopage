@@ -14,7 +14,10 @@
 #bloom strong{margin:14px 0 9px;font:italic bold clamp(26px,4vw,38px) Georgia,serif;letter-spacing:-.045em}
 #bloom span{font-size:14px;letter-spacing:.025em;color:#456797}
 #bloom a{display:none;margin-top:24px;font-size:14px;padding:10px 21px}
-#bloom.demo a{display:block}
+#bloom.demo a,#bloom.slow a{display:block}
+#bloom a{position:absolute;top:calc(50% + 124px);left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;background:#ffffffcf;color:#2458b5;box-shadow:0 4px 20px #2458b515}
+#bloom.done *{animation-play-state:paused}
+@media(max-height:340px){#bloom svg{width:70px;height:70px}#bloom a{top:auto;bottom:6px}}
 @media(prefers-reduced-motion:reduce){#bloom,#bloom *{animation:none!important;transition:none}}
 </style>
 <div id="bloom" role="status"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g transform="rotate(0)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.0s"/></g><g transform="rotate(60)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.105s"/></g><g transform="rotate(120)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.21s"/></g><g transform="rotate(180)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.315s"/></g><g transform="rotate(240)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.42s"/></g><g transform="rotate(300)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.525s"/></g><circle r="6.5" fill="#ffda64"/></svg><strong>Raorao's Room</strong><span>Getting my room ready…</span><a href="#room">Enter room →</a></div>
@@ -23,18 +26,29 @@ const splash=document.getElementById('bloom')
 function caption(cn){
  splash.querySelector('strong').textContent=cn?'饶娆的小屋':"Raorao's Room"
  splash.querySelector('span').textContent=cn?'正在整理我的小屋……':'Getting my room ready…'
- splash.querySelector('a').textContent=cn?'进入小屋 →':'Enter room →'
+ const demo=location.hash==='#bloom',link=splash.querySelector('a')
+ link.href=demo?'#room':'#works'
+ link.textContent=demo?(cn?'进入小屋 →':'Enter room →'):(cn?'先看看作品 →':'View works first →')
 }
+splash.querySelector('a').href=location.hash==='#bloom'?'#room':'#works'
+setTimeout(()=>splash.classList.add('slow'),2400)
 try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorage.getItem('raorao-lang')==='zh')}catch{}
 if(location.hash==='#works')splash.classList.add('done')
 if(location.hash==='#bloom')splash.classList.add('demo')
 if(!['#works','#bloom'].includes(location.hash)){
- for(const href of ['three.js','round.js','room.js?v=bloom1']){
+ for(const href of ['three.js','round.js','room.js?v=photo4']){
  const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
 }
 </script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
 <nav id="menu"><a id="roomTab" href="#room">Room</a><a id="worksTab" href="#works">Works</a><button id="aboutTab"></button></nav><aside><button id="lang"></button><nav><button id="day" class="on" title="白天"></button><button id="night" title="夜晚"></button></nav><button id="sound" title="背景音乐"></button></aside>
 <div id="pins"></div><footer><div class="help">拖动旋转　·　滚轮或双指缩放　·　点击光点探索</div></footer>
 <div class="zoom"><button id="plus" title="放大"></button><button id="minus" title="缩小"></button><button id="reset" title="回到初始视角"></button></div>
-<main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" src="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" src="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" src="blue/preview/07.webp" alt=""></div><section id="project"></section></article></main><div id="toast"></div><dialog id="info"><button onclick="info.close()">✕</button><div id="copy"></div></dialog>
-<script src="ui.js?v=bloom1"></script></html>
+<main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" src="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" src="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" src="blue/preview/07.webp" alt=""></div><section id="project"></section></article><article id="boothWork"><a id="boothArt"><img loading="lazy" src="photo-booth/booth.webp" alt=""></a><section id="boothText"></section></article></main>
+<style>
+#boothWork{margin:32px auto 60px}
+#boothArt{display:flex;justify-content:center;background:linear-gradient(90deg,#ff90b7,#ffc1da 30% 70%,#ff90b7);border-radius:18px;overflow:hidden;padding:0;height:auto}
+#boothArt img{width:62%;display:block;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+#pins .pin:last-child{background:#fb508f}
+@media(max-width:680px){#boothArt{margin-bottom:20px}}
+</style><div id="toast"></div><dialog id="info"><button onclick="info.close()">✕</button><div id="copy"></div></dialog>
+<script src="ui.js?v=photo4"></script></html>

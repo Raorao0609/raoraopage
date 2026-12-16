@@ -1,0 +1,225 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:; script-src 'unsafe-inline'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Raoropia • Photo Booth</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#671237;background:radial-gradient(ellipse,#fff2f8,#ffc2dc 70%);font: bold 15px Arial,sans-serif}button,a{font:inherit;color:inherit;cursor:pointer;border:1px solid #fffe;border-radius:40px;background:linear-gradient(white,#ffe1ef);padding:12px 22px;box-shadow:0 3px 0 #bb557688,0 6px 12px #a7366122;text-decoration:none;transition:.18s}button:hover,a:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}.pink,.sel{background:linear-gradient(#ff78af,#e60059);color:white;box-shadow:inset 0 2px 3px #fff9,0 3px #b52356,0 6px 14px #bc185c33}header{display:flex;justify-content:space-between;align-items:center;padding:14px 4%;height:70px}header b{font:italic 900 25px Georgia;color:#c40052}header button{font-size:13px;padding:8px 16px}
+section{min-height:calc(100svh - 70px);display:flex;justify-content:center;align-items:center;gap:4vw;padding:12px 4% 30px;animation:appear .5s} [hidden]{display:none!important}@keyframes appear{from{opacity:0;transform:scale(.95)}}.machine{width:min(48vw,63svh);position:relative;aspect-ratio:1122/1402;background:url(booth.webp) center/cover;transition:.6s;cursor:pointer;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}body{overflow-x:hidden}.copy{max-width:440px}h1{font:italic bold clamp(56px,7vw,106px)/.87 Georgia;color:#ec075e;letter-spacing:-.065em;margin:25px 0;text-shadow:0 3px white,0 6px #e47fa6}small{letter-spacing:3px;color:#ac255a}p{line-height:1.8;font-weight:500}#go{font-size:18px;margin-top:10px;padding:15px 38px}#slot{position:absolute;top:47.6%;left:63.7%;width:22%;overflow:hidden;filter:drop-shadow(3px 6px 4px #6f00185c)}#paper{display:block;width:100%;animation:print 2.6s ease-in-out both}@keyframes print{0%{transform:translateY(-101%)}45%{transform:translateY(-51%)}55%{transform:translateY(-51%)}100%{transform:none}}
+.panel{padding:24px;border-radius:38px;background:#fff5fae6;border:3px solid white;box-shadow:0 10px 28px #aa326333,inset 0 -6px 10px #eab4ca77;width:min(44vw,520px)}.cam{background:linear-gradient(125deg,#ff88ba,#ffdeee 20%,#ed9ac6 42%,#fff0f7 66%,#e980ac);border:5px ridge pink;width:min(49vw,620px);text-align:center}.screen{aspect-ratio:4/3;position:relative;background:#291321;border:8px inset #76445a;border-radius:24px;overflow:hidden;margin:16px 0}.screen>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#count{display:grid;place-items:center;font-size:90px;color:white;text-shadow:0 2px 12px #60123488}.row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}.row button{padding:10px 15px}#frames{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px auto}#frames button{background:transparent;box-shadow:none;padding:5px;border:2px solid transparent;border-radius:12px;font-size:13px}#frames .chosen{border-color:#f62078;background:white}#frames canvas{display:block;height:min(21svh,16vw);max-width:100%;margin:0 auto 6px;box-shadow:1px 2px 6px #79314a44}h2{margin:0 0 14px;text-align:center}#note{font-size:13px;min-height:24px;margin-bottom:0}.panel .row button{font-size:13px}#result img{height:74svh;max-width:90vw;object-fit:contain;box-shadow:0 12px 25px #95184c44;transform:rotate(-4deg)}#help{border:3px solid white;border-radius:25px;background:#fff0f6;color:inherit;max-width:min(420px,90vw);padding:28px}dialog::backdrop{background:#43001e66}#dot{display:inline-block;width:11px;height:11px;background:#ff1660;border-radius:50%;box-shadow:0 0 6px #fff}
+@media(max-width:760px){section{flex-direction:column;gap:18px;padding:8px 12px 24px}.machine{width:min(92vw,49svh)}.copy{text-align:center}h1{font-size:46px;margin:12px 0}h1 br{display:none}.copy p{margin:8px 0;font-size:14px}.panel,.cam{width:min(100%,485px);padding:14px;border-radius:27px}#frames canvas{height:35vw}#result img{height:55svh}header{height:55px}section{min-height:calc(100svh - 55px)}.row button{padding:9px 12px;font-size:13px}.screen{margin:10px 0}}
+</style><link rel="preload" as="image" href="booth.webp" fetchpriority="high">
+<style>
+body{background:#ffe6f1}header{position:relative;z-index:3;background:#fff6fa;border-bottom:1px solid #eca5bf;height:62px;padding:0 3.5%}section{min-height:calc(100svh - 62px);animation:fade .28s ease-out}@keyframes fade{from{opacity:.35}}
+#home{isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr min(42vw,64svh) 1fr;padding:3vh 7vw 5vh;gap:1.8vw;background:radial-gradient(ellipse at 50% 46%,#ffd6e8 0%,#ffc2dc 44%,#ff91b7 79%,#c3346a);text-align:center}
+#home:before{content:'';position:absolute;inset:83% -50% -48%;background:repeating-conic-gradient(#f58fb2 0 25%,#ffe1ec 0 50%) 50% 0/12vw 12vw;transform:perspective(35vh) rotateX(62deg);transform-origin:top;z-index:-2;border-top:7px solid #fff8}
+.drape{position:absolute;top:0;bottom:0;width:9%;left:0;z-index:-1;filter:drop-shadow(8px 8px 15px #8c0b4244);pointer-events:none}
+.drape:before,.drape:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(103deg,#670425,#c30d4d 5%,#ff5481 9%,#cc0d4c 15%,#860531 20%);clip-path:ellipse(96% 76% at 0 0);border-radius:0 0 100% 0}
+.drape:after{background:repeating-linear-gradient(79deg,#760224,#c30d4d 8%,#ff4077 12%,#990030 20%);clip-path:polygon(0 55%,20% 60%,55% 100%,0 100%);border-radius:0}
+.right{left:auto;right:0;transform:scaleX(-1)}
+.machine{background-image:url(booth.webp);width:100%;grid-area:1/2;transition:none;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 5%,#000 96%,transparent);mask-composite:intersect}
+#home .copy{grid-area:1/1;justify-self:center;transform:rotate(-5deg);padding-left:3vw}
+#home h1{font-size:min(6.8vw,12vh);color:#dc004a;-webkit-text-stroke:5px #fff;paint-order:stroke fill;text-shadow:0 5px white,0 9px #a9124e33;letter-spacing:-.06em}
+#home small{font-size:clamp(9px,.9vw,14px);letter-spacing:.1em}
+#home p{font-size:clamp(12px,1.04vw,17px)} #home .copy{min-width:0} #home h1{font-size:min(6.25vw,11vh)} #frames button{transition:none}#go{white-space:nowrap;padding:15px 2.1vw;border:3px solid white}
+.album{grid-area:1/3;position:relative;width:90%;aspect-ratio:.83;max-height:55vh;justify-self:start;transform:translateY(-4%);pointer-events:none}
+.album canvas{position:absolute;top:5%;left:10%;width:43%;box-shadow:1px 7px 12px #80003144;transform:rotate(-11deg);border:4px solid white}
+.album canvas+canvas{left:47%;top:16%;transform:rotate(12deg)}
+.album:after{content:'★';color:#ffdd59;position:absolute;top:0;left:37%;font-size:5vw;-webkit-text-stroke:3px white;transform:rotate(12deg);text-shadow:1px 4px #ad7b41}
+.shine{position:absolute;inset:0;pointer-events:none;color:white;font-size:3vw;z-index:-1;text-shadow:5vw 24vh,24vw 10vh,65vw 6vh,92vw 70vh,32vw 77vh,79vw 68vh,13vw 72vh,87vw 23vh;text-align:left;text-indent:-2vw}
+#studio{gap:2vw;background:radial-gradient(#fff8 1.4px,transparent 1.6px) 0 0/18px 18px,linear-gradient(140deg,#ffeef6,#ffbad5);padding:16px 3vw}
+#studio .cam{width:min(69vw,calc((100svh - 247px)*1.45));min-width:min(52vw,calc((100svh - 190px)*1.4));padding:14px 20px;border-radius:34px}
+.screen{aspect-ratio:900/620;border:4px inset #a6748d;margin:10px 0;background:#fff}
+.screen #overlay{object-fit:fill}.screen video,.screen #still{inset:5.645% 7.444%;width:85.112%;height:88.71%}
+#studio .choices{width:min(24vw,340px);padding:18px 12px;border-radius:26px}
+#frames{grid-template-columns:repeat(2,1fr);gap:4px;margin:8px auto}
+#frames canvas{height:clamp(82px,15svh,164px);margin-bottom:4px}
+#frames button{font-size:12px;padding:4px}
+#tabs{gap:4px}#tabs button{padding:7px .68vw;font-size:12px}
+h2{font-size:20px}#note{margin:8px 0 0}.cam small{letter-spacing:2px}.cam .row{gap:7px}
+#mirror[aria-pressed=true]{color:#9d003c;background:#ffdeef;border-color:#f888b2}
+#shots{display:flex;gap:8px;justify-content:center;margin:8px 0}
+#shots button{padding:2px;border-radius:8px;line-height:0}#shots canvas{width:55px;border-radius:6px}
+#shots button.active{outline:2px solid #d10055}
+@media(max-width:850px){#home{display:flex;flex-direction:column;padding:18px 12px 35px;gap:12px}.machine{width:min(76vw,49svh)}.album{display:none}#home .copy{padding:0;transform:none}#home h1{font-size:42px;margin:10px 0}#home br{display:none}#home p{margin:6px}#go{padding:11px 35px}.drape{width:10%}#studio{flex-direction:column;gap:15px}#studio .cam,#studio .choices{width:min(100%,650px);padding:12px}#frames{grid-template-columns:repeat(3,1fr)}#frames canvas{height:min(31vw,138px)}#tabs button{padding:8px 12px}.screen{border-radius:16px}header{height:54px}section{min-height:calc(100svh - 54px)}.cam .row button{padding:9px 10px}header button{padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){section,#paper{animation:none}}
+</style>
+
+<style>
+#picker{background:linear-gradient(135deg,#fff9fc,#ffdcea);border:3px solid white;border-radius:30px;padding:22px;color:inherit;width:min(920px,95vw);max-height:93svh;text-align:center;box-shadow:0 16px 62px #57002255}
+#picker h2{font-size:24px;margin:5px 0 18px}
+#picker .x{position:absolute;right:15px;top:12px;padding:7px 12px}
+#optionsBox{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#optionsBox button{border:2px solid white;border-radius:18px;background:#fff9;padding:12px 3px;font-size:15px;box-shadow:0 3px 5px #92205413}
+#optionsBox button:hover,#optionsBox [aria-pressed=true]{border-color:#fa3b82;background:white;color:#c6004b}
+#optionsBox span{display:block;font-size:12px;font-weight:400;margin-top:6px}
+#optionsBox canvas{display:block;object-fit:contain;width:89%;height:min(22svh,180px);margin:0 auto 12px;filter:drop-shadow(0 3px 4px #68193738)}
+#pick{margin-left:14px;font-size:14px;padding:8px 16px}
+#pick:disabled{opacity:.55;cursor:wait}
+#studio .screen{width:100%;max-width:var(--size);margin:10px auto;aspect-ratio:var(--ratio)}
+#studio .cam{background:linear-gradient(120deg,#ff99c5,#ffe3f1,#f8acd4,#ffecf5,#f18bbd)}
+#frames canvas{height:clamp(70px,14svh,150px);width:92%;object-fit:contain;box-shadow:none;filter:drop-shadow(0 2px 3px #720d3433)}
+#shots{flex-wrap:wrap}#shots canvas{width:clamp(31px,5vw,52px)}
+#result img{width:auto;max-height:72svh;height:auto;max-width:min(52vw,680px)}
+@media(max-width:850px){#optionsBox{grid-template-columns:1fr 1fr;gap:8px}#picker{padding:15px 9px}#optionsBox canvas{height:14svh}#optionsBox button{font-size:13px}#shots canvas{width:36px}#frames canvas{height:102px}#result img{max-width:84vw;max-height:50svh}#pick{font-size:12px;padding:7px 12px;margin-left:5px}.cam small{font-size:10px}}
+</style>
+<dialog id="picker"><button class="x" aria-label="关闭" onclick="picker.close()">×</button><h2>选择照片版式</h2><div id="optionsBox"></div><p>拍完可以换版式，照片不足时会循环使用。</p></dialog>
+<style>
+header{gap:5px}header div{display:flex;gap:6px}header button,#returnLink{white-space:nowrap;font-size:13px;padding:8px 13px}#returnLink{margin-right:10px}#privacy{font-weight:500;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;color:#6b1b43;margin:9px auto 0}#privacy svg{flex-shrink:0}#studio .screen{--extra:30px}#help{max-height:85svh}#picker{padding-top:36px}#picker h2{font-size:21px}
+@media(max-width:630px){header b{display:none}header button,#returnLink{padding:8px 10px;font-size:12px}#returnLink{margin:0}#privacy{font-size:11px}.cam .row{gap:5px}.cam .row button{padding:9px 8px}#optionsBox button{overflow-wrap:anywhere}#picker h2{font-size:18px}}
+@media(max-width:380px){.cam small{display:none}header button,#returnLink{padding:7px}}
+</style><header><div><a id="returnLink" href="../index.html#room">← 小屋</a><b>✦ Raoropia</b></div><div><button id="locale">EN</button><button id="back" hidden>← 返回机身</button> <button onclick="help.showModal()">?　玩法</button></div></header>
+<section id="home"><i class="drape"></i><i class="drape right"></i><div class="shine">✦</div><div class="album" aria-hidden="true"><canvas id="one"></canvas><canvas id="two"></canvas></div><div class="machine" id="machine" role=button tabindex=0 aria-label="大头贴机"><div id="slot" hidden><canvas id="paper"></canvas></div></div><div class="copy"><small>★　RAOROPIA　/　NO. 01　★</small><h1 id="title">Photo <br>Booth</h1><p id="hint">拉开帘子，给今天留一张大头贴。</p><button id="go" class="pink">进入拍照亭　→</button></div></section>
+<section id="studio" hidden><div class="panel cam"><small><span id="dot"></span>　RAOROPIA　✦　CAM</small><button id="pick" aria-label="选择照片版式">经典三格　⌄</button><div class="screen"><canvas id="still" width=766 height=550></canvas><video style="transform:scaleX(-1)" id="vid" playsinline muted autoplay hidden></video><canvas id="overlay" width="900" height="620"></canvas><div id="count"></div></div>
+<div class="row"><button id="upload">↑ 选照片</button><button class="pink" id="shoot">开启相机</button><button id="mirror" aria-pressed="true" hidden>镜像开</button><button id="demo">示例照</button></div><div id="privacy"><svg viewBox="0 0 20 20" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v3"/></svg><span>照片仅在本机处理，不会上传到服务器。</span></div><input type=file id="files" accept="image/*" multiple hidden><div id="shots"></div><p id="note">当前为示例照，可直接选框试印</p></div>
+<div class="panel choices"><h2>选择相框 ✧</h2><div class="row" id="tabs"></div><div id="frames"></div><div class="row"><button class="pink" id="printBtn">打印大头贴　→</button></div></div></section>
+<section id="result" hidden><img id="out" alt="大头贴成品"><div class="copy"><small>RAOROPIA　★　PHOTO CLUB</small><h1>Say <br>Cheese!</h1><p>保存这张相纸，也可以回去再换个框。</p><div class=row><a class=pink id="save" download="Raoropia.png">下载 PNG</a><button id="again">再拍一组</button><button id="change">换版式或相框</button></div></div></section>
+<dialog id="help"><h2>怎么玩？</h2><p>点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。</p><p>点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。</p><p>选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。</p><button onclick="help.close()">我知道了</button></dialog>
+<script>
+const enMap={"关闭":"Close","选择照片版式":"Choose a layout","拍完可以换版式，照片不足时会循环使用。":"Switch layouts after shooting. Photos repeat to fill empty spaces.","← 返回机身":"← Booth","?　玩法":"? Help","大头贴机":"Photo Booth","拉开帘子，给今天留一张大头贴。":"Step inside and capture today.","进入拍照亭　→":"Step inside →","经典三格　⌄":"Classic trio ⌄","↑ 选照片":"↑ Photos","开启相机":"Open camera","镜像开":"Mirror on","镜像关":"Mirror off","示例照":"Demo","当前为示例照，可直接选框试印":"Choose a frame to try a demo print.","选择相框 ✧":"Choose a frame ✧","打印大头贴　→":"Print photos →","大头贴成品":"Your photo print","保存这张相纸，也可以回去再换个框。":"Save your print or try another frame.","下载 PNG":"Save PNG","再拍一组":"Start over","换版式或相框":"Layout & frame","怎么玩？":"How it works","点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。":"Try Sakura for a heart or Disco for an oval. Selfies are mirrored by default. Switch before shooting. Imported photos keep their original orientation.","点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。":"Choose a layout, then use the camera, select up to nine photos or try the demo. Tap the layout above the viewfinder to change it. Photos fill the sheet in order and repeat if needed.","选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。":"Pick a frame and print. Tap the paper in the slot to collect it. On mobile, press and hold the finished image to save. All photo processing happens on your device.","我知道了":"Got it","经典三格":"Classic trio","竖版长条":"Vertical strip","单张拍立得":"Instant photo","方形照片 · 宽白边":"Square · white border","人生四格":"Four cuts","竖排四连拍":"Four shots in a strip","双人四格":"Duo","2 × 2 · 横向合影":"2 × 2 · wide shots","六宫格贴纸":"Sticker sheet","2 × 3 · 方形贴纸":"2 × 3 · squares","复古证件照":"Retro ID","拍 1 张 · 排 6 张":"One shot · six copies","迷你照片贴纸册":"Mini stickers","3 × 3 · 九张小贴纸":"3 × 3 · nine stickers","拍一张":"Take photo","连拍 ":"Shoot "," 张":"","已选 ":"Selected: ","同一张照片排印 6 次":"Six copies of one photo","不足 ":"Repeating to fill "," 张，循环排版":" spaces","使用前 ":"Using first ","共 ":"Photos: ","第 ":"Photo ","全部":"All","日系":"Kawaii","美式":"US Retro","图片读取失败，请试试 JPG 或 PNG":"Try a JPG or PNG file.","每张倒数 3 秒，准备好了就按拍摄":"3 seconds per shot. Press the shutter when ready.","拍摄中　":"Shooting ","拍好了！可以换框或重新拍摄":"All done! Change the frame or shoot again.","相机未开启，请检查授权或选择本地照片":"Check camera access or select photos from your device.","相纸正在从出口滑出来":"Your print is on its way.","正在打印…":"Printing…","取走照片　♡":"Collect print ♡","点击出口的相纸，查看并保存成品。":"Tap the print to view and save it.","照片仅在本机处理，不会上传到服务器。":"Your photos stay on this device. Nothing is uploaded.","← 小屋":"← Room","← 作品":"← Works","电子大头贴机":"Photo Booth","镜像自拍":"Mirror selfies"}
+const params=new URLSearchParams(location.search),fromWorks=params.get('from')==='works'
+let language=params.get('lang')
+if(!['zh','en'].includes(language)){try{language=localStorage.getItem('raorao-lang')}catch{}}
+let cn=language?language==='zh':navigator.language.startsWith('zh')
+function L(t){return cn?t:enMap[t]??t}
+let bindings=[]
+for(let el of document.body.querySelectorAll('*')){
+for(let node of el.childNodes)if(node.nodeType===3&&Object.hasOwn(enMap,node.data)){
+let value=node.data;bindings.push(()=>node.data=L(value))}
+for(let a of ['aria-label','alt']){let value=el.getAttribute(a);if(value&&Object.hasOwn(enMap,value))bindings.push(()=>el.setAttribute(a,L(value)))}
+}
+function syncLanguage(){
+const code=cn?'zh':'en'
+document.documentElement.lang=cn?'zh-CN':'en'
+document.title='Raoropia • '+L('电子大头贴机')
+locale.textContent=cn?'EN':'中文'
+locale.ariaLabel=cn?'Switch to English':'切换到中文'
+bindings.forEach(fn=>fn())
+returnLink.textContent=L(fromWorks?'← 作品':'← 小屋')
+returnLink.href='../index.html?lang='+code+(fromWorks?'#works':'#room')
+mirror.textContent=L(mirrorOn?'镜像开':'镜像关')
+try{localStorage.setItem('raorao-lang',code);params.set('lang',code);history.replaceState(null,'','?'+params.toString())}catch{}
+if(mode===2){hint.textContent=L('点击出口的相纸，查看并保存成品。');go.textContent=L('取走照片　♡')}
+if(mode===1){hint.textContent=L('相纸正在从出口滑出来');go.textContent=L('正在打印…')}
+if(!studio.hidden){render();if(stream)note.textContent=L('每张倒数 3 秒，准备好了就按拍摄')}
+}
+
+const home=document.getElementById("home"),overlay=document.getElementById("overlay");const $=id=>document.getElementById(id), wait=t=>new Promise(r=>setTimeout(r,t))
+let pics=[],samples=[],choice=0,group=0,stream,seq=0,mode=0
+const styles=[['Ribbon','#ffbfdb','#bd205e','♡'],['Cyber','#b4d6ff','#5927aa','✦'],['Varsity','#12244d','#f34151','★'],['Sakura','#ffdcec','#db467c','✿'],['Disco','#62399a','#a9ffff','✧'],['Diner','#fff6eb','#dc142d','♥']]
+function cover(c,i,x,y,w,h){let a=i.videoWidth||i.width,b=i.videoHeight||i.height,s=Math.max(w/a,h/b);c.drawImage(i,(a-w/s)/2,(b-h/s)/2,w/s,h/s,x,y,w,h)}
+let current=0,mirrorOn=true
+function tile(c,n,i,pic,ratio=1){
+let [label,b,f,s]=styles[n]
+c.save()
+if(n%3===1){let g=c.createLinearGradient(0,0,910,590);[b,f,'#fff',b,'#f2abff',f,b].forEach((v,i)=>g.addColorStop(i/6,v));c.fillStyle=g}else c.fillStyle=b
+c.fillRect(0,0,900,620)
+for(let y=0;y<14;y++)for(let x=0;x<20;x++){
+c.fillStyle=n===5?((x+y)%2?'#ce163692':'#ce163627'):'#ffffff95'
+if(n===5)c.fillRect(x*45,y*45,45,45)
+else if(n!==2){c.beginPath();c.arc(x*45+21,y*45+21,n?5:11,0,7);c.fill()}}
+let path=new Path2D()
+if(n===3)path=new Path2D('M450 585 C366 525 67 388 67 220 C67 20 319 -22 450 130 C581 -22 833 20 833 220 C833 388 534 525 450 585Z')
+else if(n===4)path.ellipse(450,310,383,275,0,0,Math.PI*2)
+else path.roundRect(67,35,766,550,[55,6,2,0,0,26][n])
+c.lineWidth=20;c.strokeStyle='white';c.stroke(path)
+c.save();c.clip(path);c.clearRect(0,0,900,620)
+if(pic){c.scale(1,1/ratio);cover(c,pic,67,35*ratio,766,550*ratio)}
+c.restore();c.textAlign='center';c.lineWidth=10;c.fillStyle=f
+for(let j=0;j<2;j++){let x=(i+j)%2?818:82,y=j?116:577;c.font='bold 105px Georgia';let a=n===0&&j?'🎀':s;c.strokeText(a,x,y);c.fillText(a,x,y)}
+c.restore()
+}
+const forms=()=>[
+[L('经典三格'),L('竖版长条'),1,3,900,620,3,0,120,90],
+[L('单张拍立得'),L('方形照片 · 宽白边'),1,1,1310,1250,1,58,60,268],
+[L('人生四格'),L('竖排四连拍'),1,4,900,620,4,0,120,90],
+[L('双人四格'),L('2 × 2 · 横向合影'),2,2,900,535,4,22,126,92],
+[L('六宫格贴纸'),L('2 × 3 · 方形贴纸'),2,3,784,750,6,30,130,102],
+[L('复古证件照'),L('拍 1 张 · 排 6 张'),3,2,580,740,1,35,128,100],
+[L('迷你照片贴纸册'),L('3 × 3 · 九张小贴纸'),3,3,610,582,9,30,142,108]
+]
+let fmt=0
+function spec(k=fmt){
+let [name,detail,cols,rows,w,h,num,g,top,foot]=forms()[k]
+return {k,name,detail,cols,rows,w,h,num,g,top,foot,W:w*cols+g*(cols+1),H:top+h*rows+g*(rows-1)+foot}
+}
+function frame(el,n,small=false,k=fmt){
+const {cols,rows,w,h,num,g,top,foot,W,H}=spec(k)
+let scale=small?Math.min(340/W,420/H):1
+el.width=Math.round(W*scale);el.height=Math.round(H*scale)
+let c=el.getContext('2d');c.scale(el.width/W,el.height/H)
+let [name,b,f,s]=styles[n],ink=n===2?'white':f
+c.fillStyle=k===1?'white':k===5?'#fff9f4':b;c.fillRect(0,0,W,H)
+c.textAlign='center';c.fillStyle=ink
+if(k!==1){c.font='italic 900 '+Math.round(top*.65)+'px Georgia';c.fillText(k===5?'PHOTO   •   ID':k===6?'★   STICKER CLUB   ★':name.toUpperCase(),W/2,top*.76)}
+for(let i=0;i<cols*rows;i++){
+let x=g+(i%cols)*(g+w),y=top+Math.floor(i/cols)*(h+g)
+c.save();c.translate(x,y)
+if(k===4||k===6){c.beginPath();c.roundRect(0,0,w,h,45);c.clip()}
+c.scale(w/900,h/620);tile(c,n,i%num,pics[(i%num)%pics.length],h*900/(w*620));c.restore()
+if(k===4||k===6||k===5){c.save();c.strokeStyle=k===5?'#a68083':'white';c.lineWidth=k===5?2:8;c.setLineDash([15,10]);c.beginPath();c.roundRect(x-4,y-4,w+8,h+8,k===5?0:46);c.stroke();c.restore()}
+}
+c.fillStyle=k===1||k===5?'#692443':ink;c.font='italic bold '+Math.round(foot*.49)+'px Georgia';c.fillText(k===1?'Raoropia ♡':'✦  Raoropia  ✦',W/2,H-foot*.34)
+}
+function describe(){
+let d=spec()
+pick.textContent=d.name+'　⌄'
+shoot.textContent=stream?(d.num===1?L('拍一张'):L('连拍 ')+d.num+L(' 张')):L('开启相机')
+if(!stream)note.textContent=(pics===samples?L('示例照'):L('已选 ')+pics.length+L(' 张'))+' · '+(fmt===5?L('同一张照片排印 6 次'):pics.length<d.num?L('不足 ')+d.num+L(' 张，循环排版'):pics.length>d.num?L('使用前 ')+d.num+L(' 张'):L('共 ')+d.num+L(' 张'))
+}
+function choose(){
+optionsBox.replaceChildren()
+forms().forEach(([label,info],k)=>{
+let b=document.createElement('button'),el=document.createElement('canvas'),sub=document.createElement('span')
+if(pics.length)frame(el,choice,true,k)
+sub.textContent=info;b.append(el,label,sub);b.setAttribute('aria-pressed',k===fmt)
+b.onclick=()=>{fmt=k;current=0;picker.close();render();describe()}
+optionsBox.append(b)})
+if(!picker.open)picker.showModal()
+}
+pick.onclick=choose
+function preview(){
+let d=spec(),box=overlay.parentElement
+box.style.setProperty('--ratio',d.w+'/'+d.h)
+box.style.setProperty('--size','max(220px, calc((100svh - 331px) * '+(d.w/d.h)+'))')
+still.height=Math.round(550*d.h*900/(d.w*620))
+
+let pos=stream?Number(overlay.dataset.idx||0):current
+overlay.getContext('2d').clearRect(0,0,900,620)
+tile(overlay.getContext('2d'),choice,pos)
+if(!pics.length)return
+cover(still.getContext('2d'),pics[current%pics.length],0,0,766,still.height)
+shots.hidden=!!stream;shots.replaceChildren()
+if(stream)return
+for(let i=0;i<d.num;i++){let btn=document.createElement('button'),el=document.createElement('canvas');el.width=154;el.height=110;cover(el.getContext('2d'),pics[i%pics.length],0,0,154,110);btn.append(el);btn.className=current===i?'active':'';btn.ariaLabel=L('第 ')+(i+1)+L(' 张');btn.onclick=()=>{current=i;preview()};shots.append(btn)}
+}
+mirror.onclick=()=>{mirrorOn=!mirrorOn;vid.style.transform=mirrorOn?'scaleX(-1)':'none';mirror.textContent=mirrorOn?L('镜像开'):L('镜像关');mirror.setAttribute('aria-pressed',mirrorOn)}
+function render(){describe();
+if(!pics.length)return
+preview()
+tabs.replaceChildren();framesBox.replaceChildren()
+;[L('全部'),L('日系'),'Y2K',L('美式')].forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=group===i?'sel':'';b.onclick=()=>{group=i;if(i&&choice%3!==i-1)choice=i-1;render()};tabs.append(b)})
+styles.forEach(([v],i)=>{if(group&&i%3!==group-1)return;let b=document.createElement('button'),c=document.createElement('canvas');frame(c,i,true);b.className=i===choice?'chosen':'';b.append(c,v);b.onclick=()=>{choice=i;preview();for(let el of framesBox.children)el.classList.toggle("chosen",el===b)};framesBox.append(b)})
+}
+const framesBox=$('frames'),source=new Image()
+source.onload=()=>{for(let i=0;i<3;i++){let e=document.createElement('canvas');e.width=540;e.height=410;let c=e.getContext('2d');if(i===1){c.translate(540,0);c.scale(-1,1)}c.drawImage(source,i*18,i*12,533-i*36,405-i*26,0,0,540,410);samples.push(e)}if(!pics.length){pics=samples;frame(one,0,true);frame(two,2,true);if(!studio.hidden)render();if(picker.open)choose()}}
+source.src='friends.webp'
+function show(el){for(let e of [home,studio,result])e.hidden=e!==el;back.hidden=el!==studio;window.scrollTo(0,0)}
+function stop(){locale.disabled=false;pick.disabled=false;overlay.dataset.idx=0;mirror.disabled=false;mirror.hidden=true;shots.hidden=false;seq++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;vid.hidden=true;preview();count.textContent='';shoot.textContent=L('开启相机');shoot.disabled=false;printBtn.disabled=false}
+function reset(){stop();mode=0;slot.hidden=true;$('title').innerHTML='Photo <br>Booth';hint.textContent=L('拉开帘子，给今天留一张大头贴。');go.textContent=L('进入拍照亭　→');go.disabled=false;show(home)}
+back.onclick=reset
+machine.onkeydown=e=>{if(e.key==='Enter')go.click()}
+machine.onclick=go.onclick=async()=>{if(mode===1)return;if(mode===2){out.src=save.href=paper.toDataURL();show(result);return}show(studio);render();choose()}
+demo.onclick=()=>{stop();current=0;pics=samples;render()}
+upload.onclick=()=>{stop();files.click()}
+files.onchange=async()=>{if(!files.files.length)return;let token=++seq;try{let images=await Promise.all([...files.files].slice(0,9).map(async f=>{let im=await createImageBitmap(f);if(Math.max(im.width,im.height)<=2200)return im;let sc=2200/Math.max(im.width,im.height),el=document.createElement("canvas");el.width=im.width*sc;el.height=im.height*sc;el.getContext("2d").drawImage(im,0,0,el.width,el.height);im.close();return el}));if(token!==seq)return;current=0;pics=images;render()}catch{note.textContent=L('图片读取失败，请试试 JPG 或 PNG')}files.value=''}
+shoot.onclick=async()=>{let token=++seq;shoot.disabled=true;printBtn.disabled=true
+try{if(!stream){let st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});if(token!==seq){st.getTracks().forEach(t=>t.stop());return}stream=st;vid.srcObject=st;vid.hidden=false;await vid.play();if(token!==seq)return;shoot.disabled=false;mirror.hidden=false;preview();describe();note.textContent=L('每张倒数 3 秒，准备好了就按拍摄');return}
+locale.disabled=true;pick.disabled=true;mirror.disabled=true;let a=[],total=spec().num;for(let i=0;i<total;i++){overlay.dataset.idx=i;preview();note.textContent=L('拍摄中　')+(i+1)+' / '+total;for(let j=3;j;j--){count.textContent=j;await wait(1000);if(token!==seq)return}let c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;let ctx=c.getContext('2d');if(mirrorOn){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(vid,0,0);a.push(c);count.animate([{background:'white'},{background:'transparent'}],300)}
+stop();current=0;pics=a;render();note.textContent=L('拍好了！可以换框或重新拍摄')}catch{if(token===seq){stop();note.textContent=L('相机未开启，请检查授权或选择本地照片')}}}
+printBtn.onclick=async()=>{if(!pics.length)return;stop();frame(paper,choice);let d=spec(),pw=Math.min(22,57*d.W/d.H);slot.style.width=pw+"%";slot.style.left=(74.7-pw/2)+"%";save.download="Raoropia-"+d.name+".png";mode=1;show(home);$('title').textContent='Print…';hint.textContent=L('相纸正在从出口滑出来');go.disabled=true;go.textContent=L('正在打印…');slot.hidden=false;await wait(2700);mode=2;$('title').textContent='Ready!';go.disabled=false;go.textContent=L('取走照片　♡');hint.textContent=L('点击出口的相纸，查看并保存成品。')}
+again.onclick=()=>{demo.click();reset()}
+change.onclick=()=>{mode=0;slot.hidden=true;show(studio);render()}
+
+locale.onclick=()=>{cn=!cn;syncLanguage()}
+syncLanguage()
+window.addEventListener('pagehide',()=>{pics=samples;current=0;files.value='';out.removeAttribute('src');save.removeAttribute('href');paper.width=1;framesBox.replaceChildren();optionsBox.replaceChildren();picker.close();help.close();reset()})
+window.addEventListener('pageshow',e=>{if(e.persisted){try{cn=localStorage.getItem('raorao-lang')==='zh'}catch{}syncLanguage()}})
+
+</script></html>
