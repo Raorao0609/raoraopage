@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:; script-src 'unsafe-inline'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Raoropia • Photo Booth</title>
+<!doctype html><html lang="zh"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:; script-src 'unsafe-inline'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Click! Photo Booth</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#671237;background:radial-gradient(ellipse,#fff2f8,#ffc2dc 70%);font: bold 15px Arial,sans-serif}button,a{font:inherit;color:inherit;cursor:pointer;border:1px solid #fffe;border-radius:40px;background:linear-gradient(white,#ffe1ef);padding:12px 22px;box-shadow:0 3px 0 #bb557688,0 6px 12px #a7366122;text-decoration:none;transition:.18s}button:hover,a:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}.pink,.sel{background:linear-gradient(#ff78af,#e60059);color:white;box-shadow:inset 0 2px 3px #fff9,0 3px #b52356,0 6px 14px #bc185c33}header{display:flex;justify-content:space-between;align-items:center;padding:14px 4%;height:70px}header b{font:italic 900 25px Georgia;color:#c40052}header button{font-size:13px;padding:8px 16px}
 section{min-height:calc(100svh - 70px);display:flex;justify-content:center;align-items:center;gap:4vw;padding:12px 4% 30px;animation:appear .5s} [hidden]{display:none!important}@keyframes appear{from{opacity:0;transform:scale(.95)}}.machine{width:min(48vw,63svh);position:relative;aspect-ratio:1122/1402;background:url(booth.webp) center/cover;transition:.6s;cursor:pointer;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}body{overflow-x:hidden}.copy{max-width:440px}h1{font:italic bold clamp(56px,7vw,106px)/.87 Georgia;color:#ec075e;letter-spacing:-.065em;margin:25px 0;text-shadow:0 3px white,0 6px #e47fa6}small{letter-spacing:3px;color:#ac255a}p{line-height:1.8;font-weight:500}#go{font-size:18px;margin-top:10px;padding:15px 38px}#slot{position:absolute;top:47.6%;left:63.7%;width:22%;overflow:hidden;filter:drop-shadow(3px 6px 4px #6f00185c)}#paper{display:block;width:100%;animation:print 2.6s ease-in-out both}@keyframes print{0%{transform:translateY(-101%)}45%{transform:translateY(-51%)}55%{transform:translateY(-51%)}100%{transform:none}}
@@ -64,15 +64,44 @@ h2{font-size:20px}#note{margin:8px 0 0}.cam small{letter-spacing:2px}.cam .row{g
 header{gap:5px}header div{display:flex;gap:6px}header button,#returnLink{white-space:nowrap;font-size:13px;padding:8px 13px}#returnLink{margin-right:10px}#privacy{font-weight:500;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;color:#6b1b43;margin:9px auto 0}#privacy svg{flex-shrink:0}#studio .screen{--extra:30px}#help{max-height:85svh}#picker{padding-top:36px}#picker h2{font-size:21px}
 @media(max-width:630px){header b{display:none}header button,#returnLink{padding:8px 10px;font-size:12px}#returnLink{margin:0}#privacy{font-size:11px}.cam .row{gap:5px}.cam .row button{padding:9px 8px}#optionsBox button{overflow-wrap:anywhere}#picker h2{font-size:18px}}
 @media(max-width:380px){.cam small{display:none}header button,#returnLink{padding:7px}}
-</style><header><div><a id="returnLink" href="../index.html#room">← 小屋</a><b>✦ Raoropia</b></div><div><button id="locale">EN</button><button id="back" hidden>← 返回机身</button> <button onclick="help.showModal()">?　玩法</button></div></header>
-<section id="home"><i class="drape"></i><i class="drape right"></i><div class="shine">✦</div><div class="album" aria-hidden="true"><canvas id="one"></canvas><canvas id="two"></canvas></div><div class="machine" id="machine" role=button tabindex=0 aria-label="大头贴机"><div id="slot" hidden><canvas id="paper"></canvas></div></div><div class="copy"><small>★　RAOROPIA　/　NO. 01　★</small><h1 id="title">Photo <br>Booth</h1><p id="hint">拉开帘子，给今天留一张大头贴。</p><button id="go" class="pink">进入拍照亭　→</button></div></section>
-<section id="studio" hidden><div class="panel cam"><small><span id="dot"></span>　RAOROPIA　✦　CAM</small><button id="pick" aria-label="选择照片版式">经典三格　⌄</button><div class="screen"><canvas id="still" width=766 height=550></canvas><video style="transform:scaleX(-1)" id="vid" playsinline muted autoplay hidden></video><canvas id="overlay" width="900" height="620"></canvas><div id="count"></div></div>
+
+#home h1 em{display:block;width:fit-content;margin:0 auto .42em;padding:.22em .55em;background:#fffaf4;border:2px solid #ff5290;color:#db0057;border-radius:3em;transform:rotate(-9deg);font:bold italic .48em Georgia;text-shadow:none;letter-spacing:-.05em;-webkit-text-stroke:0;box-shadow:0 4px #f17ca7}
+#frames canvas{height:clamp(65px,11.3svh,137px)}
+.captionBox{margin:9px 0 14px;padding:10px;border-radius:16px;background:#ffdfed;text-align:left}
+.captionBox label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px}
+.captionBox select,.captionBox input{font:500 14px Arial,sans-serif;border:1px solid #efadc5;background:#fff;color:#651534;border-radius:10px;padding:7px;min-width:0;max-width:100%}
+.captionBox select{width:59%}
+.captionBox input{font:italic bold 17px Georgia,serif;text-align:center;width:100%;margin-top:7px}
+.captionBox :focus-visible{outline:2px solid #ec4384}
+@media(max-width:850px){#home h1 em{display:inline-block;margin:0 .4em 0 0;vertical-align:middle}#frames canvas{height:98px}.captionBox input{font-size:16px}}
+@media(max-width:380px){#home h1{font-size:34px}}
+</style><header><div><a id="returnLink" href="../index.html#room">← 小屋</a></div><div><button id="locale">EN</button><button id="back" hidden>← 返回机身</button> <button onclick="help.showModal()">?　玩法</button></div></header>
+<section id="home"><i class="drape"></i><i class="drape right"></i><div class="shine">✦</div><div class="album" aria-hidden="true"><canvas id="one"></canvas><canvas id="two"></canvas></div><div class="machine" id="machine" role=button tabindex=0 aria-label="大头贴机"><div id="slot" hidden><canvas id="paper"></canvas></div></div><div class="copy"><h1 id="title"><em>Click!</em>Photo <br>Booth</h1><p id="hint">拉开帘子，给今天留一张大头贴。</p><button id="go" class="pink">进入拍照亭　→</button></div></section>
+<section id="studio" hidden><div class="panel cam"><small><span id="dot"></span>　LIVE CAM</small><button id="pick" aria-label="选择照片版式">经典三格　⌄</button><div class="screen"><canvas id="still" width=766 height=550></canvas><video style="transform:scaleX(-1)" id="vid" playsinline muted autoplay hidden></video><canvas id="overlay" width="900" height="620"></canvas><div id="count"></div></div>
 <div class="row"><button id="upload">↑ 选照片</button><button class="pink" id="shoot">开启相机</button><button id="mirror" aria-pressed="true" hidden>镜像开</button><button id="demo">示例照</button></div><div id="privacy"><svg viewBox="0 0 20 20" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v3"/></svg><span>照片仅在本机处理，不会上传到服务器。</span></div><input type=file id="files" accept="image/*" multiple hidden><div id="shots"></div><p id="note">当前为示例照，可直接选框试印</p></div>
-<div class="panel choices"><h2>选择相框 ✧</h2><div class="row" id="tabs"></div><div id="frames"></div><div class="row"><button class="pink" id="printBtn">打印大头贴　→</button></div></div></section>
-<section id="result" hidden><img id="out" alt="大头贴成品"><div class="copy"><small>RAOROPIA　★　PHOTO CLUB</small><h1>Say <br>Cheese!</h1><p>保存这张相纸，也可以回去再换个框。</p><div class=row><a class=pink id="save" download="Raoropia.png">下载 PNG</a><button id="again">再拍一组</button><button id="change">换版式或相框</button></div></div></section>
+<div class="panel choices"><h2>选择相框 ✧</h2><div class="row" id="tabs"></div><div id="frames"></div><div class="captionBox"><label><span>相纸文字</span><select id="phrases"><option value="Say Cheese!">Say Cheese!</option><option value="Good Times">Good Times</option><option value="Just Us">Just Us</option><option value="With Love ♡">With Love ♡</option><option value="Lucky Day">Lucky Day</option><option value="今天也闪闪发光">今天也闪闪发光</option><option value="和你一起">和你一起</option><option value="date">今天的日期</option><option value="none">不印文字</option><option value="custom">自己写</option></select></label><input id="lettering" value="Say Cheese!" maxlength="36" aria-label="编辑相纸文字" autocomplete="off" spellcheck="false" placeholder="写一句话…"></div><div class="row"><button class="pink" id="printBtn">打印大头贴　→</button></div></div></section>
+<section id="result" hidden><img id="out" alt="大头贴成品"><div class="copy"><h1>Say <br>Cheese!</h1><p>保存这张相纸，或者回去改文字、换相框。</p><div class=row><a class=pink id="save" download="Click-Photo-Booth.png">下载 PNG</a><button id="again">再拍一组</button><button id="change">编辑相纸</button></div></div></section>
 <dialog id="help"><h2>怎么玩？</h2><p>点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。</p><p>点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。</p><p>选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。</p><button onclick="help.close()">我知道了</button></dialog>
 <script>
-const enMap={"关闭":"Close","选择照片版式":"Choose a layout","拍完可以换版式，照片不足时会循环使用。":"Switch layouts after shooting. Photos repeat to fill empty spaces.","← 返回机身":"← Booth","?　玩法":"? Help","大头贴机":"Photo Booth","拉开帘子，给今天留一张大头贴。":"Step inside and capture today.","进入拍照亭　→":"Step inside →","经典三格　⌄":"Classic trio ⌄","↑ 选照片":"↑ Photos","开启相机":"Open camera","镜像开":"Mirror on","镜像关":"Mirror off","示例照":"Demo","当前为示例照，可直接选框试印":"Choose a frame to try a demo print.","选择相框 ✧":"Choose a frame ✧","打印大头贴　→":"Print photos →","大头贴成品":"Your photo print","保存这张相纸，也可以回去再换个框。":"Save your print or try another frame.","下载 PNG":"Save PNG","再拍一组":"Start over","换版式或相框":"Layout & frame","怎么玩？":"How it works","点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。":"Try Sakura for a heart or Disco for an oval. Selfies are mirrored by default. Switch before shooting. Imported photos keep their original orientation.","点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。":"Choose a layout, then use the camera, select up to nine photos or try the demo. Tap the layout above the viewfinder to change it. Photos fill the sheet in order and repeat if needed.","选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。":"Pick a frame and print. Tap the paper in the slot to collect it. On mobile, press and hold the finished image to save. All photo processing happens on your device.","我知道了":"Got it","经典三格":"Classic trio","竖版长条":"Vertical strip","单张拍立得":"Instant photo","方形照片 · 宽白边":"Square · white border","人生四格":"Four cuts","竖排四连拍":"Four shots in a strip","双人四格":"Duo","2 × 2 · 横向合影":"2 × 2 · wide shots","六宫格贴纸":"Sticker sheet","2 × 3 · 方形贴纸":"2 × 3 · squares","复古证件照":"Retro ID","拍 1 张 · 排 6 张":"One shot · six copies","迷你照片贴纸册":"Mini stickers","3 × 3 · 九张小贴纸":"3 × 3 · nine stickers","拍一张":"Take photo","连拍 ":"Shoot "," 张":"","已选 ":"Selected: ","同一张照片排印 6 次":"Six copies of one photo","不足 ":"Repeating to fill "," 张，循环排版":" spaces","使用前 ":"Using first ","共 ":"Photos: ","第 ":"Photo ","全部":"All","日系":"Kawaii","美式":"US Retro","图片读取失败，请试试 JPG 或 PNG":"Try a JPG or PNG file.","每张倒数 3 秒，准备好了就按拍摄":"3 seconds per shot. Press the shutter when ready.","拍摄中　":"Shooting ","拍好了！可以换框或重新拍摄":"All done! Change the frame or shoot again.","相机未开启，请检查授权或选择本地照片":"Check camera access or select photos from your device.","相纸正在从出口滑出来":"Your print is on its way.","正在打印…":"Printing…","取走照片　♡":"Collect print ♡","点击出口的相纸，查看并保存成品。":"Tap the print to view and save it.","照片仅在本机处理，不会上传到服务器。":"Your photos stay on this device. Nothing is uploaded.","← 小屋":"← Room","← 作品":"← Works","电子大头贴机":"Photo Booth","镜像自拍":"Mirror selfies"}
+const enMap={'相纸文字':'Caption','编辑相纸文字':'Edit caption','今天的日期':'Today’s date','不印文字':'No text','自己写':'Custom',"关闭":"Close","选择照片版式":"Choose a layout","拍完可以换版式，照片不足时会循环使用。":"Switch layouts after shooting. Photos repeat to fill empty spaces.","← 返回机身":"← Booth","?　玩法":"? Help","大头贴机":"Photo Booth","拉开帘子，给今天留一张大头贴。":"Step inside and capture today.","进入拍照亭　→":"Step inside →","经典三格　⌄":"Classic trio ⌄","↑ 选照片":"↑ Photos","开启相机":"Open camera","镜像开":"Mirror on","镜像关":"Mirror off","示例照":"Demo","当前为示例照，可直接选框试印":"Choose a frame to try a demo print.","选择相框 ✧":"Choose a frame ✧","打印大头贴　→":"Print photos →","大头贴成品":"Your photo print","保存这张相纸，或者回去改文字、换相框。":"Save your print or edit the caption and frame.","下载 PNG":"Save PNG","再拍一组":"Start over","编辑相纸":"Edit print","怎么玩？":"How it works","点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。":"Try Sakura for a heart or Disco for an oval. Selfies are mirrored by default. Switch before shooting. Imported photos keep their original orientation.","点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。":"Choose a layout, then use the camera, select up to nine photos or try the demo. Tap the layout above the viewfinder to change it. Photos fill the sheet in order and repeat if needed.","选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。":"Pick a frame and print. Tap the paper in the slot to collect it. On mobile, press and hold the finished image to save. All photo processing happens on your device.","我知道了":"Got it","经典三格":"Classic trio","竖版长条":"Vertical strip","单张拍立得":"Instant photo","方形照片 · 宽白边":"Square · white border","人生四格":"Four cuts","竖排四连拍":"Four shots in a strip","双人四格":"Duo","2 × 2 · 横向合影":"2 × 2 · wide shots","六宫格贴纸":"Sticker sheet","2 × 3 · 方形贴纸":"2 × 3 · squares","复古证件照":"Retro ID","拍 1 张 · 排 6 张":"One shot · six copies","迷你照片贴纸册":"Mini stickers","3 × 3 · 九张小贴纸":"3 × 3 · nine stickers","拍一张":"Take photo","连拍 ":"Shoot "," 张":"","已选 ":"Selected: ","同一张照片排印 6 次":"Six copies of one photo","不足 ":"Repeating to fill "," 张，循环排版":" spaces","使用前 ":"Using first ","共 ":"Photos: ","第 ":"Photo ","全部":"All","日系":"Kawaii","美式":"US Retro","图片读取失败，请试试 JPG 或 PNG":"Try a JPG or PNG file.","每张倒数 3 秒，准备好了就按拍摄":"3 seconds per shot. Press the shutter when ready.","拍摄中　":"Shooting ","拍好了！可以换框或重新拍摄":"All done! Change the frame or shoot again.","相机未开启，请检查授权或选择本地照片":"Check camera access or select photos from your device.","相纸正在从出口滑出来":"Your print is on its way.","正在打印…":"Printing…","取走照片　♡":"Collect print ♡","点击出口的相纸，查看并保存成品。":"Tap the print to view and save it.","照片仅在本机处理，不会上传到服务器。":"Your photos stay on this device. Nothing is uploaded.","← 小屋":"← Room","← 作品":"← Works","电子大头贴机":"Photo Booth","镜像自拍":"Mirror selfies"}
+function stamp(){
+const now=new Date()
+return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('.')
+}
+let pendingCaption
+function updateFrames(){
+clearTimeout(pendingCaption)
+pendingCaption=setTimeout(()=>{if(studio.hidden||!pics.length)return
+for(const b of framesBox.children)frame(b.firstElementChild,Number(b.dataset.style),true)},85)
+}
+phrases.onchange=()=>{
+const v=phrases.value
+lettering.value=v==='date'?stamp():v==='none'||v==='custom'?'':v
+if(v==='custom')lettering.focus()
+updateFrames()
+}
+lettering.oninput=()=>{phrases.value=lettering.value?'custom':'none';updateFrames()}
+function resetCaption(){lettering.value=phrases.value='Say Cheese!'}
 const params=new URLSearchParams(location.search),fromWorks=params.get('from')==='works'
 let language=params.get('lang')
 if(!['zh','en'].includes(language)){try{language=localStorage.getItem('raorao-lang')}catch{}}
@@ -85,9 +114,10 @@ let value=node.data;bindings.push(()=>node.data=L(value))}
 for(let a of ['aria-label','alt']){let value=el.getAttribute(a);if(value&&Object.hasOwn(enMap,value))bindings.push(()=>el.setAttribute(a,L(value)))}
 }
 function syncLanguage(){
+lettering.placeholder=cn?'写一句话…':'Write a caption…'
 const code=cn?'zh':'en'
 document.documentElement.lang=cn?'zh-CN':'en'
-document.title='Raoropia • '+L('电子大头贴机')
+document.title=cn?'咔嚓！电子大头贴机':'Click! Photo Booth'
 locale.textContent=cn?'EN':'中文'
 locale.ariaLabel=cn?'Switch to English':'切换到中文'
 bindings.forEach(fn=>fn())
@@ -147,7 +177,7 @@ let c=el.getContext('2d');c.scale(el.width/W,el.height/H)
 let [name,b,f,s]=styles[n],ink=n===2?'white':f
 c.fillStyle=k===1?'white':k===5?'#fff9f4':b;c.fillRect(0,0,W,H)
 c.textAlign='center';c.fillStyle=ink
-if(k!==1){c.font='italic 900 '+Math.round(top*.65)+'px Georgia';c.fillText(k===5?'PHOTO   •   ID':k===6?'★   STICKER CLUB   ★':name.toUpperCase(),W/2,top*.76)}
+if(k!==1){c.font='bold '+Math.round(top*.57)+'px Georgia';c.fillText('✦   '+s+'   ✦',W/2,top*.73)}
 for(let i=0;i<cols*rows;i++){
 let x=g+(i%cols)*(g+w),y=top+Math.floor(i/cols)*(h+g)
 c.save();c.translate(x,y)
@@ -155,7 +185,15 @@ if(k===4||k===6){c.beginPath();c.roundRect(0,0,w,h,45);c.clip()}
 c.scale(w/900,h/620);tile(c,n,i%num,pics[(i%num)%pics.length],h*900/(w*620));c.restore()
 if(k===4||k===6||k===5){c.save();c.strokeStyle=k===5?'#a68083':'white';c.lineWidth=k===5?2:8;c.setLineDash([15,10]);c.beginPath();c.roundRect(x-4,y-4,w+8,h+8,k===5?0:46);c.stroke();c.restore()}
 }
-c.fillStyle=k===1||k===5?'#692443':ink;c.font='italic bold '+Math.round(foot*.49)+'px Georgia';c.fillText(k===1?'Raoropia ♡':'✦  Raoropia  ✦',W/2,H-foot*.34)
+const text=lettering.value.trim()
+if(text){
+c.fillStyle=k===1||k===5?'#692443':ink
+const fontSize=Math.round(foot*(k===1?.35:.52))
+c.font='italic bold '+fontSize+'px Georgia, sans-serif'
+const width=c.measureText(text).width
+if(width>W*.9)c.font='italic bold '+Math.max(12,Math.floor(fontSize*W*.9/width))+'px Georgia, sans-serif'
+c.textBaseline='middle';c.fillText(text,W/2,H-foot*.5,W*.9)
+}
 }
 function describe(){
 let d=spec()
@@ -195,14 +233,14 @@ if(!pics.length)return
 preview()
 tabs.replaceChildren();framesBox.replaceChildren()
 ;[L('全部'),L('日系'),'Y2K',L('美式')].forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=group===i?'sel':'';b.onclick=()=>{group=i;if(i&&choice%3!==i-1)choice=i-1;render()};tabs.append(b)})
-styles.forEach(([v],i)=>{if(group&&i%3!==group-1)return;let b=document.createElement('button'),c=document.createElement('canvas');frame(c,i,true);b.className=i===choice?'chosen':'';b.append(c,v);b.onclick=()=>{choice=i;preview();for(let el of framesBox.children)el.classList.toggle("chosen",el===b)};framesBox.append(b)})
+styles.forEach(([v],i)=>{if(group&&i%3!==group-1)return;let b=document.createElement('button'),c=document.createElement('canvas');frame(c,i,true);b.dataset.style=i;b.className=i===choice?'chosen':'';b.append(c,v);b.onclick=()=>{choice=i;preview();for(let el of framesBox.children)el.classList.toggle("chosen",el===b)};framesBox.append(b)})
 }
 const framesBox=$('frames'),source=new Image()
 source.onload=()=>{for(let i=0;i<3;i++){let e=document.createElement('canvas');e.width=540;e.height=410;let c=e.getContext('2d');if(i===1){c.translate(540,0);c.scale(-1,1)}c.drawImage(source,i*18,i*12,533-i*36,405-i*26,0,0,540,410);samples.push(e)}if(!pics.length){pics=samples;frame(one,0,true);frame(two,2,true);if(!studio.hidden)render();if(picker.open)choose()}}
 source.src='friends.webp'
 function show(el){for(let e of [home,studio,result])e.hidden=e!==el;back.hidden=el!==studio;window.scrollTo(0,0)}
 function stop(){locale.disabled=false;pick.disabled=false;overlay.dataset.idx=0;mirror.disabled=false;mirror.hidden=true;shots.hidden=false;seq++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;vid.hidden=true;preview();count.textContent='';shoot.textContent=L('开启相机');shoot.disabled=false;printBtn.disabled=false}
-function reset(){stop();mode=0;slot.hidden=true;$('title').innerHTML='Photo <br>Booth';hint.textContent=L('拉开帘子，给今天留一张大头贴。');go.textContent=L('进入拍照亭　→');go.disabled=false;show(home)}
+function reset(){stop();mode=0;slot.hidden=true;$('title').innerHTML='<em>Click!</em>Photo <br>Booth';hint.textContent=L('拉开帘子，给今天留一张大头贴。');go.textContent=L('进入拍照亭　→');go.disabled=false;show(home)}
 back.onclick=reset
 machine.onkeydown=e=>{if(e.key==='Enter')go.click()}
 machine.onclick=go.onclick=async()=>{if(mode===1)return;if(mode===2){out.src=save.href=paper.toDataURL();show(result);return}show(studio);render();choose()}
@@ -213,13 +251,13 @@ shoot.onclick=async()=>{let token=++seq;shoot.disabled=true;printBtn.disabled=tr
 try{if(!stream){let st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});if(token!==seq){st.getTracks().forEach(t=>t.stop());return}stream=st;vid.srcObject=st;vid.hidden=false;await vid.play();if(token!==seq)return;shoot.disabled=false;mirror.hidden=false;preview();describe();note.textContent=L('每张倒数 3 秒，准备好了就按拍摄');return}
 locale.disabled=true;pick.disabled=true;mirror.disabled=true;let a=[],total=spec().num;for(let i=0;i<total;i++){overlay.dataset.idx=i;preview();note.textContent=L('拍摄中　')+(i+1)+' / '+total;for(let j=3;j;j--){count.textContent=j;await wait(1000);if(token!==seq)return}let c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;let ctx=c.getContext('2d');if(mirrorOn){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(vid,0,0);a.push(c);count.animate([{background:'white'},{background:'transparent'}],300)}
 stop();current=0;pics=a;render();note.textContent=L('拍好了！可以换框或重新拍摄')}catch{if(token===seq){stop();note.textContent=L('相机未开启，请检查授权或选择本地照片')}}}
-printBtn.onclick=async()=>{if(!pics.length)return;stop();frame(paper,choice);let d=spec(),pw=Math.min(22,57*d.W/d.H);slot.style.width=pw+"%";slot.style.left=(74.7-pw/2)+"%";save.download="Raoropia-"+d.name+".png";mode=1;show(home);$('title').textContent='Print…';hint.textContent=L('相纸正在从出口滑出来');go.disabled=true;go.textContent=L('正在打印…');slot.hidden=false;await wait(2700);mode=2;$('title').textContent='Ready!';go.disabled=false;go.textContent=L('取走照片　♡');hint.textContent=L('点击出口的相纸，查看并保存成品。')}
-again.onclick=()=>{demo.click();reset()}
+printBtn.onclick=async()=>{if(!pics.length)return;stop();frame(paper,choice);let d=spec(),pw=Math.min(22,57*d.W/d.H);slot.style.width=pw+"%";slot.style.left=(74.7-pw/2)+"%";save.download="Click-Photo-Booth-"+d.name+".png";mode=1;show(home);$('title').textContent='Print…';hint.textContent=L('相纸正在从出口滑出来');go.disabled=true;go.textContent=L('正在打印…');slot.hidden=false;await wait(2700);mode=2;$('title').textContent='Ready!';go.disabled=false;go.textContent=L('取走照片　♡');hint.textContent=L('点击出口的相纸，查看并保存成品。')}
+again.onclick=()=>{resetCaption();demo.click();reset()}
 change.onclick=()=>{mode=0;slot.hidden=true;show(studio);render()}
 
 locale.onclick=()=>{cn=!cn;syncLanguage()}
 syncLanguage()
-window.addEventListener('pagehide',()=>{pics=samples;current=0;files.value='';out.removeAttribute('src');save.removeAttribute('href');paper.width=1;framesBox.replaceChildren();optionsBox.replaceChildren();picker.close();help.close();reset()})
+window.addEventListener('pagehide',()=>{resetCaption();pics=samples;current=0;files.value='';out.removeAttribute('src');save.removeAttribute('href');paper.width=1;framesBox.replaceChildren();optionsBox.replaceChildren();picker.close();help.close();reset()})
 window.addEventListener('pageshow',e=>{if(e.persisted){try{cn=localStorage.getItem('raorao-lang')==='zh'}catch{}syncLanguage()}})
 
 </script></html>

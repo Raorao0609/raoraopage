@@ -92,7 +92,7 @@ pin(pc,-.65,1.32,.16,"",profile)
 pin(lamp,0,1.3,0,'开关台灯',()=>{lit=!lit;lighting()})
 pin(cat,0,1.1,0,'摸摸小猫',()=>{wake=performance.now()+1900;say(tr('Meow ~','喵 ～'))})
 pin(win,0,.86,.3,'切换昼夜',()=>mode(!dark))
-pin(snapCam,0,.68,.16,'Photo Booth',()=>location.assign(boothURL('room')))
+pin(snapCam,0,.68,.16,'Photo Booth',openBoothCard)
 function scale(k){zoom=T.MathUtils.clamp(zoom*k,.74,2.2);dirty=true}
 plus.onclick=()=>scale(1.18);minus.onclick=()=>scale(.85);reset.onclick=()=>{yaw=.72;pitch=.52;zoom=1;dirty=true}
 let pts=new Map,moved=0

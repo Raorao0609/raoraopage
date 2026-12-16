@@ -36,7 +36,7 @@ try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorag
 if(location.hash==='#works')splash.classList.add('done')
 if(location.hash==='#bloom')splash.classList.add('demo')
 if(!['#works','#bloom'].includes(location.hash)){
- for(const href of ['three.js','round.js','room.js?v=photo4']){
+ for(const href of ['three.js','round.js','room.js?v=photo5']){
  const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
 }
 </script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
@@ -48,7 +48,10 @@ if(!['#works','#bloom'].includes(location.hash)){
 #boothWork{margin:32px auto 60px}
 #boothArt{display:flex;justify-content:center;background:linear-gradient(90deg,#ff90b7,#ffc1da 30% 70%,#ff90b7);border-radius:18px;overflow:hidden;padding:0;height:auto}
 #boothArt img{width:62%;display:block;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+#copy .booth-cover{object-fit:contain;height:164px;background:#ffc2dc}
+#pins .pin:last-child span{display:block;bottom:auto;top:25px}
+#pins .pin:focus-visible span{display:block}
 #pins .pin:last-child{background:#fb508f}
 @media(max-width:680px){#boothArt{margin-bottom:20px}}
 </style><div id="toast"></div><dialog id="info"><button onclick="info.close()">✕</button><div id="copy"></div></dialog>
-<script src="ui.js?v=photo4"></script></html>
+<script src="ui.js?v=photo5"></script></html>
