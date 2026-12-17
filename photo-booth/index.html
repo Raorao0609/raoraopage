@@ -94,7 +94,15 @@ header{gap:5px}header div{display:flex;gap:6px}header button,#returnLink{white-s
 <p>拖动定位，双指或滑杆缩放。缩小后空白处会补白。</p>
 <div class="row"><button id="lessZoom" aria-label="缩小">−</button><input id="cropZoom" type="range" min="25" max="500" step="1" value="100" aria-label="缩放"><button id="moreZoom" aria-label="放大">＋</button><output id="cropPct"></output></div>
 <div class="row"><button id="cancelCrop">取消</button><button id="fitCrop">完整显示</button><button id="resetCrop">重置</button><button class="pink" id="applyCrop">确定范围</button></div></dialog>
-<header><div><a id="returnLink" href="../index.html#room">← 小屋</a></div><div><button id="locale">EN</button><button id="back" hidden>← 返回机身</button> <button onclick="help.showModal()">?　玩法</button></div></header>
+<style>
+#fxButton{padding:0;min-width:36px;height:36px;align-items:center;justify-content:center;display:inline-flex;color:#ac0b54}
+#fxButton svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#fxButton[aria-pressed=true] .off,#fxButton[aria-pressed=false] .on{display:none}
+#fxButton[aria-pressed=false]{color:#684456;background:#fff}
+header div{align-items:center}
+@media(max-width:420px){header{padding:0 8px}header div{gap:4px}header button,#returnLink{padding:8px 7px;font-size:12px}#fxButton{min-width:34px;height:34px}}
+@media(max-width:350px){header div{gap:3px}header button,#returnLink{padding:7px 5px;font-size:11px}}
+</style><header><div><a id="returnLink" href="../index.html#room">← 小屋</a></div><div><button id="fxButton" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="M16 10l5 5m0-5-5 5"/></svg></button><button id="locale">EN</button><button id="back" hidden>← 返回机身</button> <button onclick="help.showModal()">?　玩法</button></div></header>
 <section id="home"><i class="drape"></i><i class="drape right"></i><div class="shine">✦</div><div class="album" aria-hidden="true"><canvas id="one"></canvas><canvas id="two"></canvas></div><div class="machine" id="machine" role=button tabindex=0 aria-label="大头贴机"><div id="slot" hidden><canvas id="paper"></canvas></div></div><div class="copy"><h1 id="title"><em>Click!</em>Photo <br>Booth</h1><p id="hint">拉开帘子，给今天留一张大头贴。</p><button id="go" class="pink">进入拍照亭　→</button></div></section>
 <section id="studio" hidden><div class="panel cam"><small><span id="dot"></span>　LIVE CAM</small><button id="pick" aria-label="选择照片版式">经典三格　⌄</button><div class="screen"><canvas id="still" width=766 height=550></canvas><video style="transform:scaleX(-1)" id="vid" playsinline webkit-playsinline muted autoplay hidden></video><canvas id="overlay" width="900" height="620"></canvas><div id="count"></div></div>
 <div class="row"><button id="upload">↑ 选照片</button><button class="pink" id="shoot">开启相机</button><button id="nativeBtn">系统相机</button><input type="file" accept="image/*" id="systemFile" capture="user" hidden><button id="mirror" aria-pressed="true" hidden>镜像开</button><button id="demo">示例照</button></div><div id="privacy"><svg viewBox="0 0 20 20" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v3"/></svg><span>照片仅在本机处理，不会上传到服务器。</span></div><input type=file id="files" accept="image/*" multiple hidden><div id="shots"></div><div id="cropTools"><button id="cropOpen">调整范围</button></div><p id="note">当前为示例照，可直接选框试印</p></div>
@@ -132,7 +140,92 @@ for(let node of el.childNodes)if(node.nodeType===3&&Object.prototype.hasOwnPrope
 let value=node.data;bindings.push(()=>node.data=L(value))}
 for(let a of ['aria-label','alt']){let value=el.getAttribute(a);if(value&&Object.prototype.hasOwnProperty.call(enMap,value))bindings.push(()=>el.setAttribute(a,L(value)))}
 }
-function syncLanguage(){
+const fxButton=document.getElementById('fxButton')
+const effects=(()=>{
+ const key='click-booth-sfx-v1'
+ let enabled=true,ctx=null,idle
+ const active=new Set()
+ try{enabled=localStorage.getItem(key)!=='off'}catch{}
+ function label(){
+   const name=cn?(enabled?'音效已开，点击关闭':'音效已关，点击开启'):(enabled?'Sound on · Mute':'Sound off · Enable')
+   fxButton.title=name
+   fxButton.setAttribute('aria-label',name)
+   fxButton.setAttribute('aria-pressed',String(enabled))
+ }
+ function quiet(){
+   clearTimeout(idle)
+   for(const node of active){try{node.stop();node.disconnect()}catch{}}
+   active.clear()
+   try{if(ctx&&ctx.state!=='closed')ctx.suspend().catch(()=>{})}catch{}
+ }
+ function play(kind){
+   if(!enabled||document.hidden)return
+   try{
+     const AC=window.AudioContext||window.webkitAudioContext
+     if(!AC)return
+     if(!ctx||ctx.state==='closed')ctx=new AC()
+     if(ctx.state!=='running')ctx.resume().catch(()=>{})
+     const buffer=synthesize(kind,ctx.sampleRate,(n,r)=>ctx.createBuffer(1,n,r))
+     const node=ctx.createBufferSource()
+     node.buffer=buffer;node.connect(ctx.destination)
+     node.onended=()=>{node.disconnect();active.delete(node)}
+     node.start();active.add(node)
+     clearTimeout(idle)
+     idle=setTimeout(()=>{if(!active.size&&ctx?.state==='running')ctx.suspend().catch(()=>{})},4000)
+   }catch{}
+ }
+ function synthesize(kind,rate,create){
+   const length={enter:.34,click:.08,pop:.12,apply:.21,shutter:.19,print:2.62,paper:.34,save:.31}[kind]||.11
+   const buf=create(Math.ceil(length*rate),rate),data=buf.getChannelData(0)
+   const tau=2*Math.PI
+   function layer(at,dur,vol,f1,f2=f1,grit=0){
+     let phase=0,prev=0,base=Math.round(at*rate),n=Math.round(dur*rate)
+     for(let i=0;i<n&&base+i<data.length;i++){
+       const t=i/n,attack=Math.min(1,i/(rate*.003))
+       phase+=tau*(f1+(f2-f1)*t)/rate
+       const env=attack*(1-t)**2
+       if(grit)prev=.48*prev+.52*(Math.random()*2-1)
+       data[base+i]+=vol*env*((1-grit)*Math.sin(phase)+grit*prev)
+     }
+   }
+   if(kind==='enter'){layer(0,.18,.075,523);layer(.08,.17,.06,659);layer(.15,.18,.055,784)}
+   if(kind==='click')layer(0,.068,.095,650,190,.24)
+   if(kind==='pop')layer(0,.105,.066,560,1090)
+   if(kind==='apply'){layer(0,.12,.06,659);layer(.065,.14,.06,880)}
+   if(kind.startsWith('beat'))layer(0,.1,.085,[0,880,740,587][+kind.at(-1)])
+   if(kind==='shutter'){
+     layer(0,.055,.32,840,145,.75);layer(.023,.085,.135,265,130,.35)
+     layer(.083,.072,.26,1250,230,.83);layer(.11,.08,.08,245,90,.32)
+   }
+   if(kind==='print'){
+     for(const offset of [0,1.43]){
+       layer(offset,.08,.15,330,118,.45)
+       let phase=0,rustle=0
+       for(let i=0;i<1.17*rate;i++){
+         let t=i/rate,u=t/1.17,v=Math.sin(Math.PI*u)
+         phase+=tau*(88+63*v)/rate
+         rustle=.7*rustle+.3*(Math.random()*2-1)
+         data[Math.round(offset*rate)+i]+=(.038*Math.sin(phase)+.018*Math.sin(2*phase)+.075*rustle)*v*(.76+.24*Math.sin(phase/5))
+       }
+       layer(offset+1.087,.08,.117,230,90,.52)
+     }
+   }
+   if(kind==='paper'){layer(0,.23,.14,190,370,.96);layer(.065,.24,.12,450,160,.98);layer(.155,.085,.066,250,100,.59)}
+   if(kind==='save'){layer(0,.17,.06,784);layer(.09,.21,.052,1046)}
+   return buf
+ }
+ fxButton.onclick=()=>{
+   enabled=!enabled
+   try{localStorage.setItem(key,enabled?'on':'off')}catch{}
+   label()
+   if(enabled)play('apply');else quiet()
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()})
+ window.addEventListener('pagehide',()=>{quiet();const old=ctx;ctx=null;try{old?.close().catch(()=>{})}catch{}})
+ return {play,label}
+})()
+
+function syncLanguage(){effects.label();
 lettering.placeholder=cn?'写一句话…':'Write a caption…'
 const code=cn?'zh':'en'
 document.documentElement.lang=cn?'zh-CN':'en'
@@ -192,7 +285,7 @@ cropOpen.onclick=()=>{
 }
 cropBox.onclose=()=>{draft=null;touches.clear();cropView.width=1}
 cancelCrop.onclick=()=>cropBox.close()
-applyCrop.onclick=()=>{positions[current]={...draft};cropBox.close();render()}
+applyCrop.onclick=()=>{effects.play("apply");positions[current]={...draft};cropBox.close();render()}
 resetCrop.onclick=()=>{draft=defaultCrop();redrawCrop()}
 fitCrop.onclick=()=>{
  let d=spec(),p=pics[current%pics.length],ratio=p.width/p.height/(766/550*620/900*d.w/d.h)
@@ -296,7 +389,7 @@ forms().forEach(([label,info],k)=>{
 let b=document.createElement('button'),el=document.createElement('canvas'),sub=document.createElement('span')
 if(pics.length)frame(el,choice,true,k)
 sub.textContent=info;b.append(el,label,sub);b.setAttribute('aria-pressed',k===fmt)
-b.onclick=()=>{fmt=k;current=0;picker.close();render();describe()}
+b.onclick=()=>{effects.play("click");fmt=k;current=0;picker.close();render();describe()}
 optionsBox.append(b)})
 if(!picker.open)picker.showModal()
 }
@@ -321,8 +414,8 @@ function render(){describe();
 if(!pics.length)return
 preview()
 tabs.replaceChildren();framesBox.replaceChildren()
-;[L('全部'),L('日系'),'Y2K',L('美式')].forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=group===i?'sel':'';b.onclick=()=>{group=i;if(i&&choice%3!==i-1)choice=i-1;render()};tabs.append(b)})
-styles.forEach(([v],i)=>{if(group&&i%3!==group-1)return;let b=document.createElement('button'),c=document.createElement('canvas');frame(c,i,true);b.dataset.style=i;b.className=i===choice?'chosen':'';b.append(c,v);b.onclick=()=>{choice=i;preview();for(let el of framesBox.children)el.classList.toggle("chosen",el===b)};framesBox.append(b)})
+;[L('全部'),L('日系'),'Y2K',L('美式')].forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=group===i?'sel':'';b.onclick=()=>{effects.play("click");group=i;if(i&&choice%3!==i-1)choice=i-1;render()};tabs.append(b)})
+styles.forEach(([v],i)=>{if(group&&i%3!==group-1)return;let b=document.createElement('button'),c=document.createElement('canvas');frame(c,i,true);b.dataset.style=i;b.className=i===choice?'chosen':'';b.append(c,v);b.onclick=()=>{effects.play("pop");choice=i;preview();for(let el of framesBox.children)el.classList.toggle("chosen",el===b)};framesBox.append(b)})
 }
 const framesBox=$('frames'),source=new Image()
 source.onload=()=>{for(let i=0;i<3;i++){let e=document.createElement('canvas');e.width=540;e.height=410;let c=e.getContext('2d');if(i===1){c.translate(540,0);c.scale(-1,1)}c.drawImage(source,i*18,i*12,533-i*36,405-i*26,0,0,540,410);samples.push(e)}if(!pics.length){pics=samples;frame(one,0,true);frame(two,2,true);if(!studio.hidden)render();if(picker.open)choose()}}
@@ -332,7 +425,7 @@ function stop(){locale.disabled=false;pick.disabled=false;overlay.dataset.idx=0;
 function reset(){stop();mode=0;slot.hidden=true;$('title').innerHTML='<em>Click!</em>Photo <br>Booth';hint.textContent=L('拉开帘子，给今天留一张大头贴。');go.textContent=L('进入拍照亭　→');go.disabled=false;show(home)}
 back.onclick=reset
 machine.onkeydown=e=>{if(e.key==='Enter')go.click()}
-machine.onclick=go.onclick=async()=>{if(mode===1)return;if(mode===2){out.src=save.href=paper.toDataURL();show(result);return}show(studio);render();choose()}
+machine.onclick=go.onclick=async()=>{if(mode===1)return;if(mode===2){effects.play("paper");out.src=save.href=paper.toDataURL();show(result);return}effects.play("enter");show(studio);render();choose()}
 demo.onclick=()=>{stop();current=0;positions={};pics=samples;render()}
 upload.onclick=()=>{stop();files.click()}
 async function readPhoto(f){
@@ -392,9 +485,10 @@ async function startCamera(token){
 }
 shoot.onclick=async()=>{let token=++seq;shoot.disabled=true;printBtn.disabled=true
 try{if(!stream){let watchdog=setTimeout(()=>{if(token===seq)cameraIssue({name:'TimeoutError'})},25000);try{await startCamera(token)}finally{clearTimeout(watchdog)}return}
-locale.disabled=true;pick.disabled=true;mirror.disabled=true;let a=[],total=spec().num;for(let i=0;i<total;i++){overlay.dataset.idx=i;preview();note.textContent=L('拍摄中　')+(i+1)+' / '+total;for(let j=3;j;j--){count.textContent=j;await wait(1000);if(token!==seq)return}let c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;let ctx=c.getContext('2d');if(mirrorOn){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(vid,0,0);a.push(c);count.animate?.([{background:'white'},{background:'transparent'}],300)}
+locale.disabled=true;pick.disabled=true;mirror.disabled=true;let a=[],total=spec().num;for(let i=0;i<total;i++){overlay.dataset.idx=i;preview();note.textContent=L('拍摄中　')+(i+1)+' / '+total;for(let j=3;j;j--){count.textContent=j;effects.play("beat"+j);await wait(1000);if(token!==seq)return}let c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;let ctx=c.getContext('2d');if(mirrorOn){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(vid,0,0);a.push(c);effects.play("shutter");count.animate?.([{background:'white'},{background:'transparent'}],300)}
 stop();positions={};current=0;pics=a;render();note.textContent=L('拍好了！可以换框或重新拍摄')}catch(err){if(token===seq)cameraIssue(err)}}
-printBtn.onclick=async()=>{if(!pics.length)return;stop();frame(paper,choice);let d=spec(),pw=Math.min(22,57*d.W/d.H);slot.style.width=pw+"%";slot.style.left=(74.7-pw/2)+"%";save.download="Click-Photo-Booth-"+d.name+".png";mode=1;show(home);$('title').textContent='Print…';hint.textContent=L('相纸正在从出口滑出来');go.disabled=true;go.textContent=L('正在打印…');slot.hidden=false;await wait(2700);mode=2;$('title').textContent='Ready!';go.disabled=false;go.textContent=L('取走照片　♡');hint.textContent=L('点击出口的相纸，查看并保存成品。')}
+printBtn.onclick=async()=>{if(!pics.length)return;stop();frame(paper,choice);let d=spec(),pw=Math.min(22,57*d.W/d.H);slot.style.width=pw+"%";slot.style.left=(74.7-pw/2)+"%";save.download="Click-Photo-Booth-"+d.name+".png";mode=1;show(home);$('title').textContent='Print…';hint.textContent=L('相纸正在从出口滑出来');go.disabled=true;go.textContent=L('正在打印…');slot.hidden=false;effects.play("print");await wait(2700);if(mode!==1)return;mode=2;$('title').textContent='Ready!';go.disabled=false;go.textContent=L('取走照片　♡');hint.textContent=L('点击出口的相纸，查看并保存成品。')}
+save.onclick=()=>effects.play("save")
 again.onclick=()=>{resetCaption();demo.click();reset()}
 change.onclick=()=>{mode=0;slot.hidden=true;show(studio);render()}
 
