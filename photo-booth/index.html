@@ -26,7 +26,7 @@ body{background:#ffe6f1}header{position:relative;z-index:3;background:#fff6fa;bo
 #studio{gap:2vw;background:radial-gradient(#fff8 1.4px,transparent 1.6px) 0 0/18px 18px,linear-gradient(140deg,#ffeef6,#ffbad5);padding:16px 3vw}
 #studio .cam{width:min(69vw,calc((100svh - 247px)*1.45));min-width:min(52vw,calc((100svh - 190px)*1.4));padding:14px 20px;border-radius:34px}
 .screen{aspect-ratio:900/620;border:4px inset #a6748d;margin:10px 0;background:#fff}
-.screen #overlay{object-fit:fill}.screen video,.screen #still{inset:5.645% 7.444%;width:85.112%;height:88.71%}
+.screen #overlay,.screen #still{object-fit:fill}.screen video,.screen #still{inset:5.645% 7.444%;width:85.112%;height:88.71%}
 #studio .choices{width:min(24vw,340px);padding:18px 12px;border-radius:26px}
 #frames{grid-template-columns:repeat(2,1fr);gap:4px;margin:8px auto}
 #frames canvas{height:clamp(82px,15svh,164px);margin-bottom:4px}
@@ -75,15 +75,34 @@ header{gap:5px}header div{display:flex;gap:6px}header button,#returnLink{white-s
 .captionBox :focus-visible{outline:2px solid #ec4384}
 @media(max-width:850px){#home h1 em{display:inline-block;margin:0 .4em 0 0;vertical-align:middle}#frames canvas{height:98px}.captionBox input{font-size:16px}}
 @media(max-width:380px){#home h1{font-size:34px}}
-</style><header><div><a id="returnLink" href="../index.html#room">← 小屋</a></div><div><button id="locale">EN</button><button id="back" hidden>← 返回机身</button> <button onclick="help.showModal()">?　玩法</button></div></header>
+</style><style>
+#cropBox{padding:16px;border:2px solid white;border-radius:24px;width:min(94vw,720px);max-height:95dvh;background:#fff2f8;color:#651534;text-align:center}
+#cropBox h2{font-size:18px;margin:2px 0 9px}
+#cropBox[open]{display:flex;flex-direction:column;align-items:center;gap:9px}
+#cropView{display:block;max-width:100%;max-height:52svh;width:auto;height:auto;min-height:0;object-fit:contain;touch-action:none;user-select:none;cursor:grab;box-shadow:0 3px 10px #ad265c33}
+#cropView:active{cursor:grabbing}
+#cropBox p{font-size:13px;margin:0;line-height:1.45}
+#cropBox button,.cam #cropOpen,.cam #nativeBtn{font-size:13px;padding:9px 13px}
+#shots canvas{max-height:50px;object-fit:contain}#cropZoom{accent-color:#e41470;width:min(35vw,245px)}
+#cropPct{min-width:44px}
+#cropTools{margin-top:9px}
+#note{line-height:1.45}
+@media(min-width:851px) and (pointer:fine){#nativeBtn{display:none}}
+@media(max-width:530px){#cropBox{padding:12px}#cropBox button,.cam #nativeBtn,.cam #cropOpen{padding:8px 10px}.cam .row{gap:6px}#cropBox .row{gap:7px}}
+</style>
+<dialog id="cropBox"><h2 id="cropTitle">调整范围</h2><canvas id="cropView"></canvas>
+<p>拖动定位，双指或滑杆缩放。缩小后空白处会补白。</p>
+<div class="row"><button id="lessZoom" aria-label="缩小">−</button><input id="cropZoom" type="range" min="25" max="500" step="1" value="100" aria-label="缩放"><button id="moreZoom" aria-label="放大">＋</button><output id="cropPct"></output></div>
+<div class="row"><button id="cancelCrop">取消</button><button id="fitCrop">完整显示</button><button id="resetCrop">重置</button><button class="pink" id="applyCrop">确定范围</button></div></dialog>
+<header><div><a id="returnLink" href="../index.html#room">← 小屋</a></div><div><button id="locale">EN</button><button id="back" hidden>← 返回机身</button> <button onclick="help.showModal()">?　玩法</button></div></header>
 <section id="home"><i class="drape"></i><i class="drape right"></i><div class="shine">✦</div><div class="album" aria-hidden="true"><canvas id="one"></canvas><canvas id="two"></canvas></div><div class="machine" id="machine" role=button tabindex=0 aria-label="大头贴机"><div id="slot" hidden><canvas id="paper"></canvas></div></div><div class="copy"><h1 id="title"><em>Click!</em>Photo <br>Booth</h1><p id="hint">拉开帘子，给今天留一张大头贴。</p><button id="go" class="pink">进入拍照亭　→</button></div></section>
-<section id="studio" hidden><div class="panel cam"><small><span id="dot"></span>　LIVE CAM</small><button id="pick" aria-label="选择照片版式">经典三格　⌄</button><div class="screen"><canvas id="still" width=766 height=550></canvas><video style="transform:scaleX(-1)" id="vid" playsinline muted autoplay hidden></video><canvas id="overlay" width="900" height="620"></canvas><div id="count"></div></div>
-<div class="row"><button id="upload">↑ 选照片</button><button class="pink" id="shoot">开启相机</button><button id="mirror" aria-pressed="true" hidden>镜像开</button><button id="demo">示例照</button></div><div id="privacy"><svg viewBox="0 0 20 20" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v3"/></svg><span>照片仅在本机处理，不会上传到服务器。</span></div><input type=file id="files" accept="image/*" multiple hidden><div id="shots"></div><p id="note">当前为示例照，可直接选框试印</p></div>
+<section id="studio" hidden><div class="panel cam"><small><span id="dot"></span>　LIVE CAM</small><button id="pick" aria-label="选择照片版式">经典三格　⌄</button><div class="screen"><canvas id="still" width=766 height=550></canvas><video style="transform:scaleX(-1)" id="vid" playsinline webkit-playsinline muted autoplay hidden></video><canvas id="overlay" width="900" height="620"></canvas><div id="count"></div></div>
+<div class="row"><button id="upload">↑ 选照片</button><button class="pink" id="shoot">开启相机</button><button id="nativeBtn">系统相机</button><input type="file" accept="image/*" id="systemFile" capture="user" hidden><button id="mirror" aria-pressed="true" hidden>镜像开</button><button id="demo">示例照</button></div><div id="privacy"><svg viewBox="0 0 20 20" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v3"/></svg><span>照片仅在本机处理，不会上传到服务器。</span></div><input type=file id="files" accept="image/*" multiple hidden><div id="shots"></div><div id="cropTools"><button id="cropOpen">调整范围</button></div><p id="note">当前为示例照，可直接选框试印</p></div>
 <div class="panel choices"><h2>选择相框 ✧</h2><div class="row" id="tabs"></div><div id="frames"></div><div class="captionBox"><label><span>相纸文字</span><select id="phrases"><option value="Say Cheese!">Say Cheese!</option><option value="Good Times">Good Times</option><option value="Just Us">Just Us</option><option value="With Love ♡">With Love ♡</option><option value="Lucky Day">Lucky Day</option><option value="今天也闪闪发光">今天也闪闪发光</option><option value="和你一起">和你一起</option><option value="date">今天的日期</option><option value="none">不印文字</option><option value="custom">自己写</option></select></label><input id="lettering" value="Say Cheese!" maxlength="36" aria-label="编辑相纸文字" autocomplete="off" spellcheck="false" placeholder="写一句话…"></div><div class="row"><button class="pink" id="printBtn">打印大头贴　→</button></div></div></section>
 <section id="result" hidden><img id="out" alt="大头贴成品"><div class="copy"><h1>Say <br>Cheese!</h1><p>保存这张相纸，或者回去改文字、换相框。</p><div class=row><a class=pink id="save" download="Click-Photo-Booth.png">下载 PNG</a><button id="again">再拍一组</button><button id="change">编辑相纸</button></div></div></section>
 <dialog id="help"><h2>怎么玩？</h2><p>点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。</p><p>点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。</p><p>选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。</p><button onclick="help.close()">我知道了</button></dialog>
 <script>
-const enMap={'相纸文字':'Caption','编辑相纸文字':'Edit caption','今天的日期':'Today’s date','不印文字':'No text','自己写':'Custom',"关闭":"Close","选择照片版式":"Choose a layout","拍完可以换版式，照片不足时会循环使用。":"Switch layouts after shooting. Photos repeat to fill empty spaces.","← 返回机身":"← Booth","?　玩法":"? Help","大头贴机":"Photo Booth","拉开帘子，给今天留一张大头贴。":"Step inside and capture today.","进入拍照亭　→":"Step inside →","经典三格　⌄":"Classic trio ⌄","↑ 选照片":"↑ Photos","开启相机":"Open camera","镜像开":"Mirror on","镜像关":"Mirror off","示例照":"Demo","当前为示例照，可直接选框试印":"Choose a frame to try a demo print.","选择相框 ✧":"Choose a frame ✧","打印大头贴　→":"Print photos →","大头贴成品":"Your photo print","保存这张相纸，或者回去改文字、换相框。":"Save your print or edit the caption and frame.","下载 PNG":"Save PNG","再拍一组":"Start over","编辑相纸":"Edit print","怎么玩？":"How it works","点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。":"Try Sakura for a heart or Disco for an oval. Selfies are mirrored by default. Switch before shooting. Imported photos keep their original orientation.","点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。":"Choose a layout, then use the camera, select up to nine photos or try the demo. Tap the layout above the viewfinder to change it. Photos fill the sheet in order and repeat if needed.","选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。":"Pick a frame and print. Tap the paper in the slot to collect it. On mobile, press and hold the finished image to save. All photo processing happens on your device.","我知道了":"Got it","经典三格":"Classic trio","竖版长条":"Vertical strip","单张拍立得":"Instant photo","方形照片 · 宽白边":"Square · white border","人生四格":"Four cuts","竖排四连拍":"Four shots in a strip","双人四格":"Duo","2 × 2 · 横向合影":"2 × 2 · wide shots","六宫格贴纸":"Sticker sheet","2 × 3 · 方形贴纸":"2 × 3 · squares","复古证件照":"Retro ID","拍 1 张 · 排 6 张":"One shot · six copies","迷你照片贴纸册":"Mini stickers","3 × 3 · 九张小贴纸":"3 × 3 · nine stickers","拍一张":"Take photo","连拍 ":"Shoot "," 张":"","已选 ":"Selected: ","同一张照片排印 6 次":"Six copies of one photo","不足 ":"Repeating to fill "," 张，循环排版":" spaces","使用前 ":"Using first ","共 ":"Photos: ","第 ":"Photo ","全部":"All","日系":"Kawaii","美式":"US Retro","图片读取失败，请试试 JPG 或 PNG":"Try a JPG or PNG file.","每张倒数 3 秒，准备好了就按拍摄":"3 seconds per shot. Press the shutter when ready.","拍摄中　":"Shooting ","拍好了！可以换框或重新拍摄":"All done! Change the frame or shoot again.","相机未开启，请检查授权或选择本地照片":"Check camera access or select photos from your device.","相纸正在从出口滑出来":"Your print is on its way.","正在打印…":"Printing…","取走照片　♡":"Collect print ♡","点击出口的相纸，查看并保存成品。":"Tap the print to view and save it.","照片仅在本机处理，不会上传到服务器。":"Your photos stay on this device. Nothing is uploaded.","← 小屋":"← Room","← 作品":"← Works","电子大头贴机":"Photo Booth","镜像自拍":"Mirror selfies"}
+const enMap={'系统相机':'Device camera','调整范围':'Adjust crop','拖动定位，双指或滑杆缩放。缩小后空白处会补白。':'Drag to move. Pinch or use the slider to zoom. Empty space prints white.','缩小':'Zoom out','放大':'Zoom in','缩放':'Zoom','取消':'Cancel','完整显示':'Fit','重置':'Reset','确定范围':'Apply','正在读取照片…':'Loading photos…','相机权限被拒绝。请允许网站访问相机，或使用系统相机。':'Camera access denied. Allow access in settings or use the device camera.','相机可能被占用，请关闭其他拍摄应用再试。':'The camera may be busy. Close other camera apps and retry.','没有找到可用相机，请改用系统相机或选照片。':'No camera found. Use the device camera or choose photos.','请用 Safari 或 Chrome 打开 HTTPS 网页，或使用系统相机。':'Open the HTTPS page in Safari or Chrome, or use the device camera.','实时取景启动超时，请改用系统相机或重试。':'Preview timed out. Try again or use the device camera.','请允许访问相机…':'Allow access to the camera…','相纸文字':'Caption','编辑相纸文字':'Edit caption','今天的日期':'Today’s date','不印文字':'No text','自己写':'Custom',"关闭":"Close","选择照片版式":"Choose a layout","拍完可以换版式，照片不足时会循环使用。":"Switch layouts after shooting. Photos repeat to fill empty spaces.","← 返回机身":"← Booth","?　玩法":"? Help","大头贴机":"Photo Booth","拉开帘子，给今天留一张大头贴。":"Step inside and capture today.","进入拍照亭　→":"Step inside →","经典三格　⌄":"Classic trio ⌄","↑ 选照片":"↑ Photos","开启相机":"Open camera","镜像开":"Mirror on","镜像关":"Mirror off","示例照":"Demo","当前为示例照，可直接选框试印":"Choose a frame to try a demo print.","选择相框 ✧":"Choose a frame ✧","打印大头贴　→":"Print photos →","大头贴成品":"Your photo print","保存这张相纸，或者回去改文字、换相框。":"Save your print or edit the caption and frame.","下载 PNG":"Save PNG","再拍一组":"Start over","编辑相纸":"Edit print","怎么玩？":"How it works","点 Sakura 试试爱心框，Disco 是椭圆框。自拍默认镜像，拍摄前可切换，上传的照片保持原方向。":"Try Sakura for a heart or Disco for an oval. Selfies are mirrored by default. Switch before shooting. Imported photos keep their original orientation.","点击机器后选版式，开启相机拍摄或导入最多 9 张照片。点击取景区上方的版式名称可以重新选择。照片按选择顺序排版，多余的会保留，缺少的循环使用。也可以用示例照体验。":"Choose a layout, then use the camera, select up to nine photos or try the demo. Tap the layout above the viewfinder to change it. Photos fill the sheet in order and repeat if needed.","选好相框后打印，点击出口的相纸取走。照片仅在本机处理。手机也可长按成品保存。":"Pick a frame and print. Tap the paper in the slot to collect it. On mobile, press and hold the finished image to save. All photo processing happens on your device.","我知道了":"Got it","经典三格":"Classic trio","竖版长条":"Vertical strip","单张拍立得":"Instant photo","方形照片 · 宽白边":"Square · white border","人生四格":"Four cuts","竖排四连拍":"Four shots in a strip","双人四格":"Duo","2 × 2 · 横向合影":"2 × 2 · wide shots","六宫格贴纸":"Sticker sheet","2 × 3 · 方形贴纸":"2 × 3 · squares","复古证件照":"Retro ID","拍 1 张 · 排 6 张":"One shot · six copies","迷你照片贴纸册":"Mini stickers","3 × 3 · 九张小贴纸":"3 × 3 · nine stickers","拍一张":"Take photo","连拍 ":"Shoot "," 张":"","已选 ":"Selected: ","同一张照片排印 6 次":"Six copies of one photo","不足 ":"Repeating to fill "," 张，循环排版":" spaces","使用前 ":"Using first ","共 ":"Photos: ","第 ":"Photo ","全部":"All","日系":"Kawaii","美式":"US Retro","图片读取失败，请试试 JPG 或 PNG":"Try a JPG or PNG file.","每张倒数 3 秒，准备好了就按拍摄":"3 seconds per shot. Press the shutter when ready.","拍摄中　":"Shooting ","拍好了！可以换框或重新拍摄":"All done! Change the frame or shoot again.","相机未开启，请检查授权或选择本地照片":"Check camera access or select photos from your device.","相纸正在从出口滑出来":"Your print is on its way.","正在打印…":"Printing…","取走照片　♡":"Collect print ♡","点击出口的相纸，查看并保存成品。":"Tap the print to view and save it.","照片仅在本机处理，不会上传到服务器。":"Your photos stay on this device. Nothing is uploaded.","← 小屋":"← Room","← 作品":"← Works","电子大头贴机":"Photo Booth","镜像自拍":"Mirror selfies"}
 function stamp(){
 const now=new Date()
 return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('.')
@@ -109,9 +128,9 @@ let cn=language?language==='zh':navigator.language.startsWith('zh')
 function L(t){return cn?t:enMap[t]??t}
 let bindings=[]
 for(let el of document.body.querySelectorAll('*')){
-for(let node of el.childNodes)if(node.nodeType===3&&Object.hasOwn(enMap,node.data)){
+for(let node of el.childNodes)if(node.nodeType===3&&Object.prototype.hasOwnProperty.call(enMap,node.data)){
 let value=node.data;bindings.push(()=>node.data=L(value))}
-for(let a of ['aria-label','alt']){let value=el.getAttribute(a);if(value&&Object.hasOwn(enMap,value))bindings.push(()=>el.setAttribute(a,L(value)))}
+for(let a of ['aria-label','alt']){let value=el.getAttribute(a);if(value&&Object.prototype.hasOwnProperty.call(enMap,value))bindings.push(()=>el.setAttribute(a,L(value)))}
 }
 function syncLanguage(){
 lettering.placeholder=cn?'写一句话…':'Write a caption…'
@@ -130,12 +149,82 @@ if(mode===1){hint.textContent=L('相纸正在从出口滑出来');go.textContent
 if(!studio.hidden){render();if(stream)note.textContent=L('每张倒数 3 秒，准备好了就按拍摄')}
 }
 
+for(const dlg of document.querySelectorAll('dialog')){
+if(!dlg.showModal){dlg.showModal=()=>dlg.setAttribute('open','');dlg.close=()=>dlg.removeAttribute('open')}
+}
 const home=document.getElementById("home"),overlay=document.getElementById("overlay");const $=id=>document.getElementById(id), wait=t=>new Promise(r=>setTimeout(r,t))
 let pics=[],samples=[],choice=0,group=0,stream,seq=0,mode=0
 const styles=[['Ribbon','#ffbfdb','#bd205e','♡'],['Cyber','#b4d6ff','#5927aa','✦'],['Varsity','#12244d','#f34151','★'],['Sakura','#ffdcec','#db467c','✿'],['Disco','#62399a','#a9ffff','✧'],['Diner','#fff6eb','#dc142d','♥']]
-function cover(c,i,x,y,w,h){let a=i.videoWidth||i.width,b=i.videoHeight||i.height,s=Math.max(w/a,h/b);c.drawImage(i,(a-w/s)/2,(b-h/s)/2,w/s,h/s,x,y,w,h)}
+const defaultCrop=()=>({x:.5,y:.5,z:1})
+let positions={},draft=null
+const clamp=(x,l,h)=>Math.max(l,Math.min(h,x))
+function geometry(im,r,t){
+ const a=im.width/im.height
+ const w=Math.max(1,a/r)*t.z,h=Math.max(1,r/a)*t.z
+ const dx=Math.abs(w-1)/2,dy=Math.abs(h-1)/2
+ return {w,h,x:clamp(t.x,.5-dx,.5+dx),y:clamp(t.y,.5-dy,.5+dy)}
+}
+function drawPhoto(c,img,x,y,w,h,t=defaultCrop()){
+ const a=geometry(img,w/h,t)
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip()
+ c.fillStyle='#fff';c.fillRect(x,y,w,h)
+ c.drawImage(img,x+(a.x-a.w/2)*w,y+(a.y-a.h/2)*h,a.w*w,a.h*h)
+ c.restore()
+}
+function redrawCrop(){
+ const d=spec(),pic=pics[current%pics.length],r=d.h*900/(d.w*620)
+ const a=geometry(pic,766/(550*r),draft)
+ draft.x=a.x;draft.y=a.y
+ const c=cropView.getContext('2d')
+ c.save();c.scale(cropView.width/900,cropView.height/620)
+ tile(c,choice,current,pic,r,draft);c.restore()
+ cropZoom.value=Math.round(100*draft.z);cropPct.textContent=Math.round(100*draft.z)+'%'
+}
+const touches=new Map()
+cropOpen.onclick=()=>{
+ if(stream||!pics.length)return
+ draft={...(positions[current]||defaultCrop())}
+ const d=spec()
+ cropTitle.textContent=L('调整范围')+' · '+(current+1)+' / '+d.num
+ cropView.width=1100;cropView.height=Math.round(1100*d.h/d.w)
+ cropView.style.width='min(100%, '+(52*d.w/d.h)+'svh)'
+ cropBox.showModal();redrawCrop()
+}
+cropBox.onclose=()=>{draft=null;touches.clear();cropView.width=1}
+cancelCrop.onclick=()=>cropBox.close()
+applyCrop.onclick=()=>{positions[current]={...draft};cropBox.close();render()}
+resetCrop.onclick=()=>{draft=defaultCrop();redrawCrop()}
+fitCrop.onclick=()=>{
+ let d=spec(),p=pics[current%pics.length],ratio=p.width/p.height/(766/550*620/900*d.w/d.h)
+ draft={x:.5,y:.5,z:Math.min(1,ratio,1/ratio)};redrawCrop()
+}
+function shiftZoom(z,at={x:.5,y:.5},to=at){
+ z=clamp(z,Math.min(.25,draft.z),5)
+ draft={x:to.x+(draft.x-at.x)*z/draft.z,y:to.y+(draft.y-at.y)*z/draft.z,z}
+ redrawCrop()
+}
+cropZoom.oninput=()=>shiftZoom(+cropZoom.value/100)
+lessZoom.onclick=()=>shiftZoom(draft.z/1.15)
+moreZoom.onclick=()=>shiftZoom(draft.z*1.15)
+function coord(e){
+ const r=cropView.getBoundingClientRect()
+ return {x:((e.clientX-r.left)/r.width*900-67)/766,y:((e.clientY-r.top)/r.height*620-35)/550}
+}
+function gesture(){
+ let [a,b]=[...touches.values()]
+ if(!b)return {...a,dist:1}
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,dist:Math.max(.001,Math.hypot((a.x-b.x)*766/900*cropView.width,(a.y-b.y)*550/620*cropView.height))}
+}
+cropView.onpointerdown=e=>{if(touches.size>=2)return;cropView.setPointerCapture(e.pointerId);touches.set(e.pointerId,coord(e))}
+cropView.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return
+ let prev=gesture();touches.set(e.pointerId,coord(e));let next=gesture()
+ shiftZoom(draft.z*next.dist/prev.dist,prev,next)
+}
+cropView.onpointerup=cropView.onpointercancel=cropView.onlostpointercapture=e=>touches.delete(e.pointerId)
+cropView.onwheel=e=>{e.preventDefault();shiftZoom(draft.z*Math.exp(-.0015*e.deltaY),coord(e))}
 let current=0,mirrorOn=true
-function tile(c,n,i,pic,ratio=1){
+function tile(c,n,i,pic,ratio=1,crop=positions[i]){
 let [label,b,f,s]=styles[n]
 c.save()
 if(n%3===1){let g=c.createLinearGradient(0,0,910,590);[b,f,'#fff',b,'#f2abff',f,b].forEach((v,i)=>g.addColorStop(i/6,v));c.fillStyle=g}else c.fillStyle=b
@@ -147,10 +236,10 @@ else if(n!==2){c.beginPath();c.arc(x*45+21,y*45+21,n?5:11,0,7);c.fill()}}
 let path=new Path2D()
 if(n===3)path=new Path2D('M450 585 C366 525 67 388 67 220 C67 20 319 -22 450 130 C581 -22 833 20 833 220 C833 388 534 525 450 585Z')
 else if(n===4)path.ellipse(450,310,383,275,0,0,Math.PI*2)
-else path.roundRect(67,35,766,550,[55,6,2,0,0,26][n])
+else if(!path.roundRect)path.rect(67,35,766,550);else path.roundRect(67,35,766,550,[55,6,2,0,0,26][n])
 c.lineWidth=20;c.strokeStyle='white';c.stroke(path)
 c.save();c.clip(path);c.clearRect(0,0,900,620)
-if(pic){c.scale(1,1/ratio);cover(c,pic,67,35*ratio,766,550*ratio)}
+if(pic){c.scale(1,1/ratio);drawPhoto(c,pic,67,35*ratio,766,550*ratio,crop)}
 c.restore();c.textAlign='center';c.lineWidth=10;c.fillStyle=f
 for(let j=0;j<2;j++){let x=(i+j)%2?818:82,y=j?116:577;c.font='bold 105px Georgia';let a=n===0&&j?'🎀':s;c.strokeText(a,x,y);c.fillText(a,x,y)}
 c.restore()
@@ -181,9 +270,9 @@ if(k!==1){c.font='bold '+Math.round(top*.57)+'px Georgia';c.fillText('✦   '+s+
 for(let i=0;i<cols*rows;i++){
 let x=g+(i%cols)*(g+w),y=top+Math.floor(i/cols)*(h+g)
 c.save();c.translate(x,y)
-if(k===4||k===6){c.beginPath();c.roundRect(0,0,w,h,45);c.clip()}
+if(k===4||k===6){c.beginPath();(c.roundRect||c.rect).call(c,0,0,w,h,45);c.clip()}
 c.scale(w/900,h/620);tile(c,n,i%num,pics[(i%num)%pics.length],h*900/(w*620));c.restore()
-if(k===4||k===6||k===5){c.save();c.strokeStyle=k===5?'#a68083':'white';c.lineWidth=k===5?2:8;c.setLineDash([15,10]);c.beginPath();c.roundRect(x-4,y-4,w+8,h+8,k===5?0:46);c.stroke();c.restore()}
+if(k===4||k===6||k===5){c.save();c.strokeStyle=k===5?'#a68083':'white';c.lineWidth=k===5?2:8;c.setLineDash([15,10]);c.beginPath();(c.roundRect||c.rect).call(c,x-4,y-4,w+8,h+8,k===5?0:46);c.stroke();c.restore()}
 }
 const text=lettering.value.trim()
 if(text){
@@ -215,17 +304,17 @@ pick.onclick=choose
 function preview(){
 let d=spec(),box=overlay.parentElement
 box.style.setProperty('--ratio',d.w+'/'+d.h)
-box.style.setProperty('--size','max(220px, calc((100svh - 331px) * '+(d.w/d.h)+'))')
+box.style.setProperty('--size','max(220px, calc((100svh - 375px) * '+(d.w/d.h)+'))')
 still.height=Math.round(550*d.h*900/(d.w*620))
 
 let pos=stream?Number(overlay.dataset.idx||0):current
 overlay.getContext('2d').clearRect(0,0,900,620)
 tile(overlay.getContext('2d'),choice,pos)
 if(!pics.length)return
-cover(still.getContext('2d'),pics[current%pics.length],0,0,766,still.height)
+drawPhoto(still.getContext('2d'),pics[current%pics.length],0,0,766,still.height,positions[current]);cropTools.hidden=!!stream
 shots.hidden=!!stream;shots.replaceChildren()
 if(stream)return
-for(let i=0;i<d.num;i++){let btn=document.createElement('button'),el=document.createElement('canvas');el.width=154;el.height=110;cover(el.getContext('2d'),pics[i%pics.length],0,0,154,110);btn.append(el);btn.className=current===i?'active':'';btn.ariaLabel=L('第 ')+(i+1)+L(' 张');btn.onclick=()=>{current=i;preview()};shots.append(btn)}
+for(let i=0;i<d.num;i++){let btn=document.createElement('button'),el=document.createElement('canvas');el.width=154;el.height=Math.round(154*still.height/766);drawPhoto(el.getContext('2d'),pics[i%pics.length],0,0,154,el.height,positions[i]);btn.append(el);btn.className=current===i?'active':'';btn.ariaLabel=L('第 ')+(i+1)+L(' 张');btn.onclick=()=>{current=i;preview()};shots.append(btn)}
 }
 mirror.onclick=()=>{mirrorOn=!mirrorOn;vid.style.transform=mirrorOn?'scaleX(-1)':'none';mirror.textContent=mirrorOn?L('镜像开'):L('镜像关');mirror.setAttribute('aria-pressed',mirrorOn)}
 function render(){describe();
@@ -244,20 +333,74 @@ function reset(){stop();mode=0;slot.hidden=true;$('title').innerHTML='<em>Click!
 back.onclick=reset
 machine.onkeydown=e=>{if(e.key==='Enter')go.click()}
 machine.onclick=go.onclick=async()=>{if(mode===1)return;if(mode===2){out.src=save.href=paper.toDataURL();show(result);return}show(studio);render();choose()}
-demo.onclick=()=>{stop();current=0;pics=samples;render()}
+demo.onclick=()=>{stop();current=0;positions={};pics=samples;render()}
 upload.onclick=()=>{stop();files.click()}
-files.onchange=async()=>{if(!files.files.length)return;let token=++seq;try{let images=await Promise.all([...files.files].slice(0,9).map(async f=>{let im=await createImageBitmap(f);if(Math.max(im.width,im.height)<=2200)return im;let sc=2200/Math.max(im.width,im.height),el=document.createElement("canvas");el.width=im.width*sc;el.height=im.height*sc;el.getContext("2d").drawImage(im,0,0,el.width,el.height);im.close();return el}));if(token!==seq)return;current=0;pics=images;render()}catch{note.textContent=L('图片读取失败，请试试 JPG 或 PNG')}files.value=''}
+async function readPhoto(f){
+ const url=URL.createObjectURL(f)
+ try{
+ let im=new Image()
+ await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=url})
+ let scale=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight))
+ const canvas=document.createElement('canvas')
+ canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale))
+ canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height)
+ return canvas
+ }finally{URL.revokeObjectURL(url)}
+}
+async function loadPhotos(input,native){
+ if(!input.files.length)return
+ const token=++seq,arr=[...input.files].slice(0,9);input.value=''
+ note.textContent=L('正在读取照片…');printBtn.disabled=true
+ try{
+ const images=[]
+ for(const f of arr){images.push(await readPhoto(f));if(token!==seq)return}
+ if(native&&pics!==samples){
+ const expanded=Array.from({length:Math.max(spec().num,pics.length)},(_,i)=>pics[i%pics.length])
+ expanded[current]=images[0];pics=expanded;delete positions[current]
+ }else{if(!native)current=0;pics=images;positions={}}
+ render();cropOpen.onclick()
+ }catch(err){if(token===seq)note.textContent=L('图片读取失败，请试试 JPG 或 PNG')}
+ finally{if(token===seq)printBtn.disabled=false}
+}
+files.onchange=()=>loadPhotos(files,false)
+nativeBtn.onclick=()=>{stop();systemFile.click()}
+systemFile.onchange=()=>loadPhotos(systemFile,true)
+function cameraIssue(err={}){
+ const messages={NotAllowedError:'相机权限被拒绝。请允许网站访问相机，或使用系统相机。',NotReadableError:'相机可能被占用，请关闭其他拍摄应用再试。',NotFoundError:'没有找到可用相机，请改用系统相机或选照片。',Unsupported:'请用 Safari 或 Chrome 打开 HTTPS 网页，或使用系统相机。',TimeoutError:'实时取景启动超时，请改用系统相机或重试。'}
+ stop();nativeBtn.style.display='inline-block'
+ note.textContent=L(messages[err.name]||'相机未开启，请检查授权或选择本地照片')
+}
+async function startCamera(token){
+ if(!navigator.mediaDevices?.getUserMedia||window.isSecureContext===false)throw {name:'Unsupported'}
+ note.textContent=L('请允许访问相机…')
+ let st
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'}},audio:false})}
+ catch(e){if(token!==seq||!['OverconstrainedError','NotFoundError','TypeError','AbortError'].includes(e.name))throw e
+ st=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+ if(token!==seq){st.getTracks().forEach(t=>t.stop());return}
+ stream=st
+ vid.playsInline=true;vid.muted=true;vid.defaultMuted=true;vid.autoplay=true
+ vid.hidden=false;vid.srcObject=st;preview()
+ let timer
+ try{
+ await Promise.race([(async()=>{await vid.play();while(token===seq&&(!vid.videoWidth||!vid.videoHeight||vid.readyState<2))await wait(60)})(),new Promise((_,rej)=>{timer=setTimeout(()=>rej({name:'TimeoutError'}),8000)})])
+ }finally{clearTimeout(timer)}
+ if(token!==seq)return
+ const tr=st.getVideoTracks()[0]
+ if(tr)tr.onended=()=>{if(stream===st)cameraIssue({name:'NotReadableError'})}
+ shoot.disabled=false;mirror.hidden=false;describe();note.textContent=L('每张倒数 3 秒，准备好了就按拍摄')
+}
 shoot.onclick=async()=>{let token=++seq;shoot.disabled=true;printBtn.disabled=true
-try{if(!stream){let st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});if(token!==seq){st.getTracks().forEach(t=>t.stop());return}stream=st;vid.srcObject=st;vid.hidden=false;await vid.play();if(token!==seq)return;shoot.disabled=false;mirror.hidden=false;preview();describe();note.textContent=L('每张倒数 3 秒，准备好了就按拍摄');return}
-locale.disabled=true;pick.disabled=true;mirror.disabled=true;let a=[],total=spec().num;for(let i=0;i<total;i++){overlay.dataset.idx=i;preview();note.textContent=L('拍摄中　')+(i+1)+' / '+total;for(let j=3;j;j--){count.textContent=j;await wait(1000);if(token!==seq)return}let c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;let ctx=c.getContext('2d');if(mirrorOn){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(vid,0,0);a.push(c);count.animate([{background:'white'},{background:'transparent'}],300)}
-stop();current=0;pics=a;render();note.textContent=L('拍好了！可以换框或重新拍摄')}catch{if(token===seq){stop();note.textContent=L('相机未开启，请检查授权或选择本地照片')}}}
+try{if(!stream){let watchdog=setTimeout(()=>{if(token===seq)cameraIssue({name:'TimeoutError'})},25000);try{await startCamera(token)}finally{clearTimeout(watchdog)}return}
+locale.disabled=true;pick.disabled=true;mirror.disabled=true;let a=[],total=spec().num;for(let i=0;i<total;i++){overlay.dataset.idx=i;preview();note.textContent=L('拍摄中　')+(i+1)+' / '+total;for(let j=3;j;j--){count.textContent=j;await wait(1000);if(token!==seq)return}let c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;let ctx=c.getContext('2d');if(mirrorOn){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(vid,0,0);a.push(c);count.animate?.([{background:'white'},{background:'transparent'}],300)}
+stop();positions={};current=0;pics=a;render();note.textContent=L('拍好了！可以换框或重新拍摄')}catch(err){if(token===seq)cameraIssue(err)}}
 printBtn.onclick=async()=>{if(!pics.length)return;stop();frame(paper,choice);let d=spec(),pw=Math.min(22,57*d.W/d.H);slot.style.width=pw+"%";slot.style.left=(74.7-pw/2)+"%";save.download="Click-Photo-Booth-"+d.name+".png";mode=1;show(home);$('title').textContent='Print…';hint.textContent=L('相纸正在从出口滑出来');go.disabled=true;go.textContent=L('正在打印…');slot.hidden=false;await wait(2700);mode=2;$('title').textContent='Ready!';go.disabled=false;go.textContent=L('取走照片　♡');hint.textContent=L('点击出口的相纸，查看并保存成品。')}
 again.onclick=()=>{resetCaption();demo.click();reset()}
 change.onclick=()=>{mode=0;slot.hidden=true;show(studio);render()}
 
 locale.onclick=()=>{cn=!cn;syncLanguage()}
 syncLanguage()
-window.addEventListener('pagehide',()=>{resetCaption();pics=samples;current=0;files.value='';out.removeAttribute('src');save.removeAttribute('href');paper.width=1;framesBox.replaceChildren();optionsBox.replaceChildren();picker.close();help.close();reset()})
+window.addEventListener('pagehide',()=>{cropBox.close();positions={};resetCaption();pics=samples;current=0;files.value='';out.removeAttribute('src');save.removeAttribute('href');paper.width=1;framesBox.replaceChildren();optionsBox.replaceChildren();picker.close();help.close();reset()})
 window.addEventListener('pageshow',e=>{if(e.persisted){try{cn=localStorage.getItem('raorao-lang')==='zh'}catch{}syncLanguage()}})
 
 </script></html>
