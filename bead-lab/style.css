@@ -148,9 +148,9 @@ html[lang=en] .upper #tools{position:absolute;top:44px;right:14px;flex-direction
 #goRoom{background:linear-gradient(180deg,#405fe2,#233fbf 85%);color:#fff;border-color:#2039ae;box-shadow:inset 0 1px 2px #ffffff8a,0 2px 0 #18298b,0 4px 10px #29249630}
 #goRoom:hover{background:#1832b2}
 .inside header{position:relative!important}
-.inside header #home{position:absolute;left:50%;transform:translateX(-50%)}
-.inside header #home:active{transform:translateX(-50%) scale(.96)}
-@media(max-width:950px){.inside header #home{display:none}}
+.inside header #wordmark{display:inline-flex;align-items:center;pointer-events:none;user-select:none;position:absolute;left:50%;transform:translateX(-50%)}
+
+@media(max-width:950px){.inside header #wordmark{display:none}}
 @media(max-width:880px){.backLinks{gap:5px}.backLinks button{min-height:37px;font-size:13px;padding:0 11px}}
 @media(max-width:475px){
  body.inside header{padding-inline:9px}
@@ -201,4 +201,12 @@ html[lang=en] .upper #tools{position:absolute;top:44px;right:14px;flex-direction
  .nameModes button{flex:1}
  .nameModes svg{display:block}
  #modal.view #viewer{height:clamp(165px,calc(92svh - 352px),395px)}
+}
+
+#work,#viewer{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.padlabel .bloom{display:none}
+@media(max-width:950px){
+ .padlabel{display:flex;align-items:center;gap:4px;white-space:nowrap;user-select:none;font:900 19px Bead,Georgia,serif;letter-spacing:-1.2px;transform:translate(-50%,-50%);opacity:.26;color:var(--blue)}
+ .padlabel .bloom{display:inline-block;scale:.7}
+ body.dark .padlabel .bloom:before{--blue:white}
 }
