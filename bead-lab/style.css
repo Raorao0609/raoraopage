@@ -141,3 +141,31 @@ html[lang=en] .upper #tools{position:absolute;top:44px;right:14px;flex-direction
 
 #modalHead h2{overflow-wrap:anywhere}
 @media(max-width:440px){.viewActions button{padding:0 9px}.viewActions button svg{display:none}.upper .types button{padding-inline:6px}}
+
+/* Room exits the studio. Cover stays within it. */
+.backLinks{display:flex;align-items:center;gap:8px}
+.backLinks button{min-height:40px;color:var(--blue);font-size:14px;padding:0 15px;gap:6px}
+#goRoom{background:linear-gradient(180deg,#405fe2,#233fbf 85%);color:#fff;border-color:#2039ae;box-shadow:inset 0 1px 2px #ffffff8a,0 2px 0 #18298b,0 4px 10px #29249630}
+#goRoom:hover{background:#1832b2}
+.inside header{position:relative!important}
+.inside header #home{position:absolute;left:50%;transform:translateX(-50%)}
+.inside header #home:active{transform:translateX(-50%) scale(.96)}
+@media(max-width:950px){.inside header #home{display:none}}
+@media(max-width:880px){.backLinks{gap:5px}.backLinks button{min-height:37px;font-size:13px;padding:0 11px}}
+@media(max-width:475px){
+ body.inside header{padding-inline:9px}
+ .backLinks button{padding:0 10px;font-size:13px;gap:4px}
+ .inside nav button#done{padding:0 10px}
+ .inside nav button#done svg{display:none}
+}
+@media(max-width:385px){
+ .inside nav,.backLinks{gap:4px}
+ .backLinks button{padding:0 8px;gap:3px}
+ .inside nav #sound,.inside nav #lang,.inside nav #collection{width:34px}
+}
+@media(max-width:350px){
+ body.inside header{padding-inline:6px}
+ .inside nav button#done,.backLinks button{padding-inline:7px}
+ #goCover svg{display:none}
+ .inside nav #sound,.inside nav #lang,.inside nav #collection{width:32px}
+}
