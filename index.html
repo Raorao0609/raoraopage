@@ -47,7 +47,7 @@ try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorag
 if(location.hash==='#works')splash.classList.add('done')
 if(location.hash==='#bloom')splash.classList.add('demo')
 if(!localPreview&&!['#works','#bloom'].includes(location.hash)){
- for(const href of ['three.js','round.js','room.js?v=beadlab2']){
+ for(const href of ['three.js','round.js','room.js?v=beadbench6']){
  const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
 }
 </script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
@@ -81,6 +81,20 @@ document.querySelectorAll('img[data-file]').forEach(el=>{
  el.src=localPreview?previewRoot+path.split('/').pop():path
 })
 const portfolioScript=document.createElement('script')
-portfolioScript.src=localPreview?'ui.js':'ui.js?v=beadlab2'
+portfolioScript.src=localPreview?'ui.js':'ui.js?v=beadbench6'
 document.body.appendChild(portfolioScript)
-</script></html>
+</script>
+<style>
+#benchBar{display:none;position:fixed;bottom:max(5vh,20px);left:50%;transform:translateX(-50%);white-space:nowrap;align-items:center;gap:7px;background:#fffc;padding:6px;border-radius:40px;box-shadow:0 6px 30px #28336a29;z-index:4}
+.closeView:not(.list) #benchBar{display:flex}
+.closeView :is(#pins,footer,.zoom){display:none}
+#benchBar button,#benchBar a{border-radius:30px;padding:0 20px;font-size:14px;font-weight:600;width:auto;line-height:44px}
+#benchBar button{background:none;color:#493881;box-shadow:none}
+#benchBar a{background:#7254cd;color:white}
+#benchBar a:hover{background:#5635b1}
+#pins .beadPin span,#pins .pin.photoPin span{top:auto;bottom:23px}
+body.closeView header{background:var(--glass);padding:6px 14px;border-radius:13px}
+@media(max-width:680px){body.closeView header{padding:4px 5px}}
+@media(max-width:500px){#benchBar button,#benchBar a{padding:0 13px;font-size:13px}}
+</style>
+</html>

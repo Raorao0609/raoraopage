@@ -81,7 +81,7 @@ function unavailable(){failed=true;if(location.hash==='#bloom')return;toast.text
 view.addEventListener('webglcontextcreationerror',unavailable)
 if(localPreview){next(previewRoot+'texture.js');next(previewRoot+'three.js');next(previewRoot+'round.js')}
 else{next('three.js');next('round.js')}
-next(localPreview?'room.js':'room.js?v=beadlab2').onload=()=>{
+next(localPreview?'room.js':'room.js?v=beadbench6').onload=()=>{
  if(!roomReady&&!document.body.classList.contains('list'))unavailable()
 }
 }
