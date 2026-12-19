@@ -169,3 +169,36 @@ html[lang=en] .upper #tools{position:absolute;top:44px;right:14px;flex-direction
  #goCover svg{display:none}
  .inside nav #sound,.inside nav #lang,.inside nav #collection{width:32px}
 }
+/* Naming on the finished card and in the title editor */
+#modal.view #modalHead,#modal.renameMode #modalHead{padding-bottom:10px}
+#modal:is(.view,.renameMode) #modalHead h2{font-size:17px}
+#modal:is(.view,.renameMode){position:relative}
+#modal .nameModes{display:flex;position:absolute;top:13px;right:69px;gap:3px;padding:3px;background:#e6e6fa;border-radius:22px}
+.nameModes button{font-size:13px;min-height:29px;border-radius:22px;padding:0 13px;color:#585775;gap:5px}
+.nameModes button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #34367c23;font-weight:bold}
+.nameModes svg,.nameRow svg{width:16px;height:16px}
+.nameRow{display:flex;align-items:center;gap:9px;margin:1px 0 13px}
+.nameRow .nameField{min-width:0;flex:1;width:100%;height:45px;padding:0 15px;color:#202c70;font-size:18px;font-weight:600;box-shadow:inset 0 2px 4px #4642800b}
+.nameRow button{height:44px;border:1px solid #c4cdf9;background:#e6ebff;color:#233fbf;border-radius:13px;font-size:14px;font-weight:600;gap:6px;padding:0 15px}
+.nameRow button:hover{background:#d7e0ff}
+.renameMode #content>.main{display:flex;margin:16px 0 0 auto}
+#modal.view #viewer{height:clamp(200px,calc(92svh - 300px),min(53svh,610px))}
+#modal.view .viewhelp{font-size:13px;margin-top:12px}
+@media(max-width:580px){
+ #modal .nameModes{right:55px;top:14px}
+ .nameModes button{font-size:12px;gap:4px;padding:0 9px}
+ .nameRow .nameField{font-size:16px;height:42px;padding:0 10px}
+ .nameRow button{padding:0 11px;height:40px;font-size:13px}
+ #modal.view #viewer{height:clamp(188px,calc(92svh - 302px),min(51svh,458px))}
+}
+@media(max-width:450px){
+ .nameModes svg{display:none}
+ #modal:is(.view,.renameMode) #modalHead h2{font-size:15px}
+ html[lang=en] .nameModes button{font-size:12px;padding:0 7px}
+}
+@media(max-width:380px){
+ #modal .nameModes{position:static;width:100%;margin:0 0 9px}
+ .nameModes button{flex:1}
+ .nameModes svg{display:block}
+ #modal.view #viewer{height:clamp(165px,calc(92svh - 352px),395px)}
+}
