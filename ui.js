@@ -7,17 +7,26 @@ night.onclick=()=>{document.body.classList.add('dark');night.classList.add('on')
 let zh=false,refreshRoom=()=>{}
 try{zh=localStorage.getItem('raorao-lang')==='zh'}catch{}
 const langParam=new URLSearchParams(location.search).get('lang')
-if(['en','zh'].includes(langParam)){zh=langParam==='zh';try{localStorage.setItem('raorao-lang',langParam);history.replaceState(null,'',location.pathname+location.hash)}catch{}}
+if(localPreview && ['en','zh'].includes(langParam))zh=langParam==='zh';else if(['en','zh'].includes(langParam)){zh=langParam==='zh';try{localStorage.setItem('raorao-lang',langParam);if(!localPreview)history.replaceState(null,'',location.pathname+location.hash)}catch{}}
 const tr=(en,cn)=>zh?cn:en
-function boothURL(from){return './photo-booth/index.html?from='+from+'&lang='+(zh?'zh':'en')}
+const portfolioRoot=localPreview?'https://raoraopage.com/':'./'
+function boothURL(from){return portfolioRoot+'photo-booth/index.html?from='+from+'&lang='+(zh?'zh':'en')}
 function openBoothCard(){
 show(tr('Click! Photo Booth','咔嚓！电子大头贴机'),
 tr('Pick a layout, take a few photos and write a little note on your print. Your photos stay on this device.','选个版式，拍一组照片，在相纸上写一句想留住的话。照片仅在本机处理。'),
 '<a href="'+boothURL('room')+'">'+tr('Enter the booth →','进入拍照亭 →')+'</a>')
-copy.insertAdjacentHTML('afterbegin','<img class="booth-cover" src="photo-booth/booth.webp" alt="">')
+copy.insertAdjacentHTML('afterbegin','<img class="booth-cover" src="'+(localPreview?previewRoot+'booth.webp':'photo-booth/booth.webp')+'"  alt="">')
+}
+function beadURL(from){return (localPreview?'./bead-lab/index.html':'./bead-lab/')+'?from='+from+'&lang='+(zh?'zh':'en')}
+function beadTitle(){return tr('Bead Lab','电子串珠工作室')}
+function beadDescription(){return tr('Pair a moonstone with a glass heart, add a tiny charm, then turn your piece in 3D. Make a bracelet, necklace or phone strap and save it as a keepsake.','选一颗月光石，配一颗玻璃心，再挂上小吊坠。串成手链、项链或手机挂链，转一转，选个喜欢的角度保存成品卡。')}
+function beadLink(from){return '<a href="'+beadURL(from)+'">'+tr('Open Bead Lab →','进入串珠工作室 →')+'</a>'}
+function openBeadCard(){
+ show(beadTitle(),beadDescription(),beadLink('room'))
+ copy.insertAdjacentHTML('afterbegin','<img class="beadCover" src="./bead-lab/assets/table.webp" alt="">')
 }
 function work(){
-return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="./blue/index.html?lang='+(zh?'zh':'en')+'">'+tr('Explore Project →','进入体验 →')+'</a>']}
+return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="'+portfolioRoot+'blue/index.html?lang='+(zh?'zh':'en')+'">'+tr('Explore Project →','进入体验 →')+'</a>']}
 function show(t,p,a=""){copy.innerHTML="<h2>"+t+"</h2><p>"+p+"</p>"+a;info.showModal()}
 function profile(){show(tr('Hi, I’m Raorao.','你好，我是饶娆。'),tr('I turn everyday feelings into things you can play with. My first project in this room is the indigo scarf on the wall.','我喜欢把日常里的小情绪做成可以玩的设计。房间里的第一件作品，是墙上那块蓝染方巾。'),'<em class="motto">'+tr('A room that grows with me.','一个随我一起生长的房间。')+'</em>')}
 function route(){
@@ -46,6 +55,9 @@ project.innerHTML='<small>'+tr('01 / INTERACTIVE DESIGN','01 / 数字交互设�
 const photoTitle=tr('Click! Photo Booth','咔嚓！电子大头贴机')
 boothArt.href=boothURL('works');boothArt.ariaLabel=photoTitle
 boothText.innerHTML='<small>'+tr('02 / INTERACTIVE DESIGN','02 / 数字交互设计')+'</small><h1>'+photoTitle+'</h1><p>'+tr('Step into the pink booth. Take a few photos or pick your own, try seven layouts and collect your print. Your photos stay on your device.','走进粉色拍照亭，拍一组照片，或者从相册里选几张。试试七种版式，挑个喜欢的相框，带走你的大头贴。照片仅在本机处理。')+'</p><a href="'+boothArt.href+'">'+tr('Enter the booth →','进入拍照亭 →')+'</a>'
+const art=document.getElementById('beadArt')
+art.href=beadURL('works');art.ariaLabel=beadTitle()
+document.getElementById('beadText').innerHTML='<small>'+tr('03 / INTERACTIVE DESIGN','03 / 数字交互设计')+'</small><h1>'+beadTitle()+'</h1><p>'+beadDescription()+'</p>'+beadLink('works')
 info.querySelector('button').ariaLabel=tr('Close','关闭')
 let labels=zh?['白天','夜晚','背景音乐']:['Day','Night','Music']
 ;[day,night,sound].forEach((b,i)=>b.title=b.ariaLabel=labels[i])
@@ -67,7 +79,9 @@ started=true
 function next(src){let script=document.createElement('script');script.async=false;script.src=src;script.onerror=unavailable;document.body.append(script);return script}
 function unavailable(){failed=true;if(location.hash==='#bloom')return;toast.textContent=tr('3D unavailable · Open Works','暂时无法显示小屋，请点击作品');splash.classList.add('done');location.hash='works'}
 view.addEventListener('webglcontextcreationerror',unavailable)
-next('three.js');next('round.js');next('room.js?v=photo5').onload=()=>{
+if(localPreview){next(previewRoot+'texture.js');next(previewRoot+'three.js');next(previewRoot+'round.js')}
+else{next('three.js');next('round.js')}
+next(localPreview?'room.js':'room.js?v=beadlab2').onload=()=>{
  if(!roomReady&&!document.body.classList.contains('list'))unavailable()
 }
 }
@@ -77,7 +91,7 @@ const images=[...document.querySelectorAll('.gallery img')]
 images.forEach((img,i)=>{
 img.tabIndex=0;img.role='button'
 img.onclick=()=>{info.classList.add('image');copy.replaceChildren(new Image());const full=copy.firstChild;full.src=img.currentSrc||img.src
-const large=new Image();large.src=img.dataset.original
+if(localPreview)return;const large=new Image();large.src=img.dataset.original
 large.decode().then(()=>{if(full.isConnected)full.src=large.src}).catch(()=>{});copy.firstChild.alt=img.alt;info.showModal()}
 img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
 })
@@ -89,3 +103,8 @@ window.addEventListener('pageshow', e=>{
  try{const code=localStorage.getItem('raorao-lang')
  if(code && zh!==(code==='zh')){zh=code==='zh';translate()}}catch{}
 })
+
+if(location.hash==='#works' && new URLSearchParams(location.search).get('focus')==='beads'){
+ requestAnimationFrame(()=>document.getElementById('beadWork').scrollIntoView({block:'center'}))
+ if(!localPreview)history.replaceState(null,'',location.pathname+location.hash)
+}

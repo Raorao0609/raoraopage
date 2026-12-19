@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8e6fe"><title>Bead Lab · Raorao</title>
+<link rel="preload" as="image" href="./assets/table.webp"><link rel="preload" as="font" type="font/woff2" href="assets/fraunces-latin-900-normal.woff2" crossorigin>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><button class="home" id="home"><i class="bloom"></i><span id="brand">Raoropia</span></button>
+<nav><button id="sound"></button><button id="lang">EN</button><button id="collection" class="pill" data-icon="FolderHeart" data-word="collection"></button><button class="main pill studioOnly" id="done" data-icon="Check" data-word="finish"></button></nav></header>
+<section id="cover">
+  <div class="lockup">
+  <h1><span>Bead</span> <em>Lab</em><b class="star s1"></b><b class="star s2"></b><b class="star s3"></b></h1>
+  <div class="sub"><i></i><span data-t="subtitle"></span><i></i></div>
+  <button class="enter main" id="enter"><span class="rosette"></span><span data-t="enter"></span></button>
+  </div>
+</section>
+<main id="studio" hidden>
+<div class="desk">
+ <section class="pad">
+ <div class="upper"><div id="types" class="segment"></div><div id="tools"></div></div>
+ <div id="scene"><canvas id="work"></canvas><div class="padlabel">Bead Lab</div></div>
+ <div class="under"><div id="mats"></div><button id="orbit" class="pill" data-icon="Orbit" data-word="orbit"></button></div>
+ <div id="hints" class="hints"></div>
+ </section>
+ <div class="bottom">
+ <div class="bottomline"><button id="title" class="name"></button><span id="count"></span><div class="filler"></div><button id="ideas" data-icon="WandSparkles" data-word="ideas"></button><button id="random" data-icon="Shuffle" data-word="random"></button></div>
+ <div id="strip"></div>
+ </div>
+</div>
+<aside>
+ <div class="boxTop"><h2 data-t="beadbox"></h2><div id="itemCount"></div><div class="filler"></div><button id="find" data-icon="Search" data-word="find"></button></div>
+ <div id="searchRow" hidden><input type="search" id="search"><button data-icon="X" id="cancelSearch" data-word="cancel"></button></div>
+ <div id="cats"></div>
+ <div id="tray"></div>
+ <div id="editor"></div>
+</aside>
+</main>
+<dialog id="modal"><div id="modalHead"><h2></h2><button id="close" data-icon="X" data-word="close"></button></div><div id="content"></div></dialog>
+<div role="status" id="notice"></div>
+<script src="icons.js"></script><script src="beads.js"></script><script src="studio.js"></script>
+</body></html>

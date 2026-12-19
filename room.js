@@ -87,12 +87,26 @@ function mode(v){dark=v;lit=v;lighting()}
 day.onclick=()=>mode(false);night.onclick=()=>mode(true)
 let spots=[]
 function pin(g,x,y,z,title,fn){let b=document.createElement('button');b.className='pin';b.innerHTML='<span>'+title+'</span>';b.ariaLabel=title;pins.append(b);b.onclick=fn;spots.push({b,g,v:g.localToWorld(new V(x,y,z)),fn})}
-pin(scarf,0,.81,.14,"",()=>{show(...work());copy.insertAdjacentHTML("afterbegin","<img src=blue/preview/01.webp alt=Indigo>")})
+pin(scarf,0,.81,.14,"",()=>{show(...work());copy.insertAdjacentHTML("afterbegin",'<img src="'+(localPreview?previewRoot+'01.webp':'blue/preview/01.webp')+'" alt=Indigo>')})
 pin(pc,-.65,1.32,.16,"",profile)
 pin(lamp,0,1.3,0,'开关台灯',()=>{lit=!lit;lighting()})
 pin(cat,0,1.1,0,'摸摸小猫',()=>{wake=performance.now()+1900;say(tr('Meow ~','喵 ～'))})
 pin(win,0,.86,.3,'切换昼夜',()=>mode(!dark))
 pin(snapCam,0,.68,.16,'Photo Booth',openBoothCard)
+spots[spots.length-1].b.classList.add('photoPin')
+// A lavender beading tray on the end of the bed.
+const beadTray=group(1.98,1.19,-.27)
+beadTray.rotation.y=-.15
+box(beadTray,0xa592ed,0,.016,0,1.58,.105,1.02,.052)
+box(beadTray,0xe2dbff,0,.072,0,1.47,.036,.92,.017)
+for(let j=0;j<16;j++){
+ const a=j*pi/8
+ ball(beadTray,[milk,blue,0x85e3f0,milk,gold,pink,0x965ada,milk][j%8],-.18+.36*Math.sin(a),.166,.32*Math.cos(a),.074)
+}
+for(let j=0;j<6;j++)ball(beadTray,[gold,blue,pink,0xea2a4b,milk,0x75e7ce][j],.4+.153*(j%2),.164,-.19+.18*Math.floor(j/2),.073)
+pin(beadTray,0,.21,.4,'Bead Lab',openBeadCard)
+spots[spots.length-1].b.classList.add('beadPin')
+
 function scale(k){zoom=T.MathUtils.clamp(zoom*k,.74,2.2);dirty=true}
 plus.onclick=()=>scale(1.18);minus.onclick=()=>scale(.85);reset.onclick=()=>{yaw=.72;pitch=.52;zoom=1;dirty=true}
 let pts=new Map,moved=0
@@ -117,7 +131,7 @@ for(let i=0;i<pos.count;i++){
 }
 cloth.computeVertexNormals()
 let fabric=mesh(scarf,cloth,dye,0,0,.08)
-new T.TextureLoader().load('blue/preview/01.webp',map=>{map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;fabric.material=new T.MeshStandardMaterial({map,side:T.DoubleSide});dirty=true})
+new T.TextureLoader().load(localPreview?window.previewIndigo:'blue/preview/01.webp',map=>{map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;fabric.material=new T.MeshStandardMaterial({map,side:T.DoubleSide});dirty=true})
 function cord(p,pts,c,r){return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new V(...v))),36,r,8,false),c,0,0,0)}
 for(let i of [-1,1]){
 box(scarf,wood,i*.85,1.22,.108,.09,.27,.07).rotation.z=i*.11
@@ -186,7 +200,7 @@ refreshRoom=()=>{
 let titles=zh?['白天','夜晚','背景音乐','放大','缩小','初始视角']:['Day','Night','Music','Zoom in','Zoom out','Reset view']
 ;[day,night,sound,plus,minus,reset].forEach((b,i)=>b.title=b.ariaLabel=titles[i])
 let words=zh?['蓝绪共生','关于我','开关台灯','摸摸小猫','切换昼夜']:['Indigo & Emotions','About me','Desk lamp','Pet the cat','Day / Night']
-words.push(tr("Photo Booth","电子大头贴机"))
+words.push(tr("Photo Booth","电子大头贴机"),tr("Bead Lab","电子串珠"))
 spots.forEach(({b},i)=>b.firstChild.textContent=b.ariaLabel=words[i])
 let a=display.map.image.getContext('2d');greeting(a)
 if(zh){a.fillStyle='#376bee';a.fillRect(0,0,512,512);a.fillStyle='white';a.font='bold 118px sans-serif';a.fillText('你好！',278,293)}

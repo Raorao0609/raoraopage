@@ -2,7 +2,18 @@
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 47% 45%,#f3faff,#c3e2ff);color:#203e71;font:15px Arial,'Microsoft Yahei',sans-serif;height:100dvh;--glass:#ffffffce;transition:background .5s}body.dark{background:radial-gradient(ellipse,#434983,#131e46);color:white;--glass:#283965eb}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer,aside,nav,button,.row{display:flex;align-items:center;gap:10px}header,footer,aside{position:absolute;z-index:2}header{left:3.4%;top:4%;letter-spacing:-1.4px;font:bold clamp(22px,2.35vw,39px) Georgia; font-style:italic}aside{right:3.4%;top:4%}button,nav,.help{border:none;border-radius:40px;background:var(--glass);color:inherit;box-shadow:0 4px 14px #34588912;justify-content:center}button{width:44px;height:44px;cursor:pointer;font:inherit;transition:.2s}button:hover,.on{background:#396edb;color:white;transform:translateY(-1px)}nav{padding:4px;gap:1px}nav button{width:38px;height:36px;background:none;box-shadow:none}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}footer{bottom:4%;left:50%;transform:translateX(-50%);white-space:nowrap}.help{padding:12px 21px;font-size:13px;letter-spacing:1px}.zoom{position:absolute;right:3.4%;bottom:4%;display:grid;gap:9px}.pin{position:absolute;width:19px;height:19px;border:3px solid white;background:#5384f2;box-shadow:0 0 0 6px #ffffff55,0 2px 7px #20386588;transform:translate(-50%,-50%)}.pin:hover{transform:translate(-50%,-50%) scale(1.12)}.pin span{position:absolute;bottom:26px;background:white;color:#234175;border-radius:16px;padding:6px 13px;white-space:nowrap;font-size:13px;display:none}.pin:hover span,.pin:first-child span{display:block}dialog{border:0;padding:32px;color:#244071;border-radius:28px;width:min(370px,89vw);box-shadow:0 20px 100px #16284f36}dialog::backdrop{background:#122f6044;backdrop-filter:blur(5px)}dialog button{float:right;background:#eef5ff}p{line-height:1.9}a{display:inline-block;background:#2862d6;color:white;border-radius:26px;padding:12px 20px;text-decoration:none}#toast{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);font-weight:bold;pointer-events:none;white-space:nowrap;text-shadow:0 0 9px white}
 @media(max-width:670px){.zoom{display:flex;bottom:13%;right:50%;transform:translateX(50%)}header{font-size:20px;gap:4px;top:5%}header svg{max-width:26px}aside{gap:4px}nav button{width:31px}.help{font-size:12px}.pin{width:16px;height:16px;padding:0}}
-</style><link rel="stylesheet" href="ui.css">
+</style><script>
+const localPreview=location.protocol==='file:'
+const previewRoot='./bead-lab/preview/'
+if(localPreview){
+ const localStyle=document.createElement('style')
+ localStyle.textContent='header,aside,#menu{top:26px;height:46px;z-index:5}\nheader{font-size:clamp(20px,2vw,32px)}\n#menu{position:absolute;left:50%;transform:translateX(-50%);padding:5px}\n#menu button{width:auto;padding:0 22px;font-size:14px;font-weight:600}\n#lang{font-weight:bold;font-size:14px;width:51px}\n#collection{display:none;position:absolute;inset:98px 0 0;overflow:auto;padding:5vh 6vw}\n.list #collection{display:block}\n.list :is(canvas,#pins,footer,.zoom,#toast){display:none}\narticle{max-width:960px;margin:auto;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;padding:3%;border-radius:32px;background:var(--glass);box-shadow:0 16px 50px #24448312}\n.gallery{display:grid;grid-template-columns:2fr 1fr;gap:7px;overflow:hidden;border-radius:18px}\n.gallery img{width:100%;height:100%;object-fit:cover;min-height:0}\n.gallery img:first-child{grid-row:span 2}\nh1,h2{font-family:Georgia,serif;letter-spacing:-.03em}\nh1{font-size:clamp(30px,3.6vw,56px);margin:20px 0}\nsmall{letter-spacing:1.5px;font-weight:bold;opacity:.8}\narticle p{margin-bottom:24px}\na:hover{background:#1944ac}\ndialog img{width:100%;height:125px;object-fit:cover;border-radius:14px;margin:16px 0 0}\n.pin{width:16px;height:16px;padding:0}\n.pin:first-child{background:#ffba33}\n.help{letter-spacing:0}\n#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n.pin{pointer-events:auto}\nfooter{pointer-events:none}\n@media(max-width:960px){#menu{top:82px;height:40px}#menu button{height:32px;padding:0 16px}#collection{top:130px;padding-top:2vh}header,aside{top:18px}}\n@media(max-width:680px){article{display:block;padding:18px}.gallery{margin-bottom:25px}aside{gap:3px}aside button,#lang{width:34px;height:34px}aside nav button{width:28px;height:28px}header{font-size:18px;letter-spacing:-1px}.help{white-space:normal;text-align:center;width:max-content;max-width:94vw;padding:11px;font-size:11px}.zoom{bottom:12%}.pin{width:13px;height:13px;border-width:2px}.pin span{font-size:11px;bottom:18px}}\n@media(max-height:540px){#menu{top:8px}header,aside{top:5px}.zoom{right:2%;bottom:5%;display:grid;transform:none}footer{bottom:1%}#collection{top:58px}}\n#menu a{display:flex;align-items:center;justify-content:center;height:36px;font:bold 14px Arial;padding:0 22px;color:inherit;background:transparent}\n#menu a.on,#menu a:hover{background:#396edb;color:white}\n#menu :is(button,a):focus-visible{outline:3px solid #ffb52c}\n.gallery{aspect-ratio:1.36;grid-template-rows:1fr 1fr}\n.gallery img{cursor:zoom-in}\n.gallery img:hover{filter:brightness(1.08)}\n#info.image{width:min(84vh,92vw);padding:12px;background:#fff}\n#info.image img{display:block;width:100%;height:auto;margin:0}\n#info.image button{position:absolute;top:20px;right:20px}\n#info::backdrop{background:#172a5055}\n#info:not(.image) img{margin-top:8px}\n@media(max-width:960px){#menu a{height:32px;padding:0 16px}}\n@media(max-width:375px){header{font-size:16px}header svg{display:none}aside{right:2%}}\n@media(max-height:540px) and (max-width:830px){#menu{top:54px}#collection{top:96px}}\nbody:not(.dark) #day,body.dark #night{background:#396edb;color:white}\nbody.dark #day:not(:hover){background:none;color:white}\nbody.dark button{transition:transform .2s}\n.brand{display:grid;gap:5px;line-height:1.05}\n.brand small{font:700 clamp(9px,.74vw,11px)/1.15 Arial,sans-serif;letter-spacing:.2em;padding-left:1px;opacity:.9}\n:lang(zh) .brand{font-style:normal;letter-spacing:.04em}\n:lang(zh) .brand small{letter-spacing:.24em;font-size:11px}\n.motto{display:block;border-top:1px solid #d4e2f4;padding-top:16px;font:italic bold 19px Georgia,serif;color:#3465bf}\n.motto:lang(zh){font:600 16px sans-serif}\n@media(max-width:680px){.brand small{font-size:8px;letter-spacing:.13em}:lang(zh) .brand small{font-size:10px}}\n'
+ document.head.appendChild(localStyle)
+}else{
+ const sheet=document.createElement('link')
+ sheet.rel='stylesheet';sheet.href='ui.css';document.head.appendChild(sheet)
+}
+</script>
 <style>
 #bloom{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#f5fbff,#c7e5ff);transition:opacity .38s,visibility .38s;color:#203e71}
 #bloom.done,.list #bloom{opacity:0;visibility:hidden;pointer-events:none}
@@ -35,23 +46,41 @@ setTimeout(()=>splash.classList.add('slow'),2400)
 try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorage.getItem('raorao-lang')==='zh')}catch{}
 if(location.hash==='#works')splash.classList.add('done')
 if(location.hash==='#bloom')splash.classList.add('demo')
-if(!['#works','#bloom'].includes(location.hash)){
- for(const href of ['three.js','round.js','room.js?v=photo5']){
+if(!localPreview&&!['#works','#bloom'].includes(location.hash)){
+ for(const href of ['three.js','round.js','room.js?v=beadlab2']){
  const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
 }
 </script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
 <nav id="menu"><a id="roomTab" href="#room">Room</a><a id="worksTab" href="#works">Works</a><button id="aboutTab"></button></nav><aside><button id="lang"></button><nav><button id="day" class="on" title="白天"></button><button id="night" title="夜晚"></button></nav><button id="sound" title="背景音乐"></button></aside>
 <div id="pins"></div><footer><div class="help">拖动旋转　·　滚轮或双指缩放　·　点击光点探索</div></footer>
 <div class="zoom"><button id="plus" title="放大"></button><button id="minus" title="缩小"></button><button id="reset" title="回到初始视角"></button></div>
-<main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" src="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" src="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" src="blue/preview/07.webp" alt=""></div><section id="project"></section></article><article id="boothWork"><a id="boothArt"><img loading="lazy" src="photo-booth/booth.webp" alt=""></a><section id="boothText"></section></article></main>
+<main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" data-file="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" data-file="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" data-file="blue/preview/07.webp" alt=""></div><section id="project"></section></article><article id="boothWork"><a id="boothArt"><img loading="lazy" data-file="photo-booth/booth.webp" alt=""></a><section id="boothText"></section></article>
+<article id="beadWork"><a id="beadArt" href="./bead-lab/"><img src="./bead-lab/assets/table.webp" alt="" loading="lazy"><strong>Bead <i>Lab</i></strong></a><section id="beadText"></section></article></main>
 <style>
-#boothWork{margin:32px auto 60px}
+#boothWork{margin:32px auto}
+#beadWork{margin:0 auto 60px}
+#beadArt{position:relative;display:grid;place-items:center;padding:0;border-radius:18px;overflow:hidden;aspect-ratio:1.36;background:#e2ddfb}
+#beadArt img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .4s}
+#beadArt:hover img{transform:scale(1.04)}
+#beadArt strong{position:relative;font:bold clamp(31px,4vw,55px) Georgia,serif;letter-spacing:-.07em;color:#223dbb;transform:rotate(-5deg);-webkit-text-stroke:4px white;paint-order:stroke fill;filter:drop-shadow(1px 3px 2px #52428544)}
+#pins .beadPin{background:#9961ed}
+#pins .beadPin span{display:block;bottom:auto;top:23px}
+#copy .beadCover{aspect-ratio:1.5;height:auto;display:block}
+@media(max-width:680px){#beadArt{margin-bottom:20px}#pins .beadPin span{font-size:11px;padding:5px 9px}}
 #boothArt{display:flex;justify-content:center;background:linear-gradient(90deg,#ff90b7,#ffc1da 30% 70%,#ff90b7);border-radius:18px;overflow:hidden;padding:0;height:auto}
 #boothArt img{width:62%;display:block;mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
 #copy .booth-cover{object-fit:contain;height:164px;background:#ffc2dc}
-#pins .pin:last-child span{display:block;bottom:auto;top:25px}
+#pins .pin.photoPin span{display:block;bottom:auto;top:25px}
 #pins .pin:focus-visible span{display:block}
-#pins .pin:last-child{background:#fb508f}
+#pins .pin.photoPin{background:#fb508f}
 @media(max-width:680px){#boothArt{margin-bottom:20px}}
 </style><div id="toast"></div><dialog id="info"><button onclick="info.close()">✕</button><div id="copy"></div></dialog>
-<script src="ui.js?v=photo5"></script></html>
+<script>
+document.querySelectorAll('img[data-file]').forEach(el=>{
+ const path=el.dataset.file
+ el.src=localPreview?previewRoot+path.split('/').pop():path
+})
+const portfolioScript=document.createElement('script')
+portfolioScript.src=localPreview?'ui.js':'ui.js?v=beadlab2'
+document.body.appendChild(portfolioScript)
+</script></html>
