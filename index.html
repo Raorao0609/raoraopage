@@ -47,7 +47,7 @@ try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorag
 if(location.hash==='#works')splash.classList.add('done')
 if(location.hash==='#bloom')splash.classList.add('demo')
 if(!localPreview&&!['#works','#bloom'].includes(location.hash)){
- for(const href of ['three.js','round.js','room.js?v=ichigo01']){
+ for(const href of ['three.js','round.js','room.js?v=keycap05']){
  const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
 }
 </script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
@@ -56,7 +56,8 @@ if(!localPreview&&!['#works','#bloom'].includes(location.hash)){
 <div class="zoom"><button id="plus" title="放大"></button><button id="minus" title="缩小"></button><button id="reset" title="回到初始视角"></button></div>
 <main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" data-file="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" data-file="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" data-file="blue/preview/07.webp" alt=""></div><section id="project"></section></article><article id="boothWork"><a id="boothArt"><img loading="lazy" data-file="photo-booth/booth.webp" alt=""></a><section id="boothText"></section></article>
 <article id="beadWork"><a id="beadArt" href="./bead-lab/"><img src="./bead-lab/assets/table.webp" alt="" loading="lazy"><strong>Bead <i>Lab</i></strong></a><section id="beadText"></section></article>
-<article id="shopWork"><a id="shopArt" href="./ichigo/"><img src="./ichigo/entrance.webp" loading="lazy" alt=""></a><section id="shopText"></section></article></main>
+<article id="shopWork"><a id="shopArt" href="./ichigo/"><img src="./ichigo/entrance.webp" loading="lazy" alt=""></a><section id="shopText"></section></article>
+<article id="keyWork"><a id="keyArt" href="./keycap-lab/"><img src="./keycap-lab/cover.webp" alt="" loading="lazy"></a><section id="keyText"></section></article></main>
 <style>
 #boothWork{margin:32px auto}
 #shopWork{margin:0 auto 60px}
@@ -97,7 +98,7 @@ document.querySelectorAll('img[data-file]').forEach(el=>{
  el.src=localPreview?previewRoot+path.split('/').pop():path
 })
 const portfolioScript=document.createElement('script')
-portfolioScript.src=localPreview?'ui.js':'ui.js?v=ichigo01'
+portfolioScript.src=localPreview?'ui.js':'ui.js?v=keycap05'
 document.body.appendChild(portfolioScript)
 </script>
 <style>
@@ -123,4 +124,13 @@ body.closeView header{background:var(--glass);padding:6px 14px;border-radius:13p
 }
 @media(max-width:355px){#menu :is(a,button){padding-inline:12px}}
 </style>
-</html>
+<style>
+#keyWork{margin:0 auto 60px}
+#keyArt{display:block;aspect-ratio:1.36;border-radius:18px;background:#f8d3da;overflow:hidden;padding:0}
+#keyArt img,#copy .keyPicture img{display:block;width:100%;height:100%;object-fit:contain;margin:0;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent);transition:transform .4s}
+#keyArt:hover img{transform:scale(1.04)}
+#copy .keyPicture{height:clamp(145px,30vh,270px);border-radius:16px;background:#f8d3da;overflow:hidden}
+#pins .keyPin{background:#dc5087}
+#pins .keyPin span{display:block;bottom:auto;top:50%;right:auto;left:22px;transform:translateY(-50%)}
+@media(max-width:680px){#keyArt{margin-bottom:20px}#pins .keyPin span{font-size:11px;top:50%;left:16px;padding:5px 8px}}
+</style></html>

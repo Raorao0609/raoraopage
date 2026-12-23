@@ -29,6 +29,14 @@ function openBeadCard(){
 function work(){
 return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="'+portfolioRoot+'blue/index.html?lang='+(zh?'zh':'en')+'">'+tr('Explore Project →','进入体验 →')+'</a>']}
 function show(t,p,a=""){copy.innerHTML="<h2>"+t+"</h2><p>"+p+"</p>"+a;info.showModal()}
+function keyTitle(){return tr('Keycap Lab','键帽制造所')}
+function keyURL(origin){return './keycap-lab/'+(localPreview?'index.html':'')+'?from='+origin+'&lang='+(zh?'zh':'en')}
+function keyLink(origin){return '<a href="'+keyURL(origin)+'">'+tr('Open Keycap Lab','进入键帽制造所')+'</a>'}
+function keyStory(){return tr('Tuck a blossom inside a clear keycap or perch a sleepy kitten on top. Give each key its own sound, then try your design on a one-, four- or nine-key pad.','把樱花藏进透明键帽，或让小猫趴在键面上。为每颗键选一种敲击声，拼成单键、四键或九键的小键盘。')}
+function openKeycapCard(){
+ show(keyTitle(),keyStory(),keyLink('room'))
+ copy.insertAdjacentHTML('afterbegin','<div class="keyPicture"><img src="./keycap-lab/cover.webp" alt=""></div>')
+}
 function bakeryTitle(){return tr('Ichigo Biyori','莓日洋菓子店')}
 function bakeryURL(from){return (localPreview?'./ichigo/index.html':'./ichigo/')+'?from='+from+'&lang='+(zh?'zh':'en')}
 function bakeryLink(from){return '<a href="'+bakeryURL(from)+'">'+tr('Visit the pâtisserie →','去洋菓子店 →')+'</a>'}
@@ -77,6 +85,9 @@ document.getElementById('beadText').innerHTML='<small>'+tr('03 / INTERACTIVE DES
 const bakeryArt=document.getElementById('shopArt')
 bakeryArt.href=bakeryURL('works');bakeryArt.ariaLabel=bakeryTitle()
 document.getElementById('shopText').innerHTML='<small>'+tr('04 / INTERACTIVE DESIGN','04 / 数字交互设计')+'</small><h1>'+bakeryTitle()+'</h1><p>'+bakeryDescription()+'</p>'+bakeryLink('works')
+document.getElementById('keyArt').href=keyURL('works')
+document.getElementById('keyArt').ariaLabel=keyTitle()
+document.getElementById('keyText').innerHTML='<small>'+tr('05 / INTERACTIVE DESIGN','05 / 数字交互设计')+'</small><h1>'+keyTitle()+'</h1><p>'+keyStory()+'</p>'+keyLink('works')
 info.querySelector('button').ariaLabel=tr('Close','关闭')
 let labels=zh?['白天','夜晚','背景音乐']:['Day','Night','Music']
 ;[day,night,sound].forEach((b,i)=>b.title=b.ariaLabel=labels[i])
@@ -100,7 +111,7 @@ function unavailable(){failed=true;if(location.hash==='#bloom')return;toast.text
 view.addEventListener('webglcontextcreationerror',unavailable)
 if(localPreview){next(previewRoot+'texture.js');next(previewRoot+'three.js');next(previewRoot+'round.js')}
 else{next('three.js');next('round.js')}
-next(localPreview?'room.js':'room.js?v=ichigo01').onload=()=>{
+next(localPreview?'room.js':'room.js?v=keycap05').onload=()=>{
  if(!roomReady&&!document.body.classList.contains('list'))unavailable()
 }
 }
@@ -123,7 +134,7 @@ window.addEventListener('pageshow', e=>{
  if(code && zh!==(code==='zh')){zh=code==='zh';translate()}}catch{}
 })
 
-if(location.hash==='#works' && ['beads','ichigo'].includes(focusWork)){
- requestAnimationFrame(()=>document.getElementById(focusWork==='ichigo'?'shopWork':'beadWork').scrollIntoView({block:'center'}))
+if(location.hash==='#works' && ['beads','ichigo','keys'].includes(focusWork)){
+ requestAnimationFrame(()=>document.getElementById(focusWork==='keys'?'keyWork':focusWork==='ichigo'?'shopWork':'beadWork').scrollIntoView({block:'center'}))
  if(!localPreview)history.replaceState(null,'',location.pathname+location.hash)
 }

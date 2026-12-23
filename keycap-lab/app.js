@@ -1,0 +1,253 @@
+'use strict';
+const $=s=>document.querySelector(s), letters=['Q','W','E','A','S','D','Z','X','C'];
+const colors=[['#f3a9ca','#ffe7f2','樱花粉','Sakura'],['#ae9bea','#e9dcff','薰衣草','Lavender'],['#9edbd8','#ddfff6','薄荷绿','Mint'],['#99c7f2','#e4f4ff','冰湖蓝','Ice blue'],['#f7c38a','#fff1cf','杏桃橘','Apricot'],['#f5dd88','#fff8d5','蜂蜜黄','Honey'],['#ef93af','#ffe0ec','莓果红','Berry'],['#f3edf9','#ffffff','珍珠白','Pearl'],['#a5e2af','#e4ffe4','青苹果','Apple'],['#b3acdb','#f2ebff','雾紫','Lilac']];
+const materials=[['crystal','水晶','Crystal'],['jelly','果冻','Jelly'],['ceramic','陶瓷','Ceramic'],['pearl','珠光','Pearl'],['matte','磨砂','Matte']];
+const shapes=[['square','方形','Square'],['soft','圆方','Soft square'],['round','圆形','Round'],['heart','爱心','Heart'],['flower','花朵','Flower'],['cat','猫咪','Cat']];
+const inside=[['none','无','None','—'],['glitter','亮片','Glitter','✦'],['stars','星光','Stars','✧'],['petals','花瓣','Petals','✿'],['bubbles','泡泡','Bubbles','○']];
+let layer='charm';
+const toys='kitten rabbit teddy duck sakura strawberry ribbon butterfly cake flan donut macaron paw star shell cherry'.split(' ').map((id,i)=>[id,'奶猫 小兔 小熊 小鸭 樱花 草莓 丝带 蝴蝶 蛋糕 布丁 甜甜圈 马卡龙 猫爪 星星 贝壳 樱桃'.split(' ')[i],'Kitten Bunny Bear Duck Sakura Berry Ribbon Butterfly Cake Flan Donut Macaron Paw Star Shell Cherries'.split(' ')[i]]);
+inside.push(...toys);const charms=[...toys,['none','无','None','—'],['flowercharm','小花','Flower','✿'],['pearlcharm','珍珠','Pearl','●'],['heartcharm','爱心','Heart','♥'],['starcharm','星星','Star','★'],['bowcharm','蝴蝶结','Bow','୨୧']];
+const dict={home:['返回封面','Back to cover'],startText:['挑选键帽，给每一颗配上喜欢的声音。','Pick your keycaps and give each one its own sound.'],enter:['进入制造所','Enter studio'],listen:['试听','Test'],subtitle:['键帽制造所','KEYCAP STUDIO'],diy:['DIY 工作台','DIY Studio'],play:['沉浸敲击','ASMR Play'],heading:['把喜欢，装进指尖。','Little keys, big joy.'],intro:['打造属于你的九颗小小键帽。轻轻一按，听见快乐。','Make nine little keys of your own. Tap to hear the joy.'],random:['✦ 随机搭配','✦ Shuffle'],live:['实时工作台','Live workbench'],guide:['键盘也可以敲哦','Try your keyboard'],switch:['单键音色','Key sound'],soundDesc:['戴上耳机，享受声音细节','Headphones recommended'],taps:['次敲击','taps'],editorTitle:['键帽定制','Keycap design'],selectTip:['点击工作台的任意键帽进行编辑','Tap any keycap to customize it'],material:['材质','Material'],shape:['造型','Shape'],decor:['装饰','Charms'],apply:['应用到全部','Apply to all'],reset:['重置','Reset'],swap:['交换位置','Swap keys'],saved:['设计自动保存在此浏览器','Design saved in this browser']};
+let swapPending=false;let lang=0,active=0,tab='decor',mode='diy',count=0,sound=true,axis='thock';
+const base=(i)=>({color:colors[[0,1,2,3,4,5,7,6,9][i]][0],color2:colors[[0,1,2,3,4,5,7,6,9][i]][1],material:['crystal','jelly','crystal','pearl','ceramic','jelly','pearl','crystal','ceramic'][i],shape:['soft','square','square','square','round','soft','square','soft','square'][i],inside:['glitter','stars','bubbles','none','none','petals','none','glitter','none'][i],charm:['none','heartcharm','none','pearlcharm','flowercharm','none','bowcharm','starcharm','none'][i],legend:true,custom:''});
+let keys=letters.map((_,i)=>base(i));try{let d=JSON.parse(localStorage.getItem('keycap-lab-1'));if(d&&Array.isArray(d.keys)&&d.keys.length===9){keys=d.keys.map((k,i)=>({...base(i),...k}));lang=d.lang===1?1:0;axis=d.axis||'thock';sound=d.sound!==false;}}catch{}
+
+const tones=['thock','pop','click','soft','bubble','wood','glass','snap','deep'];
+const namesCN=['奶油轴','果冻轴','青轴','静音轴','气泡','木块','玻璃珠','响指','低沉轴'],namesEN=['Creamy','Jelly','Clicky','Soft','Bubble','Wood','Glass','Snap','Deep'];
+const fresh=i=>({...base(i),shape:'soft',material:['ceramic','crystal','jelly','crystal','ceramic','pearl','jelly','crystal','ceramic'][i],color:['#f49bbb','#f8a1c0','#ffcedd','#ffa4c0','#fff5fb','#f8c5d8','#f59ab0','#e7aece','#fff4fc'][i],color2:'#fff6fc',charm:['kitten','none','cake','none','paw','heartcharm','flowercharm','none','rabbit'][i],inside:['none','sakura','none','rabbit','none','glitter','none','kitten','none'][i],tone:tones[i],legend:false});
+let layouts={1:[fresh(0)],4:[0,1,3,4].map(fresh),9:letters.map((_,i)=>fresh(i))},size=4;
+if(localStorageSafe('keycap-lab-1'))layouts[9]=keys.map((k,i)=>({...k,tone:tones[i]}));
+function localStorageSafe(name){try{return JSON.parse(localStorage.getItem(name))}catch{return null}}
+const prior=localStorageSafe('caps2');if(prior){layouts=prior.layouts;lang=prior.lang;sound=prior.sound;size=prior.size}
+keys=layouts[size];
+
+function sizes(){
+ document.body.dataset.size=size;
+ letters.splice(0,letters.length,...(size===1?'Q':size===4?'QWAS':'QWEASDZXC'));
+ $('.mini-keys').replaceChildren(...letters.map(l=>el('kbd','',l)));
+ document.querySelectorAll('.sizes').forEach(node=>{node.replaceChildren();[1,4,9].forEach((n,i)=>{let b=el('button',n===size?'chosen':'',lang?['Single','4 keys','9 keys'][i]:['单键','四键','九键'][i]);let grid=el('i');grid.style.setProperty('--n',Math.sqrt(n));for(let j=0;j<n;j++)grid.append(el('b'));b.prepend(grid);b.onclick=()=>{[...down].forEach(release);save();size=n;keys=layouts[n];active=0;swapPending=false;$('#swap').classList.remove('active');save();translate()};node.append(b)})})
+}
+const tr=(a,b)=>lang?b:a;
+const label=(arr,value)=>{let row=arr.find(x=>x[0]===value);return row?row[lang+1]:''};
+function el(tag,className,text){const o=document.createElement(tag);if(className)o.className=className;if(text!==undefined)o.textContent=text;return o}
+function legacy(k,i,mini=false){let d=el('span','cap '+k.material+' '+k.shape);d.style.setProperty('--c',k.color);d.style.setProperty('--c2',k.color2);let face=el('span','cap-face');d.append(el('span','wall'));if(k.inside!=='none'){let sym={glitter:'',stars:'✧',petals:'✿',bubbles:'○'}[k.inside];face.append(el('span','embedded '+k.inside,sym))}if(k.charm!=='none'){let sym={flowercharm:'',pearlcharm:'',heartcharm:'♥',starcharm:'★',bowcharm:'୨୧'}[k.charm];face.append(el('span','charm '+k.charm,sym))}if(k.legend&&!mini)face.append(el('span','legend',k.custom||letters[i]));d.append(face);if(toys.some(t=>t[0]===k.charm))d.append(el('span','toy '+k.charm));return d}
+
+function art(id,cls){
+ if(cls!=='trinket')id=({petals:'sakura',bowcharm:'ribbon',starcharm:'star'})[id]||id;let n=toys.findIndex(t=>t[0]===id),o=el('span',cls);
+ if(n>=0){o.classList.add('figurine');o.style.backgroundPosition=(n%4)*100/3+'% '+Math.floor(n/4)*100/3+'%'}
+ else {o.textContent=([...inside,...charms].find(t=>t[0]===id)||[])[3]||'';o.classList.add('symbol',id)}
+ return o
+}
+const selected=new WeakMap();
+function items(k,field){
+ const prop=field+'List';
+ if(!k[prop])k[prop]=k[field]==='none'?[]:[{id:k[field],x:50,y:field==='inside'?50:33,s:field==='inside'?72:73,r:0}];
+ return k[prop]
+}
+function place(node,a){
+ node.style.left=a.x+'%';node.style.top=a.y+'%';node.style.width=a.s+'%';
+ node.style.transform='translate(-50%,-50%) rotate('+a.r+'deg)';
+}
+function drawPieces(parent,k,field){
+ const arr=items(k,field);
+ arr.forEach((a,n)=>{
+ const part=el('span','piece');part.dataset.field=field;part.dataset.n=n;place(part,a);
+ part.append(art(a.id,'miniature'));parent.append(part)
+ })
+}
+function refreshArt(){
+ let k=keys[active];
+ $('#preview-cap').replaceChildren(cap(k,active));
+ $('#keys').children[active].replaceChildren(cap(k,active));
+ highlight();save()
+}
+function highlight(){
+ const arr=items(keys[active],layer);
+ $('#preview').querySelectorAll('.piece').forEach(p=>p.classList.toggle('picked',tab==='decor'&&p.dataset.field===layer&&+p.dataset.n===(selected.get(arr)??arr.length-1)));
+}
+function addPiece(field,id){
+ const arr=items(keys[active],field),n=arr.length;
+ let [x,y]=[[50,34],[74,52],[25,51],[69,19],[31,19],[50,55]][n%6];
+ if(field==='inside')y+=13;
+ if(n>=6){x=24+(n*37)%53;y=19+(n*23)%(field==='inside'?63:39)}
+ arr.push({id,x,y,s:n?32:field==='charm'&&items(keys[active],'inside').length?42:63,r:0});
+ selected.set(arr,n);refreshArt();pieceTools()
+}
+function pieceTools(){
+ const host=$('#pieces');host.replaceChildren();host.hidden=tab!=='decor';if(host.hidden)return;
+ let arr=items(keys[active],layer),idx=selected.get(arr)??arr.length-1;
+ highlight();
+ if(!arr.length){host.append(el('div','tip',tr('点选下方装饰，可连续添加多件','Choose decorations below to add them')));return}
+ let strip=el('div','strip');
+ arr.forEach((a,i)=>{let b=el('button',i===idx?'on':'');b.append(art(a.id,'trinket'));b.title=label(layer==='inside'?inside:charms,a.id)+' '+(i+1);b.setAttribute('aria-label',b.title);b.onclick=()=>{selected.set(arr,i);pieceTools()};strip.append(b)});
+ let line=el('div','pieceLine');line.append(strip);
+ for(let [title,action] of [[tr('置顶','Front'),()=>{arr.push(arr.splice(idx,1)[0]);selected.set(arr,arr.length-1)}],[tr('删除','Delete'),()=>{arr.splice(idx,1);selected.delete(arr)}]]){
+ let b=el('button','editBtn',title);b.onclick=()=>{action();refreshArt();pieceTools()};line.append(b)}
+ host.append(line);strip.scrollLeft=Math.max(0,strip.children[idx].offsetLeft-strip.clientWidth/2);
+ let a=arr[idx];
+ for(let [key,min,max,name,unit] of [['s',10,95,tr('大小','Size'),'%'],['r',-180,180,tr('旋转','Rotate'),'°']]){
+ let row=el('label','tuner',name),inp=el('input'),out=el('output','',a[key]+unit);
+ Object.assign(inp,{type:'range',min,max,value:a[key]});
+ inp.oninput=()=>{a[key]=Number(inp.value);out.textContent=a[key]+unit;refreshArt()};
+ row.append(inp,out);host.append(row)}
+}
+let drag=null;
+const stage=$('#preview');
+stage.onpointerdown=e=>{
+ const p=e.target.closest('.piece');if(!p||tab!=='decor'||drag)return;
+ let field=p.dataset.field,arr=items(keys[active],field),idx=+p.dataset.n;
+ selected.set(arr,idx);let a=arr[idx],rect=p.parentElement.getBoundingClientRect();
+ drag={id:e.pointerId,a,rect,x:a.x,y:a.y,cx:e.clientX,cy:e.clientY,field};
+ stage.setPointerCapture(e.pointerId);e.preventDefault();
+ if(layer!==field){layer=field;renderEditor()}else pieceTools()
+};
+stage.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ let {a,rect,x,y,cx,cy,field}=drag;
+ let margin=field==='inside'?a.s*.36:Math.max(13,a.s*.4);
+ a.x=Math.round(Math.min(100-margin,Math.max(margin,x+100*(e.clientX-cx)/rect.width)));
+ a.y=Math.round(Math.min(field==='inside'?100-margin:66-a.s*.14,Math.max(field==='inside'?margin:9,y+100*(e.clientY-cy)/rect.height)));
+ refreshArt()
+};
+stage.onlostpointercapture=stage.onpointerup=stage.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;commit()}};
+
+function cap(k,i,mini=false){
+ let o=el('span','resin '+k.shape+' '+k.material);
+ o.style.setProperty('--c',k.color);o.style.setProperty('--c2',k.color2);
+ let body=el('span','bodycap');body.append(el('span','basecoat'),el('span','photo'),el('span','shade'));o.append(body);
+ let inset=!mini&&items(k,'inside').length;
+ if(inset){
+ let pocket=el('span','pocket');drawPieces(pocket,k,'inside');
+ for(let j=0;j<12;j++){let bead=el('i');bead.style.cssText='left:'+ (47+39*Math.cos(j*2.4))+'%;top:'+(48+38*Math.sin(j*2.4))+'%;width:'+(2+j%4)+'%';pocket.append(bead)}
+ pocket.append(el('span','lens'));o.append(pocket)}
+ if(!mini)drawPieces(o,k,'charm');
+ if(k.legend&&!mini)o.append(el('span','letter',k.custom||letters[i]));
+ return o
+}
+function renderKeys(){let node=$('#keys');node.replaceChildren();keys.forEach((k,i)=>{let b=el('button','key-slot'+(i===active?' selected':''));b.setAttribute('aria-label',letters[i]+' '+tr('键帽','keycap'));b.dataset.index=i;b.append(cap(k,i));b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;b.setPointerCapture(e.pointerId);if(mode==='diy')selectKey(i);press(i);});b.addEventListener('pointerup',()=>release(i));b.addEventListener('pointercancel',()=>release(i));b.addEventListener('lostpointercapture',()=>release(i));b.addEventListener('click',e=>{if(e.detail===0){if(mode==='diy')selectKey(i);press(i);setTimeout(()=>release(i),110)}});node.append(b)});}
+function selectKey(i){if(swapPending){swapPending=false;$('#swap').classList.remove('active');if(i!==active){[keys[active],keys[i]]=[keys[i],keys[active]];active=i;save();document.querySelectorAll(".key-slot").forEach((b,n)=>b.replaceChildren(cap(keys[n],n)));toast(tr('已交换键帽位置','Keycaps swapped'))}else toast(tr('已取消交换','Swap cancelled'));}active=i;document.querySelectorAll('.key-slot').forEach((b,n)=>b.classList.toggle('selected',n===i));renderEditor();}
+function update(k,v){let scroll=$('.decor-list')?.scrollTop;keys[active][k]=v;save();renderKeys();renderEditor();if(scroll&&$('.decor-list'))$('.decor-list').scrollTop=scroll}
+function updateColor(c){keys[active].color=c[0];keys[active].color2=c[1];save();renderKeys();renderEditor()}
+function group(container,cn,en){container.append(el('div','group-title',tr(cn,en)))}
+function choices(container,arr,field,cls){const list=el('div',cls);arr.forEach(row=>{const b=el('button','choice'+(cls!=='decor-list'&&keys[active][field]===row[0]?' active':''));b.type='button';b.setAttribute('aria-pressed',String(cls!=='decor-list'&&keys[active][field]===row[0]));if(field==='shape'||field==='material'){let sample=el('span','sample');sample.append(cap({...keys[active],[field]:row[0],charm:'none',inside:'none',legend:false},active,true));b.append(sample)}else b.append(art(row[0],'trinket'));b.append(el('span','',row[lang+1]));b.onclick=()=>cls==='decor-list'?addPiece(field,row[0]):update(field,row[0]);list.append(b)});container.append(list)}
+function renderEditor(){const k=keys[active];axis=k.tone;$('#switch-type').value=axis;$('#soundKey').textContent=letters[active];$('#key-label').textContent=letters[active];$('#preview-cap').replaceChildren(cap(k,active));let c=colors.find(c=>c[0]===k.color);$('#preview-name').textContent=label(materials,k.material)+' · '+(c?c[lang+2]:tr('自定义色','Custom color'));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let o=$('#options');o.replaceChildren();pieceTools();stage.classList.toggle('editing',tab==='decor');
+if(tab==='material'){group(o,'选择材质','Choose a material');choices(o,materials,'material','material-list');group(o,'色彩配方','Color palette');let sw=el('div','swatches');colors.forEach(c=>{let b=el('button','swatch'+(k.color===c[0]?' active':''));b.style.background='linear-gradient(145deg,'+c[1]+','+c[0]+')';b.title=c[lang+2];b.setAttribute('aria-label',c[lang+2]);b.onclick=()=>updateColor(c);sw.append(b)});let picker=el('input','color-input');picker.type='color';picker.value=k.color;picker.title=tr('自定义主色','Custom color');picker.setAttribute('aria-label',picker.title);picker.oninput=e=>{k.color=e.target.value;save();renderKeys();$('#preview-cap').replaceChildren(cap(k,active));$('#preview-name').textContent=label(materials,k.material)+' · '+tr('自定义色','Custom color')};picker.onchange=renderEditor;sw.append(picker);o.append(sw);group(o,'渐变辅色','Gradient color');let p=el('input','color-input');p.type='color';p.value=k.color2;p.setAttribute('aria-label',tr('渐变辅色','Gradient color'));p.oninput=e=>{k.color2=e.target.value;save();renderKeys();$('#preview-cap').replaceChildren(cap(k,active))};o.append(p)}
+else if(tab==='shape'){group(o,'选择帽型','Choose a shape');choices(o,shapes,'shape','shape-list');group(o,'自定义键面字符','Custom legend');let inp=el('input');inp.type='text';inp.maxLength=3;inp.placeholder=letters[active];inp.value=k.custom;inp.setAttribute('aria-label',tr('自定义字符','Custom legend'));inp.oninput=e=>{k.custom=e.target.value;save();renderKeys();$('#preview-cap').replaceChildren(cap(k,active))};let row=el('div','option-row');row.append(inp);o.append(row);let toggle=el('label','toggle-row',tr('显示字符','Show legend'));let check=el('input');check.type='checkbox';check.checked=k.legend;check.onchange=e=>update('legend',e.target.checked);toggle.append(check);o.append(toggle)}
+else {
+let bar=el('div','layers');for(const [id,cn,en] of [['charm','表面摆件','On top'],['inside','树脂内嵌','In resin']]){
+let b=el('button',layer===id?'chosen':'',tr(cn,en));b.onclick=()=>{layer=id;renderEditor()};bar.append(b)}
+o.append(bar);
+let arr=layer==='inside'?inside:charms;
+o.append(el('div','tip',tr('点击添加，可叠放多件；在上方拖动调整位置','Tap to add more. Drag in the preview to move.')));choices(o,[...toys,...arr.filter(x=>x[3]&&x[0]!=='none')],layer,'decor-list');
+}}
+let ctx;function playAudio(axis=keys[active].tone,up=false){if(!sound)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime, p={bubble:[.14,2100,480,.18],wood:[.07,1150,345,.2],glass:[.18,6700,1360,.12],snap:[.085,4800,790,.21],deep:[.15,510,84,.28],thock:[.105,950,155,.19],click:[.07,3300,570,.13],pop:[.12,1400,250,.17],soft:[.052,570,90,.075]}[axis]||[.1,900,140,.15];let b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*p[0]),ctx.sampleRate), data=b.getChannelData(0);for(let j=0;j<data.length;j++){let t=j/ctx.sampleRate;data[j]=(Math.random()*2-1)*Math.exp(-t/(p[0]*.14))*(1-.2*Math.sin(t*1700));}let source=ctx.createBufferSource();source.buffer=b;let filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=p[1]*(.9+Math.random()*.2);let gain=ctx.createGain();gain.gain.value=p[3]*(up?.34:1)*1.7;source.connect(filter).connect(gain).connect(ctx.destination);source.start(now);let osc=ctx.createOscillator(),g=ctx.createGain();osc.type=axis==='click'?'triangle':'sine';osc.frequency.setValueAtTime(p[2]*(axis==='bubble'?.4:axis==='glass'?1.01:1.7)*(up?1.5:1),now);osc.frequency.exponentialRampToValueAtTime(p[2]*(up?1.45:1),now+.025);g.gain.setValueAtTime(p[3]*(up?.13:.55),now);g.gain.exponentialRampToValueAtTime(.001,now+(axis==='glass'?.17:.055));osc.connect(g).connect(ctx.destination);osc.start(now);osc.stop(now+.18)}catch{}}
+let starts={},down=new Set();function press(i){if(down.has(i))return;down.add(i);starts[i]=performance.now();let b=$('#keys').children[i];if(b)b.classList.add('pressed');count++;$('#press-count').textContent=count;playAudio(keys[i].tone);if(mode==='play'){active=i;$('#soundKey').textContent=letters[i];$('#switch-type').value=keys[i].tone}}function release(i){if(down.delete(i)&&keys[i])playAudio(keys[i].tone,true);let b=$('#keys').children[i];if(b)setTimeout(()=>{if(!down.has(i))b.classList.remove('pressed')},Math.max(0,78-(performance.now()-starts[i])))}
+function keyIndex(e){if(e.code==='Space'&&size===1&&e.target===document.body)return 0;let n=Number(e.code.replace(/^(Digit|Numpad)/,''));if(n>=1&&n<=size)return n-1;return letters.findIndex(x=>'Key'+x===e.code)}
+document.addEventListener('keydown',e=>{if($('#pop').open||document.body.classList.contains('closed')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;let i=keyIndex(e);if(i<0)return;e.preventDefault();press(i)});document.addEventListener('keyup',e=>{let i=keyIndex(e);if(i>=0)release(i)});window.addEventListener('blur',()=>{[...down].forEach(release)});
+function setMode(m){swapPending=false;$('#swap').classList.remove('active');renderEditor();mode=m;document.body.classList.toggle('immersion',m==='play');$('#play').classList.toggle('active',m==='play');$('#diy').classList.toggle('active',m==='diy');$('#play').setAttribute('aria-pressed',String(m==='play'));$('#diy').setAttribute('aria-pressed',String(m==='diy'))}
+let timer;function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),1700)}
+function translate(){
+ const returnWorks=entry.get('from')==='works'
+ $('#portfolioBack').textContent=returnWorks?tr('返回作品列表','Back to works'):tr('返回小屋','Back to room')
+ $('#portfolioBack').href='../'+(location.protocol==='file:'?'index.html':'')+'?lang='+(lang?'en':'zh')+(returnWorks?'&focus=keys#works':'')
+ sizes();trayUI();$('#lang2').textContent=lang?'中文':'EN';document.documentElement.lang=lang?'en':'zh-CN';document.querySelectorAll('[data-t]').forEach(x=>{let t=dict[x.dataset.t];if(t)x.textContent=t[lang]});$('#language').textContent=lang?'中文':'EN';$('#sound').classList.toggle('off',!sound);$('#sound').setAttribute('aria-pressed',String(sound));$('#sound').title=sound?tr('关闭音效','Mute sound'):tr('开启音效','Enable sound');$('#switch-type').replaceChildren(...tones.map((t,i)=>new Option((lang?namesEN:namesCN)[i],t)));renderEditor();renderKeys()}
+$('#language').onclick=()=>{lang=1-lang;save();translate()};$('#sound').onclick=()=>{sound=!sound;save();translate();if(sound)playAudio()};$('#switch-type').onchange=e=>{keys[active].tone=axis=e.target.value;save();playAudio();e.target.blur()};$('#diy').onclick=()=>setMode('diy');$('#play').onclick=()=>setMode('play');$('#tabs').onclick=e=>{let b=e.target.closest('button');if(b){tab=b.dataset.tab;renderEditor()}};$('#swap').onclick=()=>{swapPending=!swapPending;$('#swap').classList.toggle('active',swapPending);toast(swapPending?tr('请选择要交换的另一颗键帽','Choose another keycap to swap'):tr('已取消交换','Swap cancelled'))};$('#reset').onclick=()=>{keys[active]=fresh(active);save();renderKeys();renderEditor();toast(tr('已重置此键帽','Keycap reset'))};$('#apply-all').onclick=()=>{keys=keys.map(k=>({...structuredClone(keys[active]),tone:k.tone}));save();renderKeys();renderEditor();toast(tr('已统一外观，保留各键声音','Applied look, kept sounds'))};$('#random').onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];keys=keys.map((_,i)=>{let c=pick(colors);return {...fresh(i),tone:keys[i].tone,color:c[0],color2:c[1],material:pick(materials)[0],shape:pick(shapes)[0],inside:pick(inside)[0],charm:pick(charms)[0]}});save();renderKeys();renderEditor();toast(tr('换一套新搭配啦！','A fresh little set!'))};$('.switch-control strong').before(el('b','key-label'));$('.switch-control b').id='soundKey';$('#audioEdit').append($('.switch-control'));$('#listen').onclick=()=>playAudio();$('#lang2').onclick=()=>$('#language').click();
+$('#enter').onclick=()=>{document.body.classList.remove('closed');window.scrollTo(0,0)};
+$('#home').onclick=()=>{document.body.classList.add('closed');window.scrollTo(0,0)};
+for(let m of ['play','diy'])$('#'+m).onclick=()=>{setMode(m);$(m==='play'?'.studio-bottom':'#audioEdit').prepend($('.switch-control'))};
+
+Object.assign(dict,{shelf:['我的收藏','Collection'],finish:['♡ 收藏与成品卡','♡ Save & card'],undo:['撤销','Undo'],redo:['重做','Redo']});
+const trays=prior?.trays||{1:'#f3bece',4:'#f3bece',9:'#f3bece'},records={},pop=$('#pop'),content=$('#content');
+function snapshot(){keys.forEach(k=>{items(k,'inside');items(k,'charm')});return JSON.stringify([keys,trays[size]])}
+function record(){return records[size]??={prev:[],next:[],now:snapshot()}}
+function indicators(){let h=record();$('#undo').disabled=!h.prev.length;$('#redo').disabled=!h.next.length}
+function commit(){const h=record(),now=snapshot();if(h.now!==now){h.prev.push([h.now,active]);if(h.prev.length>80)h.prev.shift();h.now=now;h.next=[]}indicators()}
+function persist(){layouts[size]=keys;try{localStorage.setItem('caps2',JSON.stringify({layouts,lang,sound,size,trays}))}catch{toast(tr('浏览器无法保存','Storage unavailable'))}}
+function save(){persist();if(!drag&&!adjusting)commit()}
+let adjusting=false;
+document.addEventListener('input',e=>{if(e.target.matches('input[type=range],input[type=color]'))adjusting=true},true);
+function endInput(){if(adjusting){adjusting=false;commit()}}
+document.addEventListener('change',endInput);document.addEventListener('pointerup',endInput);document.addEventListener('focusout',endInput);
+function travel(back){endInput();const h=record(),src=back?h.prev:h.next,dest=back?h.next:h.prev;if(!src.length)return;let [str,i]=src.pop();dest.push([h.now,i]);h.now=str;[keys,trays[size]]=JSON.parse(str);active=i;swapPending=false;$('#swap').classList.remove('active');persist();translate()}
+$('#undo').onclick=()=>travel(true);$('#redo').onclick=()=>travel(false);
+document.addEventListener('keydown',e=>{if(pop.open||document.body.classList.contains('closed')||e.target.matches('input[type=text]')||!(e.ctrlKey||e.metaKey))return;if(['KeyZ','KeyY'].includes(e.code)){e.preventDefault();travel(e.code==='KeyZ'&&!e.shiftKey)}});
+function btn(text,fn,cls=''){let b=el('button',cls,text);b.onclick=fn;return b}
+function trayUI(){
+ indicators();let t=$('#tray');t.replaceChildren(el('span','',tr('底托','Base')));
+ function paint(c){trays[size]=c;$('.device').style.setProperty('--tray',c);t.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.value===c))}
+ let input=el('input','color-input');input.type='color';input.value=trays[size];input.setAttribute('aria-label',tr('自选底托颜色','Custom base color'));input.oninput=()=>{paint(input.value);save()};
+ ['#f3bece','#fffafa','#cdb7ef','#a7d5fa','#9addcd','#ffd486','#9e7367','#433644'].forEach((c,i)=>{let b=btn('',()=>{input.value=c;paint(c);save()},'swatch');b.value=c;b.style.background=c;b.title=(lang?'Rose White Lavender Sky Mint Honey Cocoa Plum':'樱粉 奶白 淡紫 天蓝 薄荷 蜂蜜 可可 深梅').split(' ')[i];b.setAttribute('aria-label',b.title);t.append(b)});t.append(input);paint(trays[size])
+}
+let collection=localStorageSafe('labShelf')||[],drawId=0;
+function dialog(title){drawId++;content.replaceChildren();$('#notice').textContent='';$('#popTitle').textContent=title;if(!pop.open)pop.showModal();pop.scrollTop=0}
+$('#closePop').onclick=()=>pop.close();
+function storeShelf(next){try{localStorage.setItem('labShelf',JSON.stringify(next));collection=next;return true}catch{$('#notice').textContent=tr('保存失败，请检查浏览器存储空间','Could not save. Check browser storage.');return false}}
+function shelf(){
+ dialog(dict.shelf[lang]);content.append(el('p','tip',tr('收藏保存在当前浏览器。单颗可装到当前选中的键位。','Saved in this browser. A single cap fits the selected key.')));
+ if(!collection.length)content.append(el('p','',tr('还没有收藏。用「收藏与成品卡」保存第一件作品吧。','Use Save & card to start your collection.')));
+ collection.forEach(d=>{
+ const row=el('div','savedItem'),mini=el('div','miniSet'),title=el('strong','',d.name);
+ mini.style.background=d.tray;mini.style.setProperty('--n',Math.sqrt(d.list.length));d.list.forEach((k,i)=>{let w=el('div');w.append(cap(k,i));mini.append(w)});
+ title.append(el('small','',d.list.length+tr(' 键',' key(s)')+' · '+d.date));
+ row.append(mini,title,btn(d.one?tr('装上','Fit'):tr('编辑','Edit'),()=>{
+ endInput();save();if(d.one){keys[active]=structuredClone(d.list[0])}else{size=d.list.length;keys=layouts[size];record();active=0;keys=structuredClone(d.list);trays[size]=d.tray}
+ swapPending=false;$('#swap').classList.remove('active');save();translate();pop.close();toast(tr('已装入，可撤销','Loaded. Undo available'))}),btn(tr('卡片','Card'),()=>card(d)),btn('×',()=>{if(confirm(tr('从收藏移除「','Remove “')+d.name+tr('」？','”?'))&&storeShelf(collection.filter(x=>x!==d)))shelf()}));
+ row.lastChild.setAttribute('aria-label',tr('移除','Remove')+d.name);content.append(row)
+ })
+}
+$('#shelf').onclick=shelf;
+let embeddedCSS;
+async function getCSS(){
+ let css=Array.from(document.styleSheets,ss=>Array.from(ss.cssRules).filter(r=>r.selectorText&&!r.selectorText.includes(':root')).map(r=>r.cssText).join('\n')).join('\n');
+ for(let name of ['collect.webp','caps.webp']){let blob=await (await fetch(name)).blob();let uri=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});css=css.replaceAll(name,uri)}
+ return css.replace(/url\(["']?toys.webp["']?\)/g,'none')
+}
+async function boardImage(d){
+ const root=el('div'),n=Math.sqrt(d.list.length),board=el('div','printBoard');
+ root.style.cssText='width:500px;height:500px;display:grid;place-items:center;font:16px Arial;--side:'+n+';--tray:'+d.tray;
+ const style=el('style');style.textContent=await(embeddedCSS??=getCSS());root.append(style);
+ board.style.cssText='width:385px;height:385px;position:relative;border-radius:40px;padding:8px;transform:translateY(-10px)';
+ let rim=el('div','device-rim'),grid=el('div','keys');
+ rim.style.cssText='height:100%;padding:6% 4%;border-radius:34px';
+ d.list.forEach((k,i)=>{const b=el('div','key-slot');let face=cap(k,i);let letter=face.querySelector('.letter');if(letter)letter.textContent=k.custom||d.labels[i];b.append(face);grid.append(b)});
+ rim.append(grid);board.append(rim);root.append(board);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1500" viewBox="0 0 500 500"><foreignObject width="500" height="500">'+new XMLSerializer().serializeToString(root)+'</foreignObject></svg>';
+ let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img
+}
+function card(saved){
+ dialog(tr('键帽成品卡','Keycap card'));
+ const scope=el('div','scope'),name=el('input'),canvas=el('canvas','cardImage'),actions=el('div','saveActions');
+ canvas.width=1200;canvas.height=1500;name.type='text';name.maxLength=24;name.placeholder=tr('给作品起个名字','Name your design');name.setAttribute('aria-label',name.placeholder);
+ let current,img,one=false;
+ const saveBtn=btn(tr('加入收藏','Save'),()=>{let d={...current,name:name.value.trim()||name.placeholder};if(storeShelf([d,...collection])){$('#notice').textContent=tr('已收藏到此浏览器','Saved in this browser');saveBtn.disabled=true}},'mainBtn');
+ const download=el('a','download',tr('下载 PNG','Download PNG')),picture=el('img','cardImage');
+ picture.alt=tr('成品卡预览','Card preview');let revision=0,url;
+ function cleanup(){if(url)URL.revokeObjectURL(url)}
+ pop.addEventListener('close',cleanup,{once:true});
+ function draw(){
+ const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#fffafd');g.addColorStop(1,current.tray);c.fillStyle=g;c.fillRect(0,0,1200,1500);c.fillStyle='#ffffff94';c.fillRect(0,0,1200,1500);
+ c.strokeStyle='#ffffff';c.lineWidth=5;c.beginPath();c.roundRect(32,32,1136,1436,64);c.stroke();
+ c.fillStyle='#643149';c.textAlign='center';c.font='900 58px Arial';c.fillText('Keycap Lab.',600,147);
+ if(img)c.drawImage(img,70,150,1060,1060);
+ c.font='bold 68px sans-serif';c.fillText(name.value.trim()||name.placeholder,600,1260,1020);
+ c.font='36px sans-serif';c.fillStyle='#87566c';let info=current.list.length===1?(lang?namesEN:namesCN)[tones.indexOf(current.list[0].tone)]:current.list.length+tr(' 键组合',' keys');
+ c.fillText(info+'    ·    '+current.date,600,1364);
+ let rev=++revision;download.removeAttribute('href');
+ if(img)try{canvas.toBlob(blob=>{if(!blob||revision!==rev||!pop.open)return;cleanup();url=URL.createObjectURL(blob);picture.src=url;download.href=url;download.download=(name.value.trim()||'Keycap Lab')+'.png'},'image/png')}catch{$('#notice').textContent=tr('当前浏览器不能导出此图片','Image export is unavailable in this browser');picture.replaceWith(canvas)}
+ }
+ async function show(single){
+ const id=++drawId;one=single;img=null;picture.removeAttribute("src");current=saved||{one,list:structuredClone(one?[keys[active]]:keys),labels:one?[letters[active]]:[...letters],tray:trays[size],date:new Date().toLocaleDateString('sv-SE')};
+ if(!name.value)name.value=current.name||tr('我的键帽','My keycaps');
+ scope.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('chosen',i===Number(one)));
+ download.disabled=true;saveBtn.disabled=false;$('#notice').textContent='';draw();
+ try{const image=await boardImage(current);if(id!==drawId)return;img=image;draw();download.disabled=false}catch{if(id===drawId)$('#notice').textContent=tr('卡片渲染失败，仍可收藏','Preview failed. You can still save.')}
+ }
+ name.oninput=()=>{draw();saveBtn.disabled=false};
+ if(!saved)scope.append(btn(tr('整套键盘','Full set'),()=>show(false)),btn(tr('当前单颗','Selected cap'),()=>show(true)));
+ actions.append(saved?btn(tr('返回收藏','Collection'),shelf):saveBtn,download);
+ content.append(scope,name,picture,actions);show(saved?.one||false)
+}
+$('#finish').onclick=()=>card();
+const entry=new URLSearchParams(location.search)
+if(['zh','en'].includes(entry.get('lang')))lang=entry.get('lang')==='zh'?0:1
+translate();setMode('diy');

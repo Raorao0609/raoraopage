@@ -33,8 +33,9 @@ let pc=group(-.12,1.43,0,desk)
 box(pc,milk,0,.28,0,.19,.55,.2);box(pc,milk,0,.04,0,.81,.08,.45)
 box(pc,milk,0,.95,0,1.94,1.27,.18,.084)
 let greeting=a=>{a.fillStyle='#376bee';a.fillRect(0,0,512,512);a.fillStyle='white';a.font='italic bold 116px Georgia';a.textAlign='center';a.fillText('Hello!',256,287);a.fillStyle='#ffe182';a.font='60px Arial';a.fillText('✦',411,163)};let display=paint(greeting)
-box(pc,display,0,1,.1,1.78,1.01,.02,0);box(pc,0xb6d1ff,0,.05,.52,1.25,.08,.36)
-for(let i=0;i<11;i++)for(let j=0;j<3;j++)box(pc,milk,i*.108-.54,.105,.41+j*.106,.092,.034,.088,.008)
+box(pc,display,0,1,.1,1.78,1.01,.02,0);const keyPad=group(0,.05,.52,pc)
+box(keyPad,0xf495ba,0,0,0,1.34,.08,.44,.035)
+for(let i=0;i<11;i++)for(let j=0;j<3;j++)box(keyPad,[0xffc7dd,milk,0xe1d4ff,milk,0xfaaaC5][(i+j*3)%5],i*.111-.555,.073,(j-1)*.125,.101,.074,.11,.018)
 plant(desk,-1.62,1.42,0,.72)
 let lamp=group(1.54,1.45,.04,desk);cyl(lamp,gold,0,.04,0,.29,.1);cyl(lamp,gold,0,.47,0,.046,.87);let cap=cyl(lamp,0xffa22b,0,1,0,.18,.45,.4)
 let light=new T.PointLight(0xffab50,0,4);light.position.set(0,.74,.08);lamp.add(light);ball(lamp,milk,0,.79,0,.17).castShadow=false
@@ -286,6 +287,8 @@ cart.rotation.y=.26
 }
 pin(cart,-.34,2.25,0,'Ichigo Biyori',openBakeryCard)
 spots.at(-1).b.classList.add('cakePin')
+pin(keyPad,0,.12,.08,'Keycap Lab',openKeycapCard)
+spots.at(-1).b.classList.add('keyPin')
 function scale(k){zoom=T.MathUtils.clamp(zoom*k,.74,closeView?1.42:2.2);dirty=true}
 plus.onclick=()=>scale(1.18);minus.onclick=()=>scale(.85);reset.onclick=()=>{inspectDesk(false);yaw=.72;pitch=.52;zoom=1;dirty=true}
 let pts=new Map,moved=0
@@ -390,7 +393,7 @@ refreshRoom=()=>{
 benchLabels();let titles=zh?['白天','夜晚','背景音乐','放大','缩小','初始视角']:['Day','Night','Music','Zoom in','Zoom out','Reset view']
 ;[day,night,sound,plus,minus,reset].forEach((b,i)=>b.title=b.ariaLabel=titles[i])
 let words=zh?['蓝绪共生','关于我','开关台灯','摸摸小猫','切换昼夜']:['Indigo & Emotions','About me','Desk lamp','Pet the cat','Day / Night']
-words.push(tr("Photo Booth","电子大头贴机"),tr("Bead Lab","电子串珠"),tr("Pâtisserie","洋菓子店"))
+words.push(tr("Photo Booth","电子大头贴机"),tr("Bead Lab","电子串珠"),tr("Pâtisserie","洋菓子店"),keyTitle())
 spots.forEach(({b},i)=>b.firstChild.textContent=b.ariaLabel=words[i])
 let a=display.map.image.getContext('2d');greeting(a)
 if(zh){a.fillStyle='#376bee';a.fillRect(0,0,512,512);a.fillStyle='white';a.font='bold 118px sans-serif';a.fillText('你好！',278,293)}

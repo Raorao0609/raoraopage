@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f3ff"><title>Keycap Lab · 键帽制造所</title><meta name="description" content="Design your own little keyboard."><link rel="stylesheet" href="style.css"><style>#portfolioBack{position:absolute;top:24px;left:4%;z-index:3;text-decoration:none;font-size:14px;color:#70354c;background:#fffd;border:1px solid #edcbd7;border-radius:14px;padding:11px 16px;font-weight:700}#lang2{z-index:3}</style></head>
+<body class="closed"><section id="cover"><div class="hero"><a id="portfolioBack" href="../"></a><div class="copy"><h1>Keycap <em>Lab.</em></h1><h2 data-t="subtitle"></h2><p data-t="startText"></p><div class="sizes"></div><button id="enter" data-t="enter"></button></div><div class="art"><img src="cover.webp" alt=""></div><button class="icon-button" id="lang2">EN</button></div></section>
+<header>
+<div class="brand"><span class="brand-icon"><i></i><i></i><i></i><i></i></span><div>Keycap<span class="brand-accent">Lab.</span><small data-t="subtitle">键帽制造所</small></div></div>
+<nav class="mode" aria-label="Mode"><button id="diy" class="active" data-t="diy">DIY 工作台</button><button id="play" data-t="play">沉浸敲击</button></nav>
+<div class="head-buttons"><button id="home" data-t="home"></button><button id="sound" class="icon-button" aria-label="Sound" title="Sound">♬</button><button id="language" class="icon-button" aria-label="Language">EN</button></div>
+</header>
+<main>
+<section class="studio">
+<div class="tools"><div class="sizes"></div><div class="actions"><button id="shelf" data-t="shelf"></button><button id="finish" data-t="finish"></button></div></div><div class="topline"><div class="actions"><button id="undo" data-t="undo"></button><button id="redo" data-t="redo"></button></div><button id="random" class="utility" data-t="random">✦ 随机搭配</button></div>
+<div id="tray"></div><div class="scene" id="scene">
+<div class="scene-tag"><span class="green-dot"></span><span data-t="live">实时工作台</span></div>
+<div class="scene-spark spark1">✧</div><div class="scene-spark spark2">✧</div><div class="scene-spark spark3">✦</div>
+<div class="device-wrap"><div class="device"><div class="device-rim"><div class="device-stamp">K E Y C A P L A B <span>♡</span></div><div class="keys" id="keys"></div><div class="device-bottom"><span>DESIGNED BY YOU</span><div class="leds"><i></i><i></i><i></i></div></div></div></div></div>
+<div class="key-guide"><span data-t="guide">键盘也可以敲哦</span><div class="mini-keys"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></div></div>
+<div id="toast" role="status"></div>
+</div>
+<div class="studio-bottom">
+<div class="switch-control"><div class="sound-icon">♫</div><div><strong data-t="switch">轴体音色</strong><span data-t="soundDesc">戴上耳机，享受声音细节</span></div><select id="switch-type" aria-label="Switch sound"><option value="thock">奶油轴 · Creamy</option><option value="click">清脆轴 · Clicky</option><option value="pop">果冻轴 · Poppy</option><option value="soft">静音轴 · Soft</option></select><button class="utility" id="listen" data-t="listen"></button></div>
+<div class="counter"><span id="press-count">0</span><span data-t="taps">次敲击</span></div>
+</div>
+</section>
+<aside class="editor" id="editor">
+<div class="editor-title"><div><p class="eyebrow">CUSTOMIZE</p><h2 data-t="editorTitle">键帽定制</h2></div><span class="key-label" id="key-label">Q</span></div>
+<p class="selected-text" data-t="selectTip">点击工作台的任意键帽进行编辑</p>
+<div class="preview" id="preview"><div class="preview-platform"><div id="preview-cap"></div></div><div class="preview-name" id="preview-name">水晶 · 樱花粉</div></div>
+<div id="pieces"></div><div id="audioEdit"></div><div class="editor-tabs" id="tabs"><button data-tab="material" class="active" data-t="material">材质</button><button data-tab="shape" data-t="shape">造型</button><button data-tab="decor" data-t="decor">装饰</button></div>
+<div class="options" id="options"></div>
+<div class="editor-actions"><button id="apply-all" class="utility" data-t="apply">应用到全部</button><button id="reset" class="utility" data-t="reset">重置</button><button id="swap" class="utility" data-t="swap">交换位置</button></div>
+</aside>
+</main>
+<dialog id="pop"><div class="popTop"><strong id="popTitle"></strong><button id="closePop" aria-label="Close">×</button></div><div id="content"></div><div id="notice" role="status"></div></dialog><footer><span>KEYCAP LAB</span><span data-t="saved">设计自动保存在此浏览器</span></footer>
+<link rel="stylesheet" href="new.css"><link rel="stylesheet" href="resin.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="studio.css"><script src="app.js"></script>
+</body></html>
