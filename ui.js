@@ -1,5 +1,5 @@
 flower.innerHTML=Array.from({length:6},(_,i)=>'<ellipse transform="rotate('+60*i+')" cy="-11" rx="8" ry="11" fill="#3874e7" stroke="none"/>').join('')+'<circle r="6" fill="#ffdf74" stroke="none"/>'
-;[day,night,sound,plus,minus,reset].forEach((b,i)=>{b.ariaLabel=b.title;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+['M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5L20 20M4 20l1.5-1.5m13-13L20 4','M21 14A9 9 0 0 1 10 3Q8 16 21 14Z','M9 17V6l11-3v12M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0','M5 12h14M12 5v14','M5 12h14','M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'][i]+'"/></svg>'})
+;[day,night,sound,plus,minus,reset].forEach((b,i)=>{b.ariaLabel=b.title;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+['M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5L20 20M4 20l1.5-1.5m13-13L20 4','M21 14A9 9 0 0 1 10 3Q8 16 21 14Z','M9 17V6l11-3v12M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0','M5 12h14M12 5v14','M5 12h14','M3 11a9 9 0 1 1 2 7M3 4v7h7'][i]+'"/></svg>'})
 let audio,loop,i=0
 sound.onclick=()=>{if(loop){clearInterval(loop);loop=null;audio.close()}else{audio=new AudioContext;function note(){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=[392,493.88,587,740,659,587,440,329.63][i++%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+2);o.connect(g).connect(audio.destination);o.start();o.stop(t+2)}note();loop=setInterval(note,620)}sound.classList.toggle("on",!!loop);sound.setAttribute("aria-pressed",!!loop)}
 day.onclick=()=>{document.body.classList.remove('dark');day.classList.add('on');night.classList.remove('on')}
@@ -50,7 +50,7 @@ function openBakeryCard(){
 function profile(){
  show(tr('Hi, I’m Raorao.','你好，我是饶娆。'),
  tr('I design things you can play with. I love that two people can start with the same box of beads and make entirely different bracelets.','我喜欢做可以亲手玩的设计。给两个人同一盒珠子，最后会串出两条完全不同的手链。我最喜欢的，就是这种猜不到结果的时刻。'),
- '<p>'+tr('For me, life is about trying things for yourself. So I turned my portfolio into a room where you can dye a scarf to match your mood, take a photo, string a bracelet or run a bakery for a day.','对我来说，人生就是体验。所以我把作品集做成了一间小屋。你可以把今天的心情染成一块方巾，拍一组大头贴，串几颗珠子，或者当一天甜品店主。')+'</p><em class="motto">'+tr('I hope you leave with something you made.','希望你离开小屋时，能带走一件自己做的东西。')+'</em>')
+ '<p>'+tr('For me, life is about trying things for yourself. So I turned my portfolio into a house where you can dye a scarf to match your mood, take a photo, string a bracelet, design keycaps or run a bakery for a day.','对我来说，人生就是体验。所以我把作品集做成了一间小屋。你可以把今天的心情染成一块方巾，拍一组大头贴，串几颗珠子，做一枚键帽，或者当一天甜品店主。')+'</p><em class="motto">'+tr('I hope you leave with something you made.','希望你离开小屋时，能带走一件自己做的东西。')+'</em>')
  copy.insertAdjacentHTML('afterbegin','<div class="profileFlower" aria-hidden="true"><svg viewBox="-24 -24 48 48">'+flower.innerHTML+'</svg><small>'+tr('ABOUT ME','关于我')+'</small></div>')
 }
 function route(){
@@ -69,10 +69,10 @@ function translate(){
 document.documentElement.lang=zh?'zh-CN':'en'
 images.forEach((img,i)=>img.alt=tr("View indigo textile ","放大查看蓝染纹样 ")+(i+1))
 document.querySelector('.brand small').textContent=tr('DESIGN PORTFOLIO','个人设计作品集')
-document.querySelector('.brand span').textContent=tr("Raorao's Room",'饶娆的小屋')
+document.querySelector('.brand span').textContent=tr("Raorao's House",'饶娆的小屋')
 lang.textContent=tr('中','EN')
 lang.title=tr('切换到中文','Switch to English')
-roomTab.textContent=tr('Room','小屋');worksTab.textContent=tr('Works','作品');aboutTab.textContent=tr('About','关于我')
+roomTab.textContent=tr('House','小屋');worksTab.textContent=tr('Works','作品');aboutTab.textContent=tr('About','关于我')
 document.querySelector('.help').textContent=tr(matchMedia('(pointer: coarse)').matches?'Drag to rotate · Pinch to zoom · Tap dots to explore':'Drag to rotate · Scroll to zoom · Click dots to explore','拖动旋转 · 滚轮或双指缩放 · 点击光点探索')
 let [title,desc,url]=work()
 project.innerHTML='<small>'+tr('01 / INTERACTIVE DESIGN','01 / 数字交互设计')+'</small><h1>'+title+'</h1><p>'+desc+'</p>'+url
@@ -111,7 +111,7 @@ function unavailable(){failed=true;if(location.hash==='#bloom')return;toast.text
 view.addEventListener('webglcontextcreationerror',unavailable)
 if(localPreview){next(previewRoot+'texture.js');next(previewRoot+'three.js');next(previewRoot+'round.js')}
 else{next('three.js');next('round.js')}
-next(localPreview?'room.js':'room.js?v=keycap05').onload=()=>{
+next(localPreview?'room.js':'room.js?v=loft03').onload=()=>{
  if(!roomReady&&!document.body.classList.contains('list'))unavailable()
 }
 }

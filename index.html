@@ -31,15 +31,15 @@ if(localPreview){
 @media(max-height:340px){#bloom svg{width:70px;height:70px}#bloom a{top:auto;bottom:6px}}
 @media(prefers-reduced-motion:reduce){#bloom,#bloom *{animation:none!important;transition:none}}
 </style>
-<div id="bloom" role="status"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g transform="rotate(0)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.0s"/></g><g transform="rotate(60)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.105s"/></g><g transform="rotate(120)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.21s"/></g><g transform="rotate(180)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.315s"/></g><g transform="rotate(240)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.42s"/></g><g transform="rotate(300)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.525s"/></g><circle r="6.5" fill="#ffda64"/></svg><strong>Raorao's Room</strong><span>Getting my room ready…</span><a href="#room">Enter room →</a></div>
+<div id="bloom" role="status"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g transform="rotate(0)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.0s"/></g><g transform="rotate(60)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.105s"/></g><g transform="rotate(120)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.21s"/></g><g transform="rotate(180)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.315s"/></g><g transform="rotate(240)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.42s"/></g><g transform="rotate(300)"><ellipse cy="-11" rx="8" ry="11" fill="#3874e7" style="animation-delay:0.525s"/></g><circle r="6.5" fill="#ffda64"/></svg><strong>Raorao's House</strong><span>Getting my house ready…</span><a href="#room">Enter house →</a></div>
 <script>
 const splash=document.getElementById('bloom')
 function caption(cn){
- splash.querySelector('strong').textContent=cn?'饶娆的小屋':"Raorao's Room"
- splash.querySelector('span').textContent=cn?'正在整理我的小屋……':'Getting my room ready…'
+ splash.querySelector('strong').textContent=cn?'饶娆的小屋':"Raorao's House"
+ splash.querySelector('span').textContent=cn?'正在整理我的小屋……':'Getting my house ready…'
  const demo=location.hash==='#bloom',link=splash.querySelector('a')
  link.href=demo?'#room':'#works'
- link.textContent=demo?(cn?'进入小屋 →':'Enter room →'):(cn?'先看看作品 →':'View works first →')
+ link.textContent=demo?(cn?'进入小屋 →':'Enter house →'):(cn?'先看看作品 →':'View works first →')
 }
 splash.querySelector('a').href=location.hash==='#bloom'?'#room':'#works'
 setTimeout(()=>splash.classList.add('slow'),2400)
@@ -47,11 +47,11 @@ try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorag
 if(location.hash==='#works')splash.classList.add('done')
 if(location.hash==='#bloom')splash.classList.add('demo')
 if(!localPreview&&!['#works','#bloom'].includes(location.hash)){
- for(const href of ['three.js','round.js','room.js?v=keycap05']){
+ for(const href of ['three.js','round.js','room.js?v=loft03']){
  const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
 }
-</script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
-<nav id="menu"><a id="roomTab" href="#room">Room</a><a id="worksTab" href="#works">Works</a><button id="aboutTab"></button></nav><aside><button id="lang"></button><nav><button id="day" class="on" title="白天"></button><button id="night" title="夜晚"></button></nav><button id="sound" title="背景音乐"></button></aside>
+</script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's House</span><small>DESIGN PORTFOLIO</small></div></header>
+<nav id="menu"><a id="roomTab" href="#house">House</a><a id="worksTab" href="#works">Works</a><button id="aboutTab"></button></nav><aside><button id="lang"></button><nav><button id="day" class="on" title="白天"></button><button id="night" title="夜晚"></button></nav><button id="sound" title="背景音乐"></button></aside>
 <div id="pins"></div><footer><div class="help">拖动旋转　·　滚轮或双指缩放　·　点击光点探索</div></footer>
 <div class="zoom"><button id="plus" title="放大"></button><button id="minus" title="缩小"></button><button id="reset" title="回到初始视角"></button></div>
 <main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" data-file="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" data-file="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" data-file="blue/preview/07.webp" alt=""></div><section id="project"></section></article><article id="boothWork"><a id="boothArt"><img loading="lazy" data-file="photo-booth/booth.webp" alt=""></a><section id="boothText"></section></article>
@@ -98,7 +98,7 @@ document.querySelectorAll('img[data-file]').forEach(el=>{
  el.src=localPreview?previewRoot+path.split('/').pop():path
 })
 const portfolioScript=document.createElement('script')
-portfolioScript.src=localPreview?'ui.js':'ui.js?v=keycap05'
+portfolioScript.src=localPreview?'ui.js':'ui.js?v=loft03'
 document.body.appendChild(portfolioScript)
 </script>
 <style>
@@ -133,4 +133,67 @@ body.closeView header{background:var(--glass);padding:6px 14px;border-radius:13p
 #pins .keyPin{background:#dc5087}
 #pins .keyPin span{display:block;bottom:auto;top:50%;right:auto;left:22px;transform:translateY(-50%)}
 @media(max-width:680px){#keyArt{margin-bottom:20px}#pins .keyPin span{font-size:11px;top:50%;left:16px;padding:5px 8px}}
+</style><style>
+footer{display:none}
+body.inspecting header{background:var(--glass);border-radius:13px;padding:4px 8px}
+#pins .houseDot{transition:none}
+#homeDock,#detailDock{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:max(23px,env(safe-area-inset-bottom));display:flex;align-items:center;padding:6px;gap:3px;border-radius:40px;background:var(--glass);box-shadow:0 6px 26px #243d851b;white-space:nowrap;backdrop-filter:blur(12px)}
+#roomNames{display:flex;gap:3px}
+#homeDock button,#detailDock button,#detailDock a{color:inherit;line-height:42px;height:42px;background:none;box-shadow:none;font-size:14px;font-weight:600;flex:none}
+#homeDock button:is(:hover,.on),#detailDock button:hover{background:#396edb;color:white}
+#roomNames button,#detailDock button,#detailDock a{width:auto;padding:0 19px}
+#homeDock :is(#goPrev,#goNext){width:32px;font:26px/1 Georgia}
+#homeDock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#detailDock a{color:white;border-radius:30px;cursor:pointer}
+#detailDock a:hover{filter:brightness(.9)}
+body:not(.inspecting) #detailDock,.inspecting #homeDock,.list :is(#homeDock,#detailDock),body:is(.inspecting,.overview) .zoom,body:not(.overview) .overviewRoom,.movingHouse .overviewRoom,.list .overviewRoom,.overview #nameTags{display:none}
+body.list #detailDock,body.list #homeDock{display:none}
+.overviewRoom,.overviewRoom:hover{position:absolute;transform:translate(-50%,-50%);background:transparent;box-shadow:none;align-items:end;transition:none}
+.overviewRoom span{font-size:14px;font-weight:bold;white-space:nowrap;color:inherit;background:var(--glass);padding:10px 20px;border-radius:30px;box-shadow:0 4px 15px #243d851b}
+.overviewRoom:hover{color:inherit}
+.overviewRoom:hover span{background:#396edb;color:white}
+#pins .houseDot{pointer-events:auto;width:44px;height:44px;padding:0;position:absolute;transform:translate(-50%,-50%);background:transparent;box-shadow:none}
+#pins .houseDot[hidden]{display:none}
+.houseDot{transition:none}.houseDot span{pointer-events:auto}#pins .houseDot.smallDot{width:28px;height:28px}#pins .houseDot.smallDot span{margin-left:-8px}#pins .houseDot:not(.smallDot){z-index:1}.houseDot:before{content:"";position:absolute;width:13px;height:13px;border:3px solid white;background:var(--tone);box-shadow:0 2px 6px #36377840;border-radius:50%}
+.houseDot:not(.smallDot):before{animation:dotBreathe 2.5s infinite}
+.houseDot.smallDot:before{background:white;border:2px solid #ffffff9c;background-clip:content-box;width:9px;height:9px}
+@keyframes dotBreathe{0%,100%{box-shadow:0 0 0 3px #ffffff70,0 2px 8px #30458366}50%{box-shadow:0 0 0 8px #ffffff26,0 2px 8px #30458366}}
+.houseDot span{position:absolute;bottom:39px;transform:translateX(-50%);font-weight:600;display:none;background:#fffffff5;color:#274372;box-shadow:0 3px 16px #2f315725;padding:7px 13px;font-size:13px;white-space:nowrap;border-radius:24px}
+#pins.tagged .houseDot:not(.smallDot) span,.houseDot:is(:focus-visible,.hovered) span{display:block}
+@media(hover:hover){.houseDot:hover span{display:block}}
+.houseDot:is(:hover,:focus-visible,.hovered){z-index:3}
+#view{touch-action:none}
+@media(max-width:690px){
+ #homeDock,#detailDock{bottom:max(22px,env(safe-area-inset-bottom));padding:4px;gap:0}
+ #roomNames{gap:0}
+ #homeDock button,#detailDock button,#detailDock a{font-size:13px;line-height:40px;height:40px}
+ #roomNames button,#detailDock button,#detailDock a{padding:0 clamp(7px,2.25vw,15px)}
+ #homeDock>button{width:36px}
+ #homeDock :is(#goPrev,#goNext){width:24px}
+ .houseDot span{font-size:12px;padding:6px 9px}
+ .houseDot.labelBelow span{bottom:auto;top:39px}
+ #pins .houseDot.smallDot{width:20px;height:20px}
+ #pins .houseDot:not(.smallDot):before{width:10px;height:10px;border-width:2px}
+ .overviewRoom span{font-size:13px;padding:7px 14px}
+ body:not(.list,.overview,.inspecting) .zoom{display:flex;right:50%;transform:translateX(50%);bottom:max(82px,calc(60px + env(safe-area-inset-bottom)))}
+ .zoom button{width:37px;height:37px}
+ #toast{bottom:22%}
+ header{font-size:clamp(15px,4.3vw,19px);gap:4px}header svg{max-width:19px}
+}
+@media(max-width:355px){#homeDock button,#detailDock a,#detailDock button{font-size:12px}#roomNames button{padding-inline:5px}#homeDock>button{width:32px}}
+@media(max-height:540px){
+ #homeDock,#detailDock{bottom:7px;padding:3px}
+ #homeDock button,#detailDock button,#detailDock a{height:36px;line-height:36px}
+ body:not(.list,.overview,.inspecting) .zoom{right:2%;bottom:15%;transform:none;display:grid}
+ .overviewRoom span{padding:6px 10px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.houseDot:before{animation:none!important}}
+</style>
+<style>
+.overviewRoom,.overviewRoom:hover{z-index:3;width:auto;height:auto;align-items:center;justify-content:center;padding:0;transform:translate(-50%,-50%);cursor:pointer}
+.overviewRoom span{border:1px solid #ffffffc9;backdrop-filter:blur(10px);background:#ffffffed;color:#274171;font-size:14px;padding:9px 17px;box-shadow:0 4px 15px #173f8130;transition:background .15s,color .15s}
+.dark .overviewRoom span{background:#20356cf5;color:white;border-color:#ffffff44}
+.overviewRoom:is(:hover,:focus-visible) span{background:#3168de;color:white}
+body:not(.overview,.list) header{background:var(--glass);padding:4px 10px;border-radius:16px}
+@media(max-width:690px){.overviewRoom span{font-size:12px;padding:7px 10px}body:not(.overview,.list) header{padding:4px 6px}}
 </style></html>
