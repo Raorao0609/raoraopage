@@ -171,9 +171,9 @@ function translate(){syncSound();
  const returnWorks=entry.get('from')==='works'
  $('#portfolioBack').textContent=returnWorks?tr('返回作品列表','Back to works'):tr('返回小屋','Back to room')
  $('#portfolioBack').href='../'+(location.protocol==='file:'?'index.html':'')+'?lang='+(lang?'en':'zh')+(returnWorks?'&focus=keys#works':'')
- sizes();trayUI();$('#lang2').textContent=lang?'中文':'EN';document.documentElement.lang=lang?'en':'zh-CN';document.querySelectorAll('[data-t]').forEach(x=>{let t=dict[x.dataset.t];if(t)x.textContent=t[lang]});$('#language').textContent=lang?'中文':'EN';$('#sound').classList.toggle('off',!sound);$('#sound').setAttribute('aria-pressed',String(sound));$('#sound').title=sound?tr('关闭音效','Mute sound'):tr('开启音效','Enable sound');$('#switch-type').replaceChildren(...tones.map((t,i)=>new Option((lang?namesEN:namesCN)[i],t)));renderEditor();renderKeys()}
+ sizes();$('#lang2').textContent=lang?'中文':'EN';document.documentElement.lang=lang?'en':'zh-CN';document.querySelectorAll('[data-t]').forEach(x=>{let t=dict[x.dataset.t];if(t)x.textContent=t[lang]});$('#language').textContent=lang?'中文':'EN';$('#sound').classList.toggle('off',!sound);$('#sound').setAttribute('aria-pressed',String(sound));$('#sound').title=sound?tr('关闭音效','Mute sound'):tr('开启音效','Enable sound');if(document.body.classList.contains('closed'))return;trayUI();$('#switch-type').replaceChildren(...tones.map((t,i)=>new Option((lang?namesEN:namesCN)[i],t)));renderEditor();renderKeys()}
 $('#language').onclick=()=>{lang=1-lang;save();translate()};$('#coverSound').onclick=$('#sound').onclick=()=>{sound=!sound;save();syncSound();$('#sound').classList.toggle('off',!sound);if(sound)playAudio()};$('#switch-type').onchange=e=>{keys[active].tone=axis=e.target.value;save();playAudio();e.target.blur()};$('#diy').onclick=()=>setMode('diy');$('#play').onclick=()=>setMode('play');$('#tabs').onclick=e=>{let b=e.target.closest('button');if(b){tab=b.dataset.tab;renderEditor()}};$('#swap').onclick=()=>{swapPending=!swapPending;$('#swap').classList.toggle('active',swapPending);toast(swapPending?tr('请选择要交换的另一颗键帽','Choose another keycap to swap'):tr('已取消交换','Swap cancelled'))};$('#reset').onclick=()=>{keys[active]=fresh(active);save();renderKeys();renderEditor();toast(tr('已重置此键帽','Keycap reset'))};$('#apply-all').onclick=()=>{keys=keys.map(k=>({...structuredClone(keys[active]),tone:k.tone}));save();renderKeys();renderEditor();toast(tr('已统一外观，保留各键声音','Applied look, kept sounds'))};$('#random').onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];keys=keys.map((_,i)=>{let c=pick(colors);return {...fresh(i),tone:keys[i].tone,color:c[0],color2:c[1],material:pick(materials)[0],shape:pick(shapes)[0],inside:pick(inside)[0],charm:pick(charms)[0]}});save();renderKeys();renderEditor();toast(tr('换一套新搭配啦！','A fresh little set!'))};$('.switch-control strong').before(el('b','key-label'));$('.switch-control b').id='soundKey';$('#audioEdit').append($('.switch-control'));$('#listen').onclick=()=>playAudio();$('#lang2').onclick=()=>$('#language').click();
-$('#enter').onclick=()=>{playAudio('thock');document.body.classList.remove('closed');window.scrollTo(0,0)};
+$('#enter').onclick=()=>{playAudio('thock');document.body.classList.remove('closed');translate();window.scrollTo(0,0)};
 $('#home').onclick=()=>{document.body.classList.add('closed');window.scrollTo(0,0)};
 for(let m of ['play','diy'])$('#'+m).onclick=()=>{setMode(m);$(m==='play'?'.studio-bottom':'#audioEdit').prepend($('.switch-control'))};
 
@@ -199,11 +199,11 @@ function trayUI(){
  let input=el('input','color-input');input.type='color';input.value=trays[size];input.setAttribute('aria-label',tr('自选底托颜色','Custom base color'));input.oninput=()=>{paint(input.value);save()};
  ['#f3bece','#fffafa','#cdb7ef','#a7d5fa','#9addcd','#ffd486','#9e7367','#433644'].forEach((c,i)=>{let b=btn('',()=>{input.value=c;paint(c);save()},'swatch');b.value=c;b.style.background=c;b.title=(lang?'Rose White Lavender Sky Mint Honey Cocoa Plum':'樱粉 奶白 淡紫 天蓝 薄荷 蜂蜜 可可 深梅').split(' ')[i];b.setAttribute('aria-label',b.title);t.append(b)});t.append(input);paint(trays[size])
 }
-let collection=localStorageSafe('labShelf')||[],drawId=0;
+let collection,drawId=0;
 function dialog(title){drawId++;content.replaceChildren();$('#notice').textContent='';$('#popTitle').textContent=title;if(!pop.open)pop.showModal();pop.scrollTop=0}
 $('#closePop').onclick=()=>pop.close();
 function storeShelf(next){try{localStorage.setItem('labShelf',JSON.stringify(next));collection=next;return true}catch{$('#notice').textContent=tr('保存失败，请检查浏览器存储空间','Could not save. Check browser storage.');return false}}
-function shelf(){
+function shelf(){collection=localStorageSafe('labShelf')||[];
  dialog(dict.shelf[lang]);content.append(el('p','tip',tr('收藏保存在当前浏览器。单颗可装到当前选中的键位。','Saved in this browser. A single cap fits the selected key.')));
  if(!collection.length)content.append(el('p','',tr('还没有收藏。用「收藏与成品卡」保存第一件作品吧。','Use Save & card to start your collection.')));
  collection.forEach(d=>{
@@ -217,25 +217,69 @@ function shelf(){
  })
 }
 $('#coverShelf').onclick=$('#shelf').onclick=shelf;
-let embeddedCSS;
-async function getCSS(){
- let css=Array.from(document.styleSheets,ss=>Array.from(ss.cssRules).filter(r=>r.selectorText&&!r.selectorText.includes(':root')).map(r=>r.cssText).join('\n')).join('\n');
- for(let name of ['collect.webp','caps.webp']){let blob=await (await fetch(name)).blob();let uri=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});css=css.replaceAll(name,uri)}
- return css.replace(/url\(["']?toys.webp["']?\)/g,'none')
+const sheets=new Map();
+function sheet(src){
+ if(!sheets.has(src)){
+  const im=new Image();im.decoding='async';im.src=src;
+  sheets.set(src,im.decode().then(()=>im).catch(e=>{sheets.delete(src);throw e}))
+ }
+ return sheets.get(src)
 }
+window.addEventListener('load',()=>{
+ const warm=()=>{if(!navigator.connection?.saveData)for(const s of ['caps.webp','collect.webp'])sheet(s).catch(()=>{})};
+ if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1200});else setTimeout(warm,250)
+},{once:true});
 async function boardImage(d){
- const root=el('div'),n=Math.sqrt(d.list.length),board=el('div','printBoard');
- root.style.cssText='width:500px;height:500px;display:grid;place-items:center;font:16px Arial;--side:'+n+';--tray:'+d.tray;
- const style=el('style');style.textContent=await(embeddedCSS??=getCSS());root.append(style);
- board.style.cssText='width:385px;height:385px;position:relative;border-radius:40px;padding:8px;transform:translateY(-10px)';
- let rim=el('div','device-rim'),grid=el('div','keys');
- rim.style.cssText='height:100%;padding:6% 4%;border-radius:34px';
- d.list.forEach((k,i)=>{const b=el('div','key-slot');let face=cap(k,i);let letter=face.querySelector('.letter');if(letter)letter.textContent=k.custom||d.labels[i];b.append(face);grid.append(b)});
- rim.append(grid);board.append(rim);root.append(board);
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1500" viewBox="0 0 500 500"><foreignObject width="500" height="500">'+new XMLSerializer().serializeToString(root)+'</foreignObject></svg>';
- let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img
+ const [skins,fig]=await Promise.all([sheet('caps.webp'),sheet('collect.webp')]);
+ const out=el('canvas');out.width=out.height=1060;
+ const c=out.getContext('2d'),n=Math.sqrt(d.list.length),w=n===1?746:n===2?850:894,x=(1060-w)/2,y=x-20;
+ function rect(g,X,Y,W,H,r,color){g.beginPath();g.roundRect(X,Y,W,H,r);if(color){g.fillStyle=color;g.fill()}}
+ function grad(g,X,Y,W,H,...stops){let a=g.createLinearGradient(X,Y,W,H);stops.forEach((s,i)=>a.addColorStop(i/(stops.length-1),s));return a}
+ function shadow(g,blur,dy,color='#57243d55'){g.shadowColor=color;g.shadowBlur=blur;g.shadowOffsetY=dy}
+ const tray=d.tray;
+ c.save();shadow(c,44,29);rect(c,x,y+46,w,w,w*.104,tray);c.restore();
+ for(let [h,t] of [[46,'#35122655'],[36,'#45143126'],[12,'#ffffff25'],[0,'#ffffff00']]){
+ rect(c,x,y+h,w,w,w*.104,tray);rect(c,x,y+h,w,w,w*.104,t)}
+ rect(c,x,y,w,w,w*.104,grad(c,x,y,x+w,y+w,'#fffd','#ffffff38','#ffffff05'));c.lineWidth=5;c.strokeStyle='#ffffffb0';c.stroke();
+ let pad=w*.072,side=w-2*pad,step=side/n;
+ rect(c,x+pad,y+pad,side,side,w*.063,tray);rect(c,x+pad,y+pad,side,side,w*.063,grad(c,0,y+pad,0,y+side,'#33132288','#66334422','#54253844'));
+ const cuts={heart:[50,17,66,6,82,7,94,20,95,48,85,65,50,95,15,65,5,48,6,20,18,7,34,6],cat:[10,4,30,17,70,17,90,4,95,70,85,89,50,96,15,89,5,70],flower:[50,3,64,7,72,20,90,24,97,42,84,58,91,76,80,92,64,95,50,85,36,95,20,92,9,76,16,58,3,42,10,24,28,20,36,7]};
+ const tmp=el('canvas'),s=Math.round(step);tmp.width=tmp.height=s;const a=tmp.getContext('2d');
+ d.list.forEach((k,i)=>{
+ a.clearRect(0,0,s,s);a.save();const cut=cuts[k.shape];
+ if(cut){a.beginPath();for(let j=0;j<cut.length;j+=2)a.lineTo(s*cut[j]/100,s*cut[j+1]/100);a.closePath();a.clip()}
+ if(k.shape==='round'){a.beginPath();a.arc(s/2,s/2,s*.45,0,Math.PI*2);a.clip()}
+ if(k.shape==='square'){rect(a,s*.08,s*.06,s*.84,s*.89,s*.07);a.clip()}
+ const m=k.material,idx={crystal:0,jelly:1,ceramic:2,matte:2,pearl:3}[m]||0,q=skins.width/2;
+ const skin=()=>a.drawImage(skins,idx%2*q,Math.floor(idx/2)*q,q,q,0,0,s,s);
+ a.fillStyle=grad(a,0,0,s*.35,s,k.color2,k.color,k.color);a.fillRect(0,0,s,s);
+ a.globalCompositeOperation=m==='pearl'?'source-over':'luminosity';a.globalAlpha=({crystal:.98,matte:.34,pearl:.81})[m]||.83;skin();
+ a.globalCompositeOperation='multiply';a.globalAlpha=m==='crystal'?.31:.54;a.fillRect(0,0,s,s);
+ a.globalAlpha=1;a.globalCompositeOperation='destination-in';skin();a.restore();
+ c.save();c.translate(x+pad+(i%n)*step,y+pad+Math.floor(i/n)*step-step*.025);
+ c.save();shadow(c,step*.025,step*.035,'#48122c88');c.drawImage(tmp,0,0,step,step);c.restore();
+ c.scale(step/100,step/100);
+ function parts(field,X,Y,W,H){
+ for(const p of items(k,field)){
+ const id=({petals:'sakura',bowcharm:'ribbon',starcharm:'star'})[p.id]||p.id,j=toys.findIndex(t=>t[0]===id),b=W*p.s/100;
+ c.save();c.translate(X+W*p.x/100,Y+H*p.y/100);c.rotate(p.r*Math.PI/180);shadow(c,step*.018,step*.019);
+ if(j>=0){let z=fig.width/4;c.drawImage(fig,j%4*z,Math.floor(j/4)*z,z,z,-b/2,-b/2,b,b)}
+ else if(['pearlcharm','bubbles'].includes(id)){
+ let r=b*.37,g=c.createRadialGradient(-r*.35,-r*.55,0,0,0,r);g.addColorStop(0,'white');g.addColorStop(.7,id==='bubbles'?'#ffffff11':'#dec6e2');g.addColorStop(1,'#fffc');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill()}
+ else{c.font=b*(id==='glitter'?.42:.74)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=id==='heartcharm'?'#ed5f87':'#fff5fb';c.fillText([...inside,...charms].find(t=>t[0]===id)?.[3]||'',0,0)}
+ c.restore()
+ }}
+ if(items(k,'inside').length){
+ c.save();rect(c,16,12,68,54,12,grad(c,0,12,0,66,'#80214a44','#fff9'));c.clip();parts('inside',16,12,68,54);
+ for(let j=0;j<12;j++){c.beginPath();c.arc(48+26*Math.cos(j*2.4),39+20*Math.sin(j*2.4),.8+j%4*.32,0,7);c.fillStyle='#fff4da';c.fill()}
+ rect(c,16,12,68,54,12,grad(c,16,12,84,55,'#fffc','#fff0','#fff1','#ffffff55','#fff0','#fff5'));c.strokeStyle='#fffa';c.lineWidth=2;c.stroke();c.restore()}
+ parts('charm',0,0,100,100);
+ if(k.legend){c.font='bold 12px Arial';c.textAlign='right';c.fillStyle='#603447bf';c.fillText(k.custom||d.labels[i],84,87)}
+ c.restore()
+ });
+ return out
 }
-function card(saved){
+function card(saved){collection=localStorageSafe('labShelf')||[];
  dialog(tr('键帽成品卡','Keycap card'));
  const scope=el('div','scope'),name=el('input'),canvas=el('canvas','cardImage'),actions=el('div','saveActions');
  canvas.width=1200;canvas.height=1500;name.type='text';name.maxLength=24;name.placeholder=tr('给作品起个名字','Name your design');name.setAttribute('aria-label',name.placeholder);
@@ -249,21 +293,21 @@ function card(saved){
  const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#fffafd');g.addColorStop(1,current.tray);c.fillStyle=g;c.fillRect(0,0,1200,1500);c.fillStyle='#ffffff94';c.fillRect(0,0,1200,1500);
  c.strokeStyle='#ffffff';c.lineWidth=5;c.beginPath();c.roundRect(32,32,1136,1436,64);c.stroke();
  c.fillStyle='#643149';c.textAlign='center';c.font='900 58px Arial';c.fillText('Keycap Lab.',600,147);
- if(img)c.drawImage(img,70,150,1060,1060);
+ if(img)c.drawImage(img,70,144,1060,1060);
  c.font='bold 68px sans-serif';c.fillText(name.value.trim()||name.placeholder,600,1260,1020);
  c.font='36px sans-serif';c.fillStyle='#87566c';let info=current.list.length===1?(lang?namesEN:namesCN)[tones.indexOf(current.list[0].tone)]:current.list.length+tr(' 键组合',' keys');
  c.fillText(info+'    ·    '+current.date,600,1364);
  let rev=++revision;download.removeAttribute('href');
- if(img)try{canvas.toBlob(blob=>{if(!blob||revision!==rev||!pop.open)return;cleanup();url=URL.createObjectURL(blob);picture.src=url;download.href=url;download.download=(name.value.trim()||'Keycap Lab')+'.png'},'image/png')}catch{$('#notice').textContent=tr('当前浏览器不能导出此图片','Image export is unavailable in this browser');picture.replaceWith(canvas)}
+ if(img)try{canvas.toBlob(blob=>{if(!blob||revision!==rev||!pop.open)return;cleanup();url=URL.createObjectURL(blob);picture.src=url;picture.style.visibility="visible";download.href=url;download.download=(name.value.trim()||'Keycap Lab')+'.png'},'image/png')}catch{$('#notice').textContent=tr('当前浏览器不能导出此图片','Image export is unavailable in this browser');picture.replaceWith(canvas)}
  }
  async function show(single){
- const id=++drawId;one=single;img=null;picture.removeAttribute("src");current=saved||{one,list:structuredClone(one?[keys[active]]:keys),labels:one?[letters[active]]:[...letters],tray:trays[size],date:new Date().toLocaleDateString('sv-SE')};
+ const id=++drawId;one=single;img=null;picture.style.visibility="hidden";picture.removeAttribute("src");current=saved||{one,list:structuredClone(one?[keys[active]]:keys),labels:one?[letters[active]]:[...letters],tray:trays[size],date:new Date().toLocaleDateString('sv-SE')};
  if(!name.value)name.value=current.name||tr('我的键帽','My keycaps');
  scope.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('chosen',i===Number(one)));
  download.disabled=true;saveBtn.disabled=false;$('#notice').textContent='';draw();
  try{const image=await boardImage(current);if(id!==drawId)return;img=image;draw();download.disabled=false}catch{if(id===drawId)$('#notice').textContent=tr('卡片渲染失败，仍可收藏','Preview failed. You can still save.')}
  }
- name.oninput=()=>{draw();saveBtn.disabled=false};
+ let pending;name.oninput=()=>{clearTimeout(pending);download.removeAttribute('href');revision++;pending=setTimeout(draw,120);saveBtn.disabled=false};
  if(!saved)scope.append(btn(tr('整套键盘','Full set'),()=>show(false)),btn(tr('当前单颗','Selected cap'),()=>show(true)));
  actions.append(saved?btn(tr('返回收藏','Collection'),shelf):saveBtn,download);
  content.append(scope,name,picture,actions);show(saved?.one||false)
@@ -271,4 +315,4 @@ function card(saved){
 $('#finish').onclick=()=>card();
 const entry=new URLSearchParams(location.search)
 if(['zh','en'].includes(entry.get('lang')))lang=entry.get('lang')==='zh'?0:1
-translate();setMode('diy');
+translate();
