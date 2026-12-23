@@ -6,6 +6,7 @@ day.onclick=()=>{document.body.classList.remove('dark');day.classList.add('on');
 night.onclick=()=>{document.body.classList.add('dark');night.classList.add('on');day.classList.remove('on')}
 let zh=false,refreshRoom=()=>{}
 try{zh=localStorage.getItem('raorao-lang')==='zh'}catch{}
+const focusWork=new URLSearchParams(location.search).get('focus')
 const langParam=new URLSearchParams(location.search).get('lang')
 if(localPreview && ['en','zh'].includes(langParam))zh=langParam==='zh';else if(['en','zh'].includes(langParam)){zh=langParam==='zh';try{localStorage.setItem('raorao-lang',langParam);if(!localPreview)history.replaceState(null,'',location.pathname+location.hash)}catch{}}
 const tr=(en,cn)=>zh?cn:en
@@ -28,7 +29,22 @@ function openBeadCard(){
 function work(){
 return [tr('Indigo & Emotions','蓝绪共生'),tr('How blue are you today? Choose a mood and see how folds, knots and dips in indigo translate it into one of 13 scarf patterns. Meet the little guardian who comes with yours.','今天是什么蓝？选一种心情，看看折叠、扎结和浸染如何把情绪变成 13 款方巾纹样中的一款，再认识今天陪伴你的守护精灵。'),'<a href="'+portfolioRoot+'blue/index.html?lang='+(zh?'zh':'en')+'">'+tr('Explore Project →','进入体验 →')+'</a>']}
 function show(t,p,a=""){copy.innerHTML="<h2>"+t+"</h2><p>"+p+"</p>"+a;info.showModal()}
-function profile(){show(tr('Hi, I’m Raorao.','你好，我是饶娆。'),tr('I turn everyday feelings into things you can play with. My first project in this room is the indigo scarf on the wall.','我喜欢把日常里的小情绪做成可以玩的设计。房间里的第一件作品，是墙上那块蓝染方巾。'),'<em class="motto">'+tr('A room that grows with me.','一个随我一起生长的房间。')+'</em>')}
+function bakeryTitle(){return tr('Ichigo Biyori','莓日洋菓子店')}
+function bakeryURL(from){return (localPreview?'./ichigo/index.html':'./ichigo/')+'?from='+from+'&lang='+(zh?'zh':'en')}
+function bakeryLink(from){return '<a href="'+bakeryURL(from)+'">'+tr('Visit the pâtisserie →','去洋菓子店 →')+'</a>'}
+function bakeryDescription(){
+ return tr('A little pâtisserie under the cherry blossoms. Pipe the cream, add a strawberry or two and tie the ribbon. Spend your earnings on new toppings or a moonlit shopfront.','在樱花树下开一家洋菓子店。挤一圈奶油，摆上草莓，给客人的礼盒系好丝带。用赚来的金币添点新食材，也可以把小店换成蓝莓月夜。')
+}
+function openBakeryCard(){
+ show(bakeryTitle(),bakeryDescription(),bakeryLink('room'))
+ copy.insertAdjacentHTML('afterbegin','<div class="shopPicture"><img src="./ichigo/entrance.webp" alt=""></div>')
+}
+function profile(){
+ show(tr('Hi, I’m Raorao.','你好，我是饶娆。'),
+ tr('I design things you can play with. I love that two people can start with the same box of beads and make entirely different bracelets.','我喜欢做可以亲手玩的设计。给两个人同一盒珠子，最后会串出两条完全不同的手链。我最喜欢的，就是这种猜不到结果的时刻。'),
+ '<p>'+tr('For me, life is about trying things for yourself. So I turned my portfolio into a room where you can dye a scarf to match your mood, take a photo, string a bracelet or run a bakery for a day.','对我来说，人生就是体验。所以我把作品集做成了一间小屋。你可以把今天的心情染成一块方巾，拍一组大头贴，串几颗珠子，或者当一天甜品店主。')+'</p><em class="motto">'+tr('I hope you leave with something you made.','希望你离开小屋时，能带走一件自己做的东西。')+'</em>')
+ copy.insertAdjacentHTML('afterbegin','<div class="profileFlower" aria-hidden="true"><svg viewBox="-24 -24 48 48">'+flower.innerHTML+'</svg><small>'+tr('ABOUT ME','关于我')+'</small></div>')
+}
 function route(){
 const list=location.hash==='#works'
 if(info.open)info.close()
@@ -58,6 +74,9 @@ boothText.innerHTML='<small>'+tr('02 / INTERACTIVE DESIGN','02 / 数字交互设
 const art=document.getElementById('beadArt')
 art.href=beadURL('works');art.ariaLabel=beadTitle()
 document.getElementById('beadText').innerHTML='<small>'+tr('03 / INTERACTIVE DESIGN','03 / 数字交互设计')+'</small><h1>'+beadTitle()+'</h1><p>'+beadDescription()+'</p>'+beadLink('works')
+const bakeryArt=document.getElementById('shopArt')
+bakeryArt.href=bakeryURL('works');bakeryArt.ariaLabel=bakeryTitle()
+document.getElementById('shopText').innerHTML='<small>'+tr('04 / INTERACTIVE DESIGN','04 / 数字交互设计')+'</small><h1>'+bakeryTitle()+'</h1><p>'+bakeryDescription()+'</p>'+bakeryLink('works')
 info.querySelector('button').ariaLabel=tr('Close','关闭')
 let labels=zh?['白天','夜晚','背景音乐']:['Day','Night','Music']
 ;[day,night,sound].forEach((b,i)=>b.title=b.ariaLabel=labels[i])
@@ -81,7 +100,7 @@ function unavailable(){failed=true;if(location.hash==='#bloom')return;toast.text
 view.addEventListener('webglcontextcreationerror',unavailable)
 if(localPreview){next(previewRoot+'texture.js');next(previewRoot+'three.js');next(previewRoot+'round.js')}
 else{next('three.js');next('round.js')}
-next(localPreview?'room.js':'room.js?v=beadbench6').onload=()=>{
+next(localPreview?'room.js':'room.js?v=ichigo01').onload=()=>{
  if(!roomReady&&!document.body.classList.contains('list'))unavailable()
 }
 }
@@ -104,7 +123,7 @@ window.addEventListener('pageshow', e=>{
  if(code && zh!==(code==='zh')){zh=code==='zh';translate()}}catch{}
 })
 
-if(location.hash==='#works' && new URLSearchParams(location.search).get('focus')==='beads'){
- requestAnimationFrame(()=>document.getElementById('beadWork').scrollIntoView({block:'center'}))
+if(location.hash==='#works' && ['beads','ichigo'].includes(focusWork)){
+ requestAnimationFrame(()=>document.getElementById(focusWork==='ichigo'?'shopWork':'beadWork').scrollIntoView({block:'center'}))
  if(!localPreview)history.replaceState(null,'',location.pathname+location.hash)
 }

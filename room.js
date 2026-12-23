@@ -227,6 +227,65 @@ addEventListener('hashchange',()=>inspectDesk(location.hash==='#bench'))
 roomTab.addEventListener('click',()=>{if(closeView)inspectDesk(false)})
 pin(bench,0,1.17,-.74,'Bead Lab',()=>{if(closeView)location.href=beadURL('room');else inspectDesk(true)})
 spots.at(-1).b.classList.add('beadPin')
+// A strawberry pastry cart beside the rug. Keep its anchor in the same space as the model.
+const cart=group(-2.23,0,3.70)
+cart.rotation.y=.26
+{
+ const rose=0xf75171, cream=0xfff9ed, berry=0xdb2442, pastel=0xffacc0
+ shade(cart,0,0,3.1,1.75,.48)
+ box(cart,pastel,0,.61,0,1.95,.65,.92,.09)
+ box(cart,cream,0,.91,0,2.1,.115,1.08,.045)
+ box(cart,rose,0,.96,0,2.12,.056,1.1,.027)
+ box(cart,cream,0,.994,0,2.04,.04,1.03,.02)
+ for(let i=-5;i<=5;i++){
+  const col=i%2?cream:rose
+  box(cart,col,i*.182,.831,.475,.184,.153,.075,.023)
+  ball(cart,col,i*.182,.76,.474,.092,.087,.04)
+ }
+ for(let d of [-1,1]){
+  for(let z of [-.47,.47]){
+   const wheel=group(.70*d,.294,z,cart)
+   mesh(wheel,new T.TorusGeometry(.256,.041,8,26),rose,0,0,0)
+   for(let j=0;j<4;j++)box(wheel,milk,0,0,0,.034,.48,.035,.008).rotation.z=j*pi/4
+   ball(wheel,brass,0,0,.025,.072,.072,.062)
+  }
+  box(cart,brass,-1.077,.91,d*.355,.043,.51,.043,.018).rotation.z=.72
+ }
+ cyl(cart,wood,-1.235,1.095,0,.052,.8).rotation.x=pi/2
+ // Fluted cake stand, two sponge layers, piped cream and berries.
+ const plate=group(-.34,1.013,0,cart)
+ cyl(plate,brass,0,.025,0,.19,.05,.26)
+ cyl(plate,cream,0,.107,0,.074,.18,.11)
+ cyl(plate,cream,0,.205,0,.486,.07,.43)
+ cyl(plate,brass,0,.222,0,.49,.018)
+ for(let [y,h,r,col] of [[.309,.14,.406,0xffc581],[.414,.083,.411,cream],[.512,.127,.406,0xffc581],[.598,.089,.421,cream]])cyl(plate,col,0,y,0,r,h)
+ for(let i=0;i<12;i++){
+  const a=i*pi/6,x=Math.cos(a),z=Math.sin(a)
+  ball(plate,rose,x*.393,.414,z*.393,.045,.043,.045)
+  ball(plate,cream,x*.365,.605,z*.365,.072,.068+(i%3)*.023,.072)
+  if(i%2)ball(plate,cream,x*.30,.694,z*.30,.09,.095,.09)
+  else{
+   const fruit=group(x*.29,.73,z*.29,plate)
+   fruit.rotation.y=pi/2-a;fruit.rotation.x=.22
+   ball(fruit,berry,0,0,0,.085,.117,.085)
+   for(let d of [-1,1])ball(fruit,leaf,.041*d,.095,0,.066,.023,.045).rotation.z=.3*d
+  }
+ }
+ ball(plate,cream,0,.705,0,.156,.099,.156)
+ ball(plate,rose,0,.851,0,.119,.155,.119)
+ for(let i=0;i<3;i++)ball(plate,leaf,0,.979,0,.139,.027,.046).rotation.y=i*pi/3
+ let sweets=group(.581,1.04,0,cart)
+ cyl(sweets,cream,0,.007,0,.313,.059)
+ for(let i=0;i<3;i++){
+  let mac=group((i-1)*.025,.114+.159*i,0,sweets),col=[lilac,0x89d6bd,pastel][i]
+  mac.rotation.y=i*.8
+  cyl(mac,milk,0,0,0,.188,.046)
+  for(let d of [-1,1])ball(mac,col,0,d*.044,0,.208,.051,.208)
+ }
+ bloom(cart,0,.498,.48,.62)
+}
+pin(cart,-.34,2.25,0,'Ichigo Biyori',openBakeryCard)
+spots.at(-1).b.classList.add('cakePin')
 function scale(k){zoom=T.MathUtils.clamp(zoom*k,.74,closeView?1.42:2.2);dirty=true}
 plus.onclick=()=>scale(1.18);minus.onclick=()=>scale(.85);reset.onclick=()=>{inspectDesk(false);yaw=.72;pitch=.52;zoom=1;dirty=true}
 let pts=new Map,moved=0
@@ -331,7 +390,7 @@ refreshRoom=()=>{
 benchLabels();let titles=zh?['白天','夜晚','背景音乐','放大','缩小','初始视角']:['Day','Night','Music','Zoom in','Zoom out','Reset view']
 ;[day,night,sound,plus,minus,reset].forEach((b,i)=>b.title=b.ariaLabel=titles[i])
 let words=zh?['蓝绪共生','关于我','开关台灯','摸摸小猫','切换昼夜']:['Indigo & Emotions','About me','Desk lamp','Pet the cat','Day / Night']
-words.push(tr("Photo Booth","电子大头贴机"),tr("Bead Lab","电子串珠"))
+words.push(tr("Photo Booth","电子大头贴机"),tr("Bead Lab","电子串珠"),tr("Pâtisserie","洋菓子店"))
 spots.forEach(({b},i)=>b.firstChild.textContent=b.ariaLabel=words[i])
 let a=display.map.image.getContext('2d');greeting(a)
 if(zh){a.fillStyle='#376bee';a.fillRect(0,0,512,512);a.fillStyle='white';a.font='bold 118px sans-serif';a.fillText('你好！',278,293)}

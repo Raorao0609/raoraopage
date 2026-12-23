@@ -47,7 +47,7 @@ try{caption(new URLSearchParams(location.search).get('lang')==='zh'||localStorag
 if(location.hash==='#works')splash.classList.add('done')
 if(location.hash==='#bloom')splash.classList.add('demo')
 if(!localPreview&&!['#works','#bloom'].includes(location.hash)){
- for(const href of ['three.js','round.js','room.js?v=beadbench6']){
+ for(const href of ['three.js','round.js','room.js?v=ichigo01']){
  const l=document.createElement('link');l.rel='preload';l.as='script';l.href=href;document.head.append(l)}
 }
 </script><canvas id="view"></canvas><header><svg style="width:1.3em;height:1.3em" viewBox="-24 -24 48 48" id="flower"></svg><div class='brand'><span>Raorao's Room</span><small>DESIGN PORTFOLIO</small></div></header>
@@ -55,9 +55,25 @@ if(!localPreview&&!['#works','#bloom'].includes(location.hash)){
 <div id="pins"></div><footer><div class="help">拖动旋转　·　滚轮或双指缩放　·　点击光点探索</div></footer>
 <div class="zoom"><button id="plus" title="放大"></button><button id="minus" title="缩小"></button><button id="reset" title="回到初始视角"></button></div>
 <main id="collection"><article><div class="gallery"><img loading="lazy" data-original="indigo.webp" data-file="blue/preview/01.webp" alt=""><img loading="lazy" data-original="wave.webp" data-file="blue/preview/04.webp" alt=""><img loading="lazy" data-original="dots.webp" data-file="blue/preview/07.webp" alt=""></div><section id="project"></section></article><article id="boothWork"><a id="boothArt"><img loading="lazy" data-file="photo-booth/booth.webp" alt=""></a><section id="boothText"></section></article>
-<article id="beadWork"><a id="beadArt" href="./bead-lab/"><img src="./bead-lab/assets/table.webp" alt="" loading="lazy"><strong>Bead <i>Lab</i></strong></a><section id="beadText"></section></article></main>
+<article id="beadWork"><a id="beadArt" href="./bead-lab/"><img src="./bead-lab/assets/table.webp" alt="" loading="lazy"><strong>Bead <i>Lab</i></strong></a><section id="beadText"></section></article>
+<article id="shopWork"><a id="shopArt" href="./ichigo/"><img src="./ichigo/entrance.webp" loading="lazy" alt=""></a><section id="shopText"></section></article></main>
 <style>
 #boothWork{margin:32px auto}
+#shopWork{margin:0 auto 60px}
+#shopArt,#copy .shopPicture{display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 48% 42%,#fffdfb,#ffebef);border-radius:18px;padding:0}
+#shopArt{aspect-ratio:1.36}
+#shopArt img,#copy .shopPicture img{position:absolute;width:100%;height:100%;inset:0;margin:0;mix-blend-mode:multiply;object-fit:contain;transition:transform .45s}
+#shopArt:hover img{transform:scale(1.05)}
+#copy .shopPicture{height:clamp(128px,25vh,224px);margin-top:8px}
+#pins .cakePin{background:#ee4558}
+#pins .cakePin span{display:block;bottom:23px;left:50%;transform:translateX(-50%);color:#a22440}
+#info:has(.profileFlower){width:min(450px,90vw)}
+.profileFlower{display:flex;align-items:center;gap:10px;height:44px;color:#3465bf}
+.profileFlower svg{width:34px;height:34px}
+#copy:has(.profileFlower) h2{font-size:clamp(24px,3vw,32px);margin:18px 0 12px}
+#copy:has(.profileFlower) p{margin:0 0 14px;line-height:1.8}
+#copy .motto{line-height:1.6}
+@media(max-width:680px){#shopArt{margin-bottom:20px}#pins .cakePin span{font-size:11px;padding:5px 9px;bottom:18px}#info:not(.image){padding:22px}#copy:has(.profileFlower) p{font-size:14px}}
 #beadWork{margin:0 auto 60px}
 #beadArt{position:relative;display:grid;place-items:center;padding:0;border-radius:18px;overflow:hidden;aspect-ratio:1.36;background:#e2ddfb}
 #beadArt img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .4s}
@@ -81,7 +97,7 @@ document.querySelectorAll('img[data-file]').forEach(el=>{
  el.src=localPreview?previewRoot+path.split('/').pop():path
 })
 const portfolioScript=document.createElement('script')
-portfolioScript.src=localPreview?'ui.js':'ui.js?v=beadbench6'
+portfolioScript.src=localPreview?'ui.js':'ui.js?v=ichigo01'
 document.body.appendChild(portfolioScript)
 </script>
 <style>
@@ -96,5 +112,15 @@ document.body.appendChild(portfolioScript)
 body.closeView header{background:var(--glass);padding:6px 14px;border-radius:13px}
 @media(max-width:680px){body.closeView header{padding:4px 5px}}
 @media(max-width:500px){#benchBar button,#benchBar a{padding:0 13px;font-size:13px}}
+#menu{width:max-content;max-width:98vw;white-space:nowrap}
+#menu :is(a,button){flex:none}
+#copy .motto{text-wrap:balance}
+@media(max-width:500px){
+ #menu{gap:3px}
+ #menu :is(a,button){padding-inline:15px}
+ #pins .pin:first-child span{bottom:34px;transform:translateX(-24%)}
+ #pins .pin.photoPin span{bottom:16px;font-size:11px;padding:5px 9px}
+}
+@media(max-width:355px){#menu :is(a,button){padding-inline:12px}}
 </style>
 </html>

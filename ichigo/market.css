@@ -1,0 +1,91 @@
+#game[data-theme=moon].outside{background:radial-gradient(ellipse at 66% 45%,#fff 12%,#f6f2ff 62%,#eee7ff)}
+#game[data-theme=moon].outside .blossoms i{background:linear-gradient(135deg,#eeeaff,#a59df5)}
+#game[data-theme=moon].outside :is(.story h1,.story h2,.brand strong){color:#543768}
+#game[data-theme=moon].outside .enterBtn{background:linear-gradient(#9983da,#7356be);box-shadow:0 4px #543989,0 12px 21px #7f58b638}
+#game[data-theme=moon].shop:before{background-image:url(moon-counter.webp);background-color:#e8deff}
+#game[data-theme=moon].shop:after{background:linear-gradient(transparent,#e7deff)}
+#game[data-cloth=mint]:not(.shop,.outside){background-image:url(mint-table.webp)}
+#game[data-cloth=lilac]:not(.shop,.outside){background-image:url(lilac-table.webp)}
+@media(min-aspect-ratio:6/5){
+ #game:is([data-cloth=mint],[data-cloth=lilac]):not(.shop,.outside){background-size:100% 100%}
+}
+dialog:has(.market){width:min(685px,95vw);padding:28px 30px 25px;max-height:91svh;overscroll-behavior:contain;scrollbar-width:thin}
+dialog:has(.market):before{border:none;background:repeating-linear-gradient(90deg,#ffc5ce 0 22px,#fff2ed 22px 44px);border-radius:24px 24px 0 0;bottom:auto;height:12px;inset:0 0 auto}
+dialog:has(.market) .modalHead{padding-right:2px}
+.marketTop,.marketTabs,.currency,.trayTabs,.review>div:last-child{display:flex;align-items:center;justify-content:center}
+.marketTop{position:absolute;right:85px;top:28px;gap:16px;font-size:15px;font-weight:700}
+.currency{display:inline-flex;gap:5px;font-weight:800;font-variant-numeric:tabular-nums}
+.marketTop .currency,.review .currency{background:#ffedcf;color:#974621;padding:5px 12px;border-radius:2em}
+.marketTabs,.trayTabs{margin:14px 0 10px;border-radius:15px;background:#ffebed;padding:4px;gap:3px}
+.marketTabs button,.trayTabs button{background:transparent;color:#97504c;border:none;box-shadow:none;border-radius:12px;flex:1;line-height:1.35;padding:10px 1px;font-size:16px}
+.marketTabs button.selected,.trayTabs button.selected{color:#af2941;background:white;box-shadow:0 2px 6px #b43a5626}
+dialog p.marketNote{line-height:1.55;margin:14px 0}
+.merchGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.merchGrid.themes,.merchGrid.evergreen{grid-template-columns:repeat(2,minmax(0,1fr))}
+.merch{border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 15px;border:1.5px solid #f7cdd0;background:linear-gradient(#fff0f1,#fffaf8);text-align:center}
+.merchGrid:not(.evergreen,.themes,.cloths) .merch:nth-child(2){background:linear-gradient(#f5eeff,#fff9fc);border-color:#e6cfed}
+.merchGrid:not(.evergreen,.themes,.cloths) .merch:nth-child(3){background:linear-gradient(#eaf9ee,#fffcf5);border-color:#cde8d6}
+.merch canvas,.merch .ribbonArt{width:min(15svh,116px,100%);height:auto;aspect-ratio:1;filter:drop-shadow(0 6px 5px #a95b4321)}
+.merchGrid.evergreen :is(canvas,.ribbonArt){width:min(10svh,85px)}
+.merch strong{font-size:16px;line-height:1.32}
+.merch small{font-size:14px;line-height:1.32;color:#8c4d50}
+.merch button{margin-top:auto;min-width:78%;padding:6px 9px;min-height:39px;font-size:16px}
+.merch button:disabled{opacity:1;background:#fff7f5;box-shadow:none;border-color:#f3dbd9;color:#995f5b}
+.merch .equip:disabled{color:#257466;background:#e4faf0;border-color:#b5dfd0}
+.merch .shortfall{font-size:13px;margin-top:1px}
+.market .footnote{text-align:center;color:#85524b;font-size:14px;margin-top:16px}
+.market h3{margin:15px 0 6px;font-size:16px}
+.lookArt{display:flex;gap:4px;width:100%;height:clamp(75px,13svh,114px);overflow:hidden;border-radius:13px}
+.lookArt img{width:100%;height:100%;object-fit:cover;object-position:left top}
+.lookArt.theme img{width:49%;object-position:center}
+.lookArt.theme img:first-child{object-fit:contain;mix-blend-mode:multiply}
+.review{text-align:center;margin:8px 0 16px}
+.review canvas,.review .ribbonArt{width:130px;height:130px}
+.review .lookArt{height:170px}
+.review>div:last-child{gap:10px;font-weight:800;font-size:18px}
+.trayTabs{padding:3px;margin:9px 0 6px}
+.trayTabs button{font-size:14px;padding:6px 2px;gap:3px}
+.trayTabs .restock{flex:.75;color:#b52a4a}
+.panel:has(#size) .grid.fancy{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.panel:has(#size) .grid.fancy button{position:relative;font-size:14px;line-height:1.2;gap:1px}
+.grid.fancy i{position:absolute;right:3px;top:2px;font-style:normal;font-size:12px;font-weight:bold;color:#a94225;padding:1px 4px;background:#ffebc3;border-radius:20px}
+.grid.fancy .empty{background:#fff9f8;color:#a1424c}
+.grid.fancy .empty canvas{opacity:.67}
+.trayTip,.tipNote,.tipDetail{font-size:13px;color:#98474d;line-height:1.45}
+.tipDetail{margin-left:7px}
+@media(max-width:720px){
+ .work .panel:has(#size) .grid.fancy button{min-width:92px;padding:4px}
+ .work .panel:has(#size) .grid.fancy{scrollbar-width:thin}
+}
+@media(max-width:550px){
+ dialog:has(.market){padding:24px 13px 19px}
+ dialog:has(.market) h2{font-size:20px}
+ .marketTop{top:25px;right:58px;gap:7px;font-size:14px}
+ .marketTop .currency{padding:5px 7px;gap:2px}
+ .marketTabs{padding:3px;gap:0}
+ .marketTabs button{font-size:14px;padding:9px 1px}
+ .merchGrid,.merchGrid.themes{gap:6px}
+ .merchGrid:not(.evergreen,.themes,.cloths){grid-template-columns:1fr;gap:9px}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch{display:grid;grid-template-columns:23% 1fr 26%;gap:3px 7px;padding:10px 7px;text-align:left;align-items:center}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch canvas{grid-column:1;grid-row:1/4;width:100%}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch button{grid-column:3;grid-row:1/4;margin:0}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch strong{align-self:end}
+ .merch{padding:7px 4px 10px;border-radius:14px;gap:4px}
+ .merch strong,.merch button{font-size:14px}
+ .merch small{font-size:13px}
+ .merch button{padding:5px 6px;min-height:34px}
+ .merch .currency{gap:2px}
+ .lookArt{height:73px}
+ .market h3{margin-top:10px}
+ .market .footnote{font-size:13px}
+ dialog p.marketNote{font-size:15px;line-height:1.5;margin:11px 0}
+ .review .lookArt{height:135px}
+}
+@media(max-width:360px){.marketTop>span:first-child{display:none}.marketTabs button{font-size:13px}}
+
+.outside .portfolioBack{display:flex;flex:none;align-items:center;gap:6px;color:#86414b;text-decoration:none;font-size:16px;font-weight:750;pointer-events:auto;min-height:42px;padding:2px 5px}
+.portfolioBack span{font:24px/1 Georgia,serif;transition:transform .2s}
+.portfolioBack:hover span{transform:translateX(-3px)}
+#game[data-theme=moon] .portfolioBack{color:#583d82}
+@media(max-width:500px){.outside .portfolioBack{gap:2px;font-size:13px;padding:0}.portfolioBack span{font-size:19px}}
+@media(max-width:374px){.outside header{padding-inline:7px}#game.outside .hud{gap:3px}#game.outside .hud button:not(.coinBtn){width:31px;height:31px}.outside .coinBtn [data-dual]{display:none}}
