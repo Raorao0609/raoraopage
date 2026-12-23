@@ -9,7 +9,7 @@
 @media(min-aspect-ratio:6/5){
  #game:is([data-cloth=mint],[data-cloth=lilac]):not(.shop,.outside){background-size:100% 100%}
 }
-dialog:has(.market){width:min(685px,95vw);padding:28px 30px 25px;max-height:91svh;overscroll-behavior:contain;scrollbar-width:thin}
+dialog:has(.market){width:min(685px,95vw);padding:28px 30px 25px;max-height:91svh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
 dialog:has(.market):before{border:none;background:repeating-linear-gradient(90deg,#ffc5ce 0 22px,#fff2ed 22px 44px);border-radius:24px 24px 0 0;bottom:auto;height:12px;inset:0 0 auto}
 dialog:has(.market) .modalHead{padding-right:2px}
 .marketTop,.marketTabs,.currency,.trayTabs,.review>div:last-child{display:flex;align-items:center;justify-content:center}
@@ -22,14 +22,14 @@ dialog:has(.market) .modalHead{padding-right:2px}
 dialog p.marketNote{line-height:1.55;margin:14px 0}
 .merchGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .merchGrid.themes,.merchGrid.evergreen{grid-template-columns:repeat(2,minmax(0,1fr))}
-.merch{border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 15px;border:1.5px solid #f7cdd0;background:linear-gradient(#fff0f1,#fffaf8);text-align:center}
+.merch{min-width:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 15px;border:1.5px solid #f7cdd0;background:linear-gradient(#fff0f1,#fffaf8);text-align:center}
 .merchGrid:not(.evergreen,.themes,.cloths) .merch:nth-child(2){background:linear-gradient(#f5eeff,#fff9fc);border-color:#e6cfed}
 .merchGrid:not(.evergreen,.themes,.cloths) .merch:nth-child(3){background:linear-gradient(#eaf9ee,#fffcf5);border-color:#cde8d6}
 .merch canvas,.merch .ribbonArt{width:min(15svh,116px,100%);height:auto;aspect-ratio:1;filter:drop-shadow(0 6px 5px #a95b4321)}
 .merchGrid.evergreen :is(canvas,.ribbonArt){width:min(10svh,85px)}
 .merch strong{font-size:16px;line-height:1.32}
 .merch small{font-size:14px;line-height:1.32;color:#8c4d50}
-.merch button{margin-top:auto;min-width:78%;padding:6px 9px;min-height:39px;font-size:16px}
+.merch button{margin-top:auto;min-width:0;width:78%;max-width:100%;box-sizing:border-box;padding:6px 9px;min-height:39px;font-size:16px}
 .merch button:disabled{opacity:1;background:#fff7f5;box-shadow:none;border-color:#f3dbd9;color:#995f5b}
 .merch .equip:disabled{color:#257466;background:#e4faf0;border-color:#b5dfd0}
 .merch .shortfall{font-size:13px;margin-top:1px}
@@ -63,13 +63,27 @@ dialog p.marketNote{line-height:1.55;margin:14px 0}
  .marketTop{top:25px;right:58px;gap:7px;font-size:14px}
  .marketTop .currency{padding:5px 7px;gap:2px}
  .marketTabs{padding:3px;gap:0}
- .marketTabs button{font-size:14px;padding:9px 1px}
+ .marketTabs button{min-width:0;font-size:14px;padding:9px 1px}
  .merchGrid,.merchGrid.themes{gap:6px}
- .merchGrid:not(.evergreen,.themes,.cloths){grid-template-columns:1fr;gap:9px}
- .merchGrid:not(.evergreen,.themes,.cloths) .merch{display:grid;grid-template-columns:23% 1fr 26%;gap:3px 7px;padding:10px 7px;text-align:left;align-items:center}
- .merchGrid:not(.evergreen,.themes,.cloths) .merch canvas{grid-column:1;grid-row:1/4;width:100%}
- .merchGrid:not(.evergreen,.themes,.cloths) .merch button{grid-column:3;grid-row:1/4;margin:0}
+ /* On iOS the old 78% minimum could be resolved against the entire row. */
+ .merchGrid:not(.evergreen,.themes,.cloths){grid-template-columns:minmax(0,1fr);gap:9px}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch{
+  --price-width:clamp(68px,20vw,88px);
+  display:grid;grid-template-columns:clamp(48px,16vw,76px) minmax(0,1fr) var(--price-width);
+  grid-template-rows:1fr auto 1fr;gap:3px 7px;padding:10px 8px;text-align:left;align-items:center
+ }
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch canvas{grid-column:1;grid-row:1/4;min-width:0;width:100%;height:auto}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch button{
+  grid-column:3;grid-row:1/4;justify-self:end;align-self:center;
+  width:var(--price-width);min-width:0;max-width:100%;min-height:40px;margin:0;padding:5px 3px;white-space:nowrap
+ }
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch :is(strong,small){grid-column:2;min-width:0;overflow-wrap:anywhere}
  .merchGrid:not(.evergreen,.themes,.cloths) .merch strong{align-self:end}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch small:last-of-type{align-self:start}
+ .merchGrid:not(.evergreen,.themes,.cloths) .merch:not(:has(.shortfall)){grid-template-rows:1fr 1fr 0;row-gap:2px}
+ .merchGrid:is(.themes,.cloths,.evergreen) .merch button{width:100%;max-width:128px}
+ .merchGrid .merch :is(strong,small){max-width:100%;overflow-wrap:anywhere}
+ .merchGrid.cloths .merch button{padding-inline:2px}
  .merch{padding:7px 4px 10px;border-radius:14px;gap:4px}
  .merch strong,.merch button{font-size:14px}
  .merch small{font-size:13px}
