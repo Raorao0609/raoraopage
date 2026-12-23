@@ -103,3 +103,66 @@ dialog p.marketNote{line-height:1.55;margin:14px 0}
 #game[data-theme=moon] .portfolioBack{color:#583d82}
 @media(max-width:500px){.outside .portfolioBack{gap:2px;font-size:13px;padding:0}.portfolioBack span{font-size:19px}}
 @media(max-width:374px){.outside header{padding-inline:7px}#game.outside .hud{gap:3px}#game.outside .hud button:not(.coinBtn){width:31px;height:31px}.outside .coinBtn [data-dual]{display:none}}
+
+/* The journal's stitched frame belongs to the stationary dialog.
+   Only the album grid scrolls, so the frame never crosses its cards. */
+dialog[open]:has(>.album){
+ display:flex;
+ flex-direction:column;
+ width:min(500px,92vw);
+ max-height:88vh;
+ max-height:88svh;
+ padding:24px 25px 20px;
+ overflow:hidden;
+}
+dialog:has(>.album)>.modalHead,
+dialog:has(>.album)>p{
+ flex:0 0 auto;
+ min-width:0;
+}
+dialog:has(>.album)>.modalHead h2{
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+dialog:has(>.album)>.modalHead button{
+ flex:0 0 36px;
+}
+dialog>.album{
+ flex:0 1 auto;
+ min-height:0;
+ min-width:0;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-auto-rows:max-content;
+ align-content:start;
+ gap:10px;
+ padding:3px 3px 8px;
+ overflow-x:hidden;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ scrollbar-width:thin;
+}
+dialog>.album button{
+ width:100%;
+ min-width:0;
+ overflow-wrap:anywhere;
+ line-height:1.45;
+ text-align:center;
+}
+dialog>.album canvas{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:1;
+}
+@media(max-width:550px){
+ dialog[open]:has(>.album){padding:19px 16px 16px}
+ dialog:has(>.album)>.modalHead h2{font-size:20px}
+ dialog:has(>.album)>p{font-size:13px;line-height:1.55;margin:7px 0 9px}
+ dialog>.album{gap:9px}
+ dialog>.album button{padding:6px 5px;font-size:13px}
+}
+@media(max-height:440px){
+ dialog[open]:has(>.album){padding:14px 16px}
+ dialog:has(>.album)>p{font-size:12px;line-height:1.4;margin:3px 0 5px}
+}
