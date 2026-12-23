@@ -25,7 +25,7 @@ function sizes(){
  document.body.dataset.size=size;
  letters.splice(0,letters.length,...(size===1?'Q':size===4?'QWAS':'QWEASDZXC'));
  $('.mini-keys').replaceChildren(...letters.map(l=>el('kbd','',l)));
- document.querySelectorAll('.sizes').forEach(node=>{node.replaceChildren();[1,4,9].forEach((n,i)=>{let b=el('button',n===size?'chosen':'',lang?['Single','4 keys','9 keys'][i]:['单键','四键','九键'][i]);let grid=el('i');grid.style.setProperty('--n',Math.sqrt(n));for(let j=0;j<n;j++)grid.append(el('b'));b.prepend(grid);b.onclick=()=>{[...down].forEach(release);save();size=n;keys=layouts[n];active=0;swapPending=false;$('#swap').classList.remove('active');save();translate()};node.append(b)})})
+ document.querySelectorAll('.sizes').forEach(node=>{node.replaceChildren();[1,4,9].forEach((n,i)=>{let b=el('button',n===size?'chosen':'',lang?['Single','4 keys','9 keys'][i]:['单键','四键','九键'][i]);let grid=el('i');grid.style.setProperty('--n',Math.sqrt(n));for(let j=0;j<n;j++)grid.append(el('b'));b.prepend(grid);b.onclick=()=>{if(document.body.classList.contains('closed'))playAudio(['pop','thock','click'][i]);[...down].forEach(release);save();size=n;keys=layouts[n];active=0;swapPending=false;$('#swap').classList.remove('active');save();translate()};node.append(b)})})
 }
 const tr=(a,b)=>lang?b:a;
 const label=(arr,value)=>{let row=arr.find(x=>x[0]===value);return row?row[lang+1]:''};
@@ -53,6 +53,19 @@ function drawPieces(parent,k,field){
  arr.forEach((a,n)=>{
  const part=el('span','piece');part.dataset.field=field;part.dataset.n=n;place(part,a);
  part.append(art(a.id,'miniature'));parent.append(part)
+ })
+}
+let movingFrame=0;
+function moveArt(){
+ if(movingFrame)return;
+ movingFrame=requestAnimationFrame(()=>{
+ movingFrame=0;
+ for(const root of [stage,$('#keys').children[active]]){
+ for(const node of root.querySelectorAll('.piece')){
+ const a=items(keys[active],node.dataset.field)[+node.dataset.n];
+ if(a)place(node,a)
+ }
+ }
  })
 }
 function refreshArt(){
@@ -88,7 +101,7 @@ function pieceTools(){
  for(let [key,min,max,name,unit] of [['s',10,95,tr('大小','Size'),'%'],['r',-180,180,tr('旋转','Rotate'),'°']]){
  let row=el('label','tuner',name),inp=el('input'),out=el('output','',a[key]+unit);
  Object.assign(inp,{type:'range',min,max,value:a[key]});
- inp.oninput=()=>{a[key]=Number(inp.value);out.textContent=a[key]+unit;refreshArt()};
+ inp.oninput=()=>{a[key]=Number(inp.value);out.textContent=a[key]+unit;moveArt()};
  row.append(inp,out);host.append(row)}
 }
 let drag=null;
@@ -107,9 +120,9 @@ stage.onpointermove=e=>{
  let margin=field==='inside'?a.s*.36:Math.max(13,a.s*.4);
  a.x=Math.round(Math.min(100-margin,Math.max(margin,x+100*(e.clientX-cx)/rect.width)));
  a.y=Math.round(Math.min(field==='inside'?100-margin:66-a.s*.14,Math.max(field==='inside'?margin:9,y+100*(e.clientY-cy)/rect.height)));
- refreshArt()
+ moveArt()
 };
-stage.onlostpointercapture=stage.onpointerup=stage.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;commit()}};
+stage.onlostpointercapture=stage.onpointerup=stage.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;save()}};
 
 function cap(k,i,mini=false){
  let o=el('span','resin '+k.shape+' '+k.material);
@@ -124,14 +137,14 @@ function cap(k,i,mini=false){
  if(k.legend&&!mini)o.append(el('span','letter',k.custom||letters[i]));
  return o
 }
-function renderKeys(){let node=$('#keys');node.replaceChildren();keys.forEach((k,i)=>{let b=el('button','key-slot'+(i===active?' selected':''));b.setAttribute('aria-label',letters[i]+' '+tr('键帽','keycap'));b.dataset.index=i;b.append(cap(k,i));b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;b.setPointerCapture(e.pointerId);if(mode==='diy')selectKey(i);press(i);});b.addEventListener('pointerup',()=>release(i));b.addEventListener('pointercancel',()=>release(i));b.addEventListener('lostpointercapture',()=>release(i));b.addEventListener('click',e=>{if(e.detail===0){if(mode==='diy')selectKey(i);press(i);setTimeout(()=>release(i),110)}});node.append(b)});}
-function selectKey(i){if(swapPending){swapPending=false;$('#swap').classList.remove('active');if(i!==active){[keys[active],keys[i]]=[keys[i],keys[active]];active=i;save();document.querySelectorAll(".key-slot").forEach((b,n)=>b.replaceChildren(cap(keys[n],n)));toast(tr('已交换键帽位置','Keycaps swapped'))}else toast(tr('已取消交换','Swap cancelled'));}active=i;document.querySelectorAll('.key-slot').forEach((b,n)=>b.classList.toggle('selected',n===i));renderEditor();}
+function renderKeys(){let node=$('#keys');node.replaceChildren();keys.forEach((k,i)=>{let b=el('button','key-slot'+(i===active?' selected':''));b.setAttribute('aria-label',letters[i]+' '+tr('键帽','keycap'));b.dataset.index=i;b.append(cap(k,i));b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;b.setPointerCapture(e.pointerId);if(swapPending)selectKey(i);press(i);if(mode==='diy')selectKey(i);});b.addEventListener('pointerup',()=>release(i));b.addEventListener('pointercancel',()=>release(i));b.addEventListener('lostpointercapture',()=>release(i));b.addEventListener('click',e=>{if(e.detail===0){if(swapPending)selectKey(i);press(i);if(mode==='diy')selectKey(i);setTimeout(()=>release(i),110)}});node.append(b)});}
+function selectKey(i){if(active===i&&!swapPending)return;if(swapPending){swapPending=false;$('#swap').classList.remove('active');if(i!==active){[keys[active],keys[i]]=[keys[i],keys[active]];active=i;save();document.querySelectorAll(".key-slot").forEach((b,n)=>b.replaceChildren(cap(keys[n],n)));toast(tr('已交换键帽位置','Keycaps swapped'))}else toast(tr('已取消交换','Swap cancelled'));}active=i;document.querySelectorAll('.key-slot').forEach((b,n)=>b.classList.toggle('selected',n===i));renderEditor();}
 function update(k,v){let scroll=$('.decor-list')?.scrollTop;keys[active][k]=v;save();renderKeys();renderEditor();if(scroll&&$('.decor-list'))$('.decor-list').scrollTop=scroll}
 function updateColor(c){keys[active].color=c[0];keys[active].color2=c[1];save();renderKeys();renderEditor()}
 function group(container,cn,en){container.append(el('div','group-title',tr(cn,en)))}
 function choices(container,arr,field,cls){const list=el('div',cls);arr.forEach(row=>{const b=el('button','choice'+(cls!=='decor-list'&&keys[active][field]===row[0]?' active':''));b.type='button';b.setAttribute('aria-pressed',String(cls!=='decor-list'&&keys[active][field]===row[0]));if(field==='shape'||field==='material'){let sample=el('span','sample');sample.append(cap({...keys[active],[field]:row[0],charm:'none',inside:'none',legend:false},active,true));b.append(sample)}else b.append(art(row[0],'trinket'));b.append(el('span','',row[lang+1]));b.onclick=()=>cls==='decor-list'?addPiece(field,row[0]):update(field,row[0]);list.append(b)});container.append(list)}
 function renderEditor(){const k=keys[active];axis=k.tone;$('#switch-type').value=axis;$('#soundKey').textContent=letters[active];$('#key-label').textContent=letters[active];$('#preview-cap').replaceChildren(cap(k,active));let c=colors.find(c=>c[0]===k.color);$('#preview-name').textContent=label(materials,k.material)+' · '+(c?c[lang+2]:tr('自定义色','Custom color'));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let o=$('#options');o.replaceChildren();pieceTools();stage.classList.toggle('editing',tab==='decor');
-if(tab==='material'){group(o,'选择材质','Choose a material');choices(o,materials,'material','material-list');group(o,'色彩配方','Color palette');let sw=el('div','swatches');colors.forEach(c=>{let b=el('button','swatch'+(k.color===c[0]?' active':''));b.style.background='linear-gradient(145deg,'+c[1]+','+c[0]+')';b.title=c[lang+2];b.setAttribute('aria-label',c[lang+2]);b.onclick=()=>updateColor(c);sw.append(b)});let picker=el('input','color-input');picker.type='color';picker.value=k.color;picker.title=tr('自定义主色','Custom color');picker.setAttribute('aria-label',picker.title);picker.oninput=e=>{k.color=e.target.value;save();renderKeys();$('#preview-cap').replaceChildren(cap(k,active));$('#preview-name').textContent=label(materials,k.material)+' · '+tr('自定义色','Custom color')};picker.onchange=renderEditor;sw.append(picker);o.append(sw);group(o,'渐变辅色','Gradient color');let p=el('input','color-input');p.type='color';p.value=k.color2;p.setAttribute('aria-label',tr('渐变辅色','Gradient color'));p.oninput=e=>{k.color2=e.target.value;save();renderKeys();$('#preview-cap').replaceChildren(cap(k,active))};o.append(p)}
+if(tab==='material'){group(o,'选择材质','Choose a material');choices(o,materials,'material','material-list');group(o,'色彩配方','Color palette');let sw=el('div','swatches');colors.forEach(c=>{let b=el('button','swatch'+(k.color===c[0]?' active':''));b.style.background='linear-gradient(145deg,'+c[1]+','+c[0]+')';b.title=c[lang+2];b.setAttribute('aria-label',c[lang+2]);b.onclick=()=>updateColor(c);sw.append(b)});let picker=el('input','color-input');picker.type='color';picker.value=k.color;picker.title=tr('自定义主色','Custom color');picker.setAttribute('aria-label',picker.title);picker.oninput=e=>{k.color=e.target.value;recolor(k);$('#preview-cap').replaceChildren(cap(k,active));$('#preview-name').textContent=label(materials,k.material)+' · '+tr('自定义色','Custom color')};picker.onchange=renderEditor;sw.append(picker);o.append(sw);group(o,'渐变辅色','Gradient color');let p=el('input','color-input');p.type='color';p.value=k.color2;p.setAttribute('aria-label',tr('渐变辅色','Gradient color'));p.oninput=e=>{k.color2=e.target.value;recolor(k);$('#preview-cap').replaceChildren(cap(k,active))};o.append(p)}
 else if(tab==='shape'){group(o,'选择帽型','Choose a shape');choices(o,shapes,'shape','shape-list');group(o,'自定义键面字符','Custom legend');let inp=el('input');inp.type='text';inp.maxLength=3;inp.placeholder=letters[active];inp.value=k.custom;inp.setAttribute('aria-label',tr('自定义字符','Custom legend'));inp.oninput=e=>{k.custom=e.target.value;save();renderKeys();$('#preview-cap').replaceChildren(cap(k,active))};let row=el('div','option-row');row.append(inp);o.append(row);let toggle=el('label','toggle-row',tr('显示字符','Show legend'));let check=el('input');check.type='checkbox';check.checked=k.legend;check.onchange=e=>update('legend',e.target.checked);toggle.append(check);o.append(toggle)}
 else {
 let bar=el('div','layers');for(const [id,cn,en] of [['charm','表面摆件','On top'],['inside','树脂内嵌','In resin']]){
@@ -140,19 +153,27 @@ o.append(bar);
 let arr=layer==='inside'?inside:charms;
 o.append(el('div','tip',tr('点击添加，可叠放多件；在上方拖动调整位置','Tap to add more. Drag in the preview to move.')));choices(o,[...toys,...arr.filter(x=>x[3]&&x[0]!=='none')],layer,'decor-list');
 }}
-let ctx;function playAudio(axis=keys[active].tone,up=false){if(!sound)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime, p={bubble:[.14,2100,480,.18],wood:[.07,1150,345,.2],glass:[.18,6700,1360,.12],snap:[.085,4800,790,.21],deep:[.15,510,84,.28],thock:[.105,950,155,.19],click:[.07,3300,570,.13],pop:[.12,1400,250,.17],soft:[.052,570,90,.075]}[axis]||[.1,900,140,.15];let b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*p[0]),ctx.sampleRate), data=b.getChannelData(0);for(let j=0;j<data.length;j++){let t=j/ctx.sampleRate;data[j]=(Math.random()*2-1)*Math.exp(-t/(p[0]*.14))*(1-.2*Math.sin(t*1700));}let source=ctx.createBufferSource();source.buffer=b;let filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=p[1]*(.9+Math.random()*.2);let gain=ctx.createGain();gain.gain.value=p[3]*(up?.34:1)*1.7;source.connect(filter).connect(gain).connect(ctx.destination);source.start(now);let osc=ctx.createOscillator(),g=ctx.createGain();osc.type=axis==='click'?'triangle':'sine';osc.frequency.setValueAtTime(p[2]*(axis==='bubble'?.4:axis==='glass'?1.01:1.7)*(up?1.5:1),now);osc.frequency.exponentialRampToValueAtTime(p[2]*(up?1.45:1),now+.025);g.gain.setValueAtTime(p[3]*(up?.13:.55),now);g.gain.exponentialRampToValueAtTime(.001,now+(axis==='glass'?.17:.055));osc.connect(g).connect(ctx.destination);osc.start(now);osc.stop(now+.18)}catch{}}
+const noiseCache=new Map();let ctx;function playAudio(axis=keys[active].tone,up=false){if(!sound)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime, p={bubble:[.14,2100,480,.18],wood:[.07,1150,345,.2],glass:[.18,6700,1360,.12],snap:[.085,4800,790,.21],deep:[.15,510,84,.28],thock:[.105,950,155,.19],click:[.07,3300,570,.13],pop:[.12,1400,250,.17],soft:[.052,570,90,.075]}[axis]||[.1,900,140,.15];let b=noiseCache.get(axis);if(!b){b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*p[0]),ctx.sampleRate);let data=b.getChannelData(0);for(let j=0;j<data.length;j++){let t=j/ctx.sampleRate;data[j]=(Math.random()*2-1)*Math.exp(-t/(p[0]*.14))*(1-.2*Math.sin(t*1700));}noiseCache.set(axis,b)}let source=ctx.createBufferSource();source.buffer=b;let filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=p[1]*(.9+Math.random()*.2);let gain=ctx.createGain();gain.gain.value=p[3]*(up?.34:1)*1.7;source.connect(filter).connect(gain).connect(ctx.destination);source.start(now);let osc=ctx.createOscillator(),g=ctx.createGain();osc.type=axis==='click'?'triangle':'sine';osc.frequency.setValueAtTime(p[2]*(axis==='bubble'?.4:axis==='glass'?1.01:1.7)*(up?1.5:1),now);osc.frequency.exponentialRampToValueAtTime(p[2]*(up?1.45:1),now+.025);g.gain.setValueAtTime(p[3]*(up?.13:.55),now);g.gain.exponentialRampToValueAtTime(.001,now+(axis==='glass'?.17:.055));osc.connect(g).connect(ctx.destination);osc.start(now);osc.stop(now+.18)}catch{}}
 let starts={},down=new Set();function press(i){if(down.has(i))return;down.add(i);starts[i]=performance.now();let b=$('#keys').children[i];if(b)b.classList.add('pressed');count++;$('#press-count').textContent=count;playAudio(keys[i].tone);if(mode==='play'){active=i;$('#soundKey').textContent=letters[i];$('#switch-type').value=keys[i].tone}}function release(i){if(down.delete(i)&&keys[i])playAudio(keys[i].tone,true);let b=$('#keys').children[i];if(b)setTimeout(()=>{if(!down.has(i))b.classList.remove('pressed')},Math.max(0,78-(performance.now()-starts[i])))}
 function keyIndex(e){if(e.code==='Space'&&size===1&&e.target===document.body)return 0;let n=Number(e.code.replace(/^(Digit|Numpad)/,''));if(n>=1&&n<=size)return n-1;return letters.findIndex(x=>'Key'+x===e.code)}
 document.addEventListener('keydown',e=>{if($('#pop').open||document.body.classList.contains('closed')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;let i=keyIndex(e);if(i<0)return;e.preventDefault();press(i)});document.addEventListener('keyup',e=>{let i=keyIndex(e);if(i>=0)release(i)});window.addEventListener('blur',()=>{[...down].forEach(release)});
-function setMode(m){swapPending=false;$('#swap').classList.remove('active');renderEditor();mode=m;document.body.classList.toggle('immersion',m==='play');$('#play').classList.toggle('active',m==='play');$('#diy').classList.toggle('active',m==='diy');$('#play').setAttribute('aria-pressed',String(m==='play'));$('#diy').setAttribute('aria-pressed',String(m==='diy'))}
+function setMode(m){swapPending=false;$('#swap').classList.remove('active');if(m==='diy'){renderEditor();document.querySelectorAll('.key-slot').forEach((b,i)=>b.classList.toggle('selected',i===active))}mode=m;document.body.classList.toggle('immersion',m==='play');$('#play').classList.toggle('active',m==='play');$('#diy').classList.toggle('active',m==='diy');$('#play').setAttribute('aria-pressed',String(m==='play'));$('#diy').setAttribute('aria-pressed',String(m==='diy'))}
 let timer;function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),1700)}
-function translate(){
+function recolor(k){
+ const face=$('#keys').children[active].firstChild;
+ face.style.setProperty('--c',k.color);face.style.setProperty('--c2',k.color2)
+}
+function syncSound(){
+ let icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path d="'+(sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')+'"/></svg>';
+ for(const b of [$('#coverSound'),$('#sound')]){b.innerHTML=icon;b.title=sound?tr('关闭音效','Mute sound'):tr('开启音效','Enable sound');b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(sound))}
+}
+function translate(){syncSound();
  const returnWorks=entry.get('from')==='works'
  $('#portfolioBack').textContent=returnWorks?tr('返回作品列表','Back to works'):tr('返回小屋','Back to room')
  $('#portfolioBack').href='../'+(location.protocol==='file:'?'index.html':'')+'?lang='+(lang?'en':'zh')+(returnWorks?'&focus=keys#works':'')
  sizes();trayUI();$('#lang2').textContent=lang?'中文':'EN';document.documentElement.lang=lang?'en':'zh-CN';document.querySelectorAll('[data-t]').forEach(x=>{let t=dict[x.dataset.t];if(t)x.textContent=t[lang]});$('#language').textContent=lang?'中文':'EN';$('#sound').classList.toggle('off',!sound);$('#sound').setAttribute('aria-pressed',String(sound));$('#sound').title=sound?tr('关闭音效','Mute sound'):tr('开启音效','Enable sound');$('#switch-type').replaceChildren(...tones.map((t,i)=>new Option((lang?namesEN:namesCN)[i],t)));renderEditor();renderKeys()}
-$('#language').onclick=()=>{lang=1-lang;save();translate()};$('#sound').onclick=()=>{sound=!sound;save();translate();if(sound)playAudio()};$('#switch-type').onchange=e=>{keys[active].tone=axis=e.target.value;save();playAudio();e.target.blur()};$('#diy').onclick=()=>setMode('diy');$('#play').onclick=()=>setMode('play');$('#tabs').onclick=e=>{let b=e.target.closest('button');if(b){tab=b.dataset.tab;renderEditor()}};$('#swap').onclick=()=>{swapPending=!swapPending;$('#swap').classList.toggle('active',swapPending);toast(swapPending?tr('请选择要交换的另一颗键帽','Choose another keycap to swap'):tr('已取消交换','Swap cancelled'))};$('#reset').onclick=()=>{keys[active]=fresh(active);save();renderKeys();renderEditor();toast(tr('已重置此键帽','Keycap reset'))};$('#apply-all').onclick=()=>{keys=keys.map(k=>({...structuredClone(keys[active]),tone:k.tone}));save();renderKeys();renderEditor();toast(tr('已统一外观，保留各键声音','Applied look, kept sounds'))};$('#random').onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];keys=keys.map((_,i)=>{let c=pick(colors);return {...fresh(i),tone:keys[i].tone,color:c[0],color2:c[1],material:pick(materials)[0],shape:pick(shapes)[0],inside:pick(inside)[0],charm:pick(charms)[0]}});save();renderKeys();renderEditor();toast(tr('换一套新搭配啦！','A fresh little set!'))};$('.switch-control strong').before(el('b','key-label'));$('.switch-control b').id='soundKey';$('#audioEdit').append($('.switch-control'));$('#listen').onclick=()=>playAudio();$('#lang2').onclick=()=>$('#language').click();
-$('#enter').onclick=()=>{document.body.classList.remove('closed');window.scrollTo(0,0)};
+$('#language').onclick=()=>{lang=1-lang;save();translate()};$('#coverSound').onclick=$('#sound').onclick=()=>{sound=!sound;save();syncSound();$('#sound').classList.toggle('off',!sound);if(sound)playAudio()};$('#switch-type').onchange=e=>{keys[active].tone=axis=e.target.value;save();playAudio();e.target.blur()};$('#diy').onclick=()=>setMode('diy');$('#play').onclick=()=>setMode('play');$('#tabs').onclick=e=>{let b=e.target.closest('button');if(b){tab=b.dataset.tab;renderEditor()}};$('#swap').onclick=()=>{swapPending=!swapPending;$('#swap').classList.toggle('active',swapPending);toast(swapPending?tr('请选择要交换的另一颗键帽','Choose another keycap to swap'):tr('已取消交换','Swap cancelled'))};$('#reset').onclick=()=>{keys[active]=fresh(active);save();renderKeys();renderEditor();toast(tr('已重置此键帽','Keycap reset'))};$('#apply-all').onclick=()=>{keys=keys.map(k=>({...structuredClone(keys[active]),tone:k.tone}));save();renderKeys();renderEditor();toast(tr('已统一外观，保留各键声音','Applied look, kept sounds'))};$('#random').onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];keys=keys.map((_,i)=>{let c=pick(colors);return {...fresh(i),tone:keys[i].tone,color:c[0],color2:c[1],material:pick(materials)[0],shape:pick(shapes)[0],inside:pick(inside)[0],charm:pick(charms)[0]}});save();renderKeys();renderEditor();toast(tr('换一套新搭配啦！','A fresh little set!'))};$('.switch-control strong').before(el('b','key-label'));$('.switch-control b').id='soundKey';$('#audioEdit').append($('.switch-control'));$('#listen').onclick=()=>playAudio();$('#lang2').onclick=()=>$('#language').click();
+$('#enter').onclick=()=>{playAudio('thock');document.body.classList.remove('closed');window.scrollTo(0,0)};
 $('#home').onclick=()=>{document.body.classList.add('closed');window.scrollTo(0,0)};
 for(let m of ['play','diy'])$('#'+m).onclick=()=>{setMode(m);$(m==='play'?'.studio-bottom':'#audioEdit').prepend($('.switch-control'))};
 
@@ -163,10 +184,10 @@ function record(){return records[size]??={prev:[],next:[],now:snapshot()}}
 function indicators(){let h=record();$('#undo').disabled=!h.prev.length;$('#redo').disabled=!h.next.length}
 function commit(){const h=record(),now=snapshot();if(h.now!==now){h.prev.push([h.now,active]);if(h.prev.length>80)h.prev.shift();h.now=now;h.next=[]}indicators()}
 function persist(){layouts[size]=keys;try{localStorage.setItem('caps2',JSON.stringify({layouts,lang,sound,size,trays}))}catch{toast(tr('浏览器无法保存','Storage unavailable'))}}
-function save(){persist();if(!drag&&!adjusting)commit()}
+function save(){if(drag||adjusting)return;persist();commit()}
 let adjusting=false;
 document.addEventListener('input',e=>{if(e.target.matches('input[type=range],input[type=color]'))adjusting=true},true);
-function endInput(){if(adjusting){adjusting=false;commit()}}
+window.addEventListener('pagehide',persist);function endInput(){if(adjusting){adjusting=false;save()}}
 document.addEventListener('change',endInput);document.addEventListener('pointerup',endInput);document.addEventListener('focusout',endInput);
 function travel(back){endInput();const h=record(),src=back?h.prev:h.next,dest=back?h.next:h.prev;if(!src.length)return;let [str,i]=src.pop();dest.push([h.now,i]);h.now=str;[keys,trays[size]]=JSON.parse(str);active=i;swapPending=false;$('#swap').classList.remove('active');persist();translate()}
 $('#undo').onclick=()=>travel(true);$('#redo').onclick=()=>travel(false);
@@ -191,11 +212,11 @@ function shelf(){
  title.append(el('small','',d.list.length+tr(' 键',' key(s)')+' · '+d.date));
  row.append(mini,title,btn(d.one?tr('装上','Fit'):tr('编辑','Edit'),()=>{
  endInput();save();if(d.one){keys[active]=structuredClone(d.list[0])}else{size=d.list.length;keys=layouts[size];record();active=0;keys=structuredClone(d.list);trays[size]=d.tray}
- swapPending=false;$('#swap').classList.remove('active');save();translate();pop.close();toast(tr('已装入，可撤销','Loaded. Undo available'))}),btn(tr('卡片','Card'),()=>card(d)),btn('×',()=>{if(confirm(tr('从收藏移除「','Remove “')+d.name+tr('」？','”?'))&&storeShelf(collection.filter(x=>x!==d)))shelf()}));
+ swapPending=false;$('#swap').classList.remove('active');save();translate();pop.close();if(document.body.classList.contains('closed')){$('#enter').click();$('#diy').click()}toast(tr('已装入，可撤销','Loaded. Undo available'))}),btn(tr('卡片','Card'),()=>card(d)),btn('×',()=>{if(confirm(tr('从收藏移除「','Remove “')+d.name+tr('」？','”?'))&&storeShelf(collection.filter(x=>x!==d)))shelf()}));
  row.lastChild.setAttribute('aria-label',tr('移除','Remove')+d.name);content.append(row)
  })
 }
-$('#shelf').onclick=shelf;
+$('#coverShelf').onclick=$('#shelf').onclick=shelf;
 let embeddedCSS;
 async function getCSS(){
  let css=Array.from(document.styleSheets,ss=>Array.from(ss.cssRules).filter(r=>r.selectorText&&!r.selectorText.includes(':root')).map(r=>r.cssText).join('\n')).join('\n');

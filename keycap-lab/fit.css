@@ -1,0 +1,69 @@
+.quick{position:absolute;z-index:4;right:4%;top:24px;display:flex;align-items:center;gap:10px}
+.quick button,.quick #lang2,#portfolioBack{position:static;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;min-width:46px;border-radius:40px;background:#fffc;color:#412f49;font-size:15px;font-weight:700;border:1px solid #fff;box-shadow:0 4px 14px #71394f1c}
+.quick #coverShelf{padding:0 19px}#portfolioBack{position:absolute;top:24px}
+.quick svg,#sound svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+#sound{display:grid;place-items:center}
+.quick button:hover,#portfolioBack:hover{background:white}
+html,body{width:100%;margin:0;overflow-x:clip}
+body:not(.closed) main{align-items:stretch}
+.studio,.editor{align-self:stretch;width:100%;min-width:0;position:static}
+.studio .scene{container-type:size;isolation:isolate}
+.studio .device-wrap,.immersion .studio .device-wrap{width:min(78cqw,calc(100cqh - 108px),480px);flex:none}
+body[data-size="1"] .device-wrap{max-width:270px}
+body[data-size="4"] .device-wrap{max-width:405px}
+.key-slot .resin{will-change:transform}
+.key-slot{touch-action:none;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+.editor .preview{flex:none}
+.editor,.studio{overflow-anchor:none}
+body:not(.closed) footer{display:none}
+@media(min-width:851px) and (min-height:530px){
+ body:not(.closed){height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ header{height:clamp(64px,9vh,86px);flex:none;width:100%}
+ body:not(.closed) main{width:100%;flex:1;min-height:0;grid-template-rows:minmax(0,1fr);padding-block:clamp(10px,2vh,22px)}
+ .studio{display:flex;flex-direction:column;min-height:0}
+ .editor{min-height:0;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e4bacd transparent}
+ .editor>*{flex-shrink:0}.editor .options{flex:1 0 auto}
+ .studio .scene,.immersion .studio .scene{min-height:0;flex:1;height:auto;max-height:none}
+ .studio .studio-bottom{flex:none}
+ .editor .preview.editing{height:clamp(156px,23vh,220px)}
+ .editing .preview-platform{width:clamp(120px,18vh,174px);height:auto;aspect-ratio:1}
+ .decor-list,.editor .decor-list{overflow:visible;max-height:none}
+ .editor .selected-text{margin-bottom:22px}
+ .editor .preview.editing{position:sticky;top:0;z-index:10;box-shadow:0 -20px white}
+ .studio .tools,.studio .topline,#tray{flex:none}
+}
+@media(max-width:850px){
+ body:not(.closed) main{display:flex;flex-direction:column;width:100%;padding:12px 3.5%;gap:12px;margin:0 auto}
+ header{width:100%;padding:9px 3.5%;gap:7px}
+ .studio .tools{justify-content:center;gap:8px;margin-bottom:8px}
+ .studio .sizes{width:100%;justify-content:center}
+ .mode button,.actions button,#random,.tools .sizes button{padding:8px 10px}
+ .editor{padding:14px}.editor .preview.editing{height:206px}
+ .editing .preview-platform{width:158px;height:158px}
+ .key-guide{display:none}
+ .studio .scene,.immersion .studio .scene{width:100%;min-height:0;max-height:none;height:clamp(280px,88vw,480px)}
+ .studio .device-wrap,.immersion .studio .device-wrap{width:min(78cqw,calc(100cqh - 72px),450px)}
+ #tray{gap:7px;justify-content:center;margin:10px 0}
+ #tray .swatch,#tray input{width:clamp(20px,6vw,28px);height:clamp(20px,6vw,28px)}
+ .studio .studio-bottom{margin-top:9px;gap:5px}
+ body.immersion:not(.closed){display:flex;height:100dvh;overflow:hidden;flex-direction:column}
+ .immersion header,.immersion .studio-bottom,.immersion .tools{flex:none}
+ .immersion:not(.closed) main,.immersion .studio,.immersion .studio .scene{display:flex;flex:1;min-height:0;height:auto}
+ .immersion .studio{flex-direction:column}
+ .immersion .studio .scene{max-height:none}
+ .immersion .switch-control{gap:5px}.immersion #listen{padding:8px}
+ #cover .quick{top:12px;gap:6px;right:3%}
+ #cover .quick button,#cover #portfolioBack{font-size:13px;height:38px;min-width:38px;padding:0 9px;gap:5px}
+ #cover #portfolioBack{top:12px;left:3%}
+ #cover .quick svg{width:18px}
+ #cover .hero{min-height:100dvh;padding-top:60px;justify-content:center}
+ #cover .art{height:clamp(180px,calc(100dvh - 345px),92vw)}
+ #cover .copy{padding:5px 0 20px}
+ #cover .copy p{max-width:92vw;margin:10px auto 15px}
+ #cover .copy .sizes{margin-bottom:14px}
+ #cover .copy h1{font-size:clamp(38px,6dvh,56px)}
+}
+@media(max-width:850px) and (min-width:761px){#cover .hero{flex-direction:column-reverse}#cover .art{position:relative;width:100%;mask-image:none}#cover .art img{object-fit:contain}#cover .copy{margin:0;text-align:center}#cover .copy .sizes{justify-content:center}.mark{display:none}}
+@media(max-width:365px){.brand{font-size:18px}.brand-icon{display:none}.brand small{letter-spacing:1px}#home{padding:0 7px}.immersion .counter{display:none}.immersion .switch-control{width:100%}.quick #coverShelf svg{display:none}.tools .sizes button{padding:8px}.editor{padding:10px}}
+@media(max-height:480px) and (orientation:landscape){body.immersion header{min-height:44px;flex-wrap:nowrap}.immersion .mode{order:0;width:auto}.immersion .brand{display:none}.immersion .studio .tools{display:none}.immersion .studio .device-wrap{width:min(76cqw,calc(100cqh - 44px))}}
