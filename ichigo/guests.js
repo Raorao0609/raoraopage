@@ -21,8 +21,9 @@ function counterView(){
  let n=db.n%8,g=customers[n],o=order(),k=kindOfOrder()
  const cn=['今天想吃','庆生想订','野餐带一份','给妈妈一份','派对想要','下午茶想吃','去公园带份','演出后想吃'][n]+'<b>'+menu[k][0]+'</b>！'
  const en='<b>'+menu[k][1]+'</b>'+[', please!',' for a birthday!',' for our picnic!',' for Mum!',' for our party!',' for tea!',' for the park!',' after my recital!'][n]
- const details=o[1].replace('蛋糕。','。')
- main.innerHTML=visitor(n)+'<div class="paper dialogue request"><div class="tag">'+icon('heart')+dual(g[0],g[1])+'</div><div class="copy"><p>'+dual(cn+'<br>'+details,en+'<br>'+g[3])+'</p></div><div class="sample"><canvas width="400" height="400" aria-label="甜品示例"></canvas></div><div class="dialogBtns">'+btn('accept',icon('cake')+'接单制作','primary')+btn('free',icon('bag')+'自由裱花','secondary')+'</div></div>'
+ const badge='<span class="difficulty tier-'+o.tier+'">'+dual(...difficultyNames[o.tier])+'</span>'
+ const reward=o.bonus?'<span class="orderBonus">'+dual('满单 +'+o.bonus+' 金币','Perfect order +'+o.bonus+' coins')+'</span>':''
+ main.innerHTML=visitor(n)+'<div class="paper dialogue request"><div class="tag">'+icon('heart')+dual(g[0],g[1])+'</div><div class="copy"><p>'+dual(cn,en)+'</p><div class="requestDetails">'+orderDetails(o)+'</div><div class="orderMeta">'+badge+reward+'</div></div><div class="sample"><canvas width="400" height="400" aria-label="甜品示例"></canvas></div><div class="dialogBtns">'+btn('accept',icon('cake')+'接单制作','primary')+btn('free',icon('bag')+'自由裱花','secondary')+'</div></div>'
  sample()
 }
 function farewell(a,b,baked){
@@ -31,7 +32,7 @@ function farewell(a,b,baked){
  const en=(!a?'Check the topping count. ':'')+(!b?'Check the cream flavour. ':'')+(!baked?'Stop in the green zone.':'')
  const name=dual(guest[0],guest[1])
  const comment=dual(cn?'谢谢你，下次见！':'好喜欢这份甜品！',cn?'Thank you! See you soon.':'I love it!')
- main.innerHTML=visitor(db.n-1,true,last.box)+'<div class="paper dialogue receipt"><div class="tag">'+icon('heart')+name+'</div><div class="copy"><p>'+comment+'</p><div class="earned">'+last.text+tipDetail(last)+'</div><div class="tip">'+dual(cn,en)+'</div></div><div class="sample"><canvas width="400" height="400" aria-label="甜品示例"></canvas></div><div class="dialogBtns">'+btn('nextGuest',db.n%3?'下一位顾客':'开始新一天','primary',true)+btn('save0','保存图片','secondary')+'</div></div>'
+ main.innerHTML=visitor(db.n-1,true,last.box)+'<div class="paper dialogue receipt"><div class="tag">'+icon('heart')+name+'</div><div class="copy"><p>'+comment+'</p><div class="earned">'+last.text+tipDetail(last)+bonusDetail(last)+'</div><div class="tip">'+dual(cn,en)+'</div></div><div class="sample"><canvas width="400" height="400" aria-label="甜品示例"></canvas></div><div class="dialogBtns">'+btn('nextGuest',db.n%3?'下一位顾客':'开始新一天','primary',true)+btn('save0','保存图片','secondary')+'</div></div>'
  drawTo($('.receipt canvas'),c=>cake(c,last.design,-1,last.kind||0))
  const receipt=$('.receipt'),next=$('[data-id=nextGuest]')
  setTimeout(()=>{

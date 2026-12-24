@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],game=$('#game'),main=$('main'),dlg=$('dialog')
-const orders=[
+const legacyOrders=[
  ['今天想吃<b>草莓奶油蛋糕</b>！','请放上 <b>3 颗草莓</b>，再挤点奶油吧。',0,3,0,0],
  ['要给好朋友过生日啦！','她想要 <b>4 颗蓝莓</b> 和<b>草莓奶油</b>。',1,4,1,1],
  ['今天要和姐姐去野餐。','请做一份有 <b>3 朵小花</b> 的<b>抹茶奶油</b>蛋糕。',2,3,3,2],
@@ -16,7 +16,44 @@ try{let data=JSON.parse(localStorage.getItem(key));if(data?.book&&data.extras)db
 let s=db.s,tool=s?.tool??'star',color=s?.color??0,sz=s?.sz??105,sel=-1,past=[],future=[],whisk={x:285,y:325},gesture=null,anim=0,toastTimer,ac,failed=false
 const historyKey=key+'.undo'
 try{let h=JSON.parse(sessionStorage.getItem(historyKey));if(s&&h&&h.rev===s.rev){past=h.past;future=h.future}}catch{}
-const order=()=>orders[db.n%orders.length],good=()=>s.bake>=60&&s.bake<=85,step=()=>s?.page||0
+// A stable daily mix of simple, mixed and deluxe orders.
+// All mandatory toppings in new orders are initially unlocked.
+const recipeDeck=[
+ [
+  [[[0,3]],null], [[[1,4]],1], [[[2,3]],3], [[[4,2]],2],
+  [[[7,4]],4], [[[3,3]],0], [[[0,4]],1], [[[1,3]],null]
+ ],[
+  [[[0,3],[1,2]],0], [[[7,3],[4,2]],1], [[[2,3],[3,2]],3],
+  [[[0,2],[4,3]],4], [[[1,3],[2,2]],4], [[[7,3],[3,2]],2],
+  [[[0,3],[2,2]],1], [[[1,4],[4,1]],0]
+ ],[
+  [[[0,3],[1,3],[2,2]],1], [[[7,3],[4,2],[3,2]],2],
+  [[[0,2],[2,3],[3,2]],0], [[[1,3],[7,3],[4,1]],4],
+  [[[0,3],[4,2],[2,2]],1], [[[1,3],[2,3],[3,2]],3],
+  [[[7,2],[0,3],[2,2]],0], [[[1,3],[4,2],[3,2]],4]
+ ]
+]
+const difficultyNames=[['简单订单','Simple order'],['搭配订单','Mixed order'],['精致订单','Deluxe order']]
+const toppingEnglish=['strawberry','blueberry','daisy','mint sprig','heart','pearl','cookie','cherry']
+const toppingPlurals=['strawberries','blueberries','daisies','mint sprigs','hearts','pearls','cookies','cherries']
+const units=['颗','颗','朵','片','颗','颗','块','颗']
+const creamEnglish=['vanilla','strawberry','chocolate','matcha','taro']
+function recipeFor(n,legacy=false){
+ if(legacy){const [,,t,count,k]=legacyOrders[n%legacyOrders.length];return {toppings:[[t,count]],cream:n%legacyOrders.length===0?null:k,tier:0,bonus:0,legacy:true}}
+ const day=Math.floor(n/3),slot=n%3,tier=(slot+Math.floor(day%6/2))%3
+ const deck=recipeDeck[tier], [toppings,cream]=deck[day%deck.length]
+ return {toppings,cream,tier,bonus:[0,8,16][tier]}
+}
+const order=()=>recipeFor(db.n,!!s&&!s.free&&!s.orderVersion)
+const good=()=>s.bake>=60&&s.bake<=85,step=()=>s?.page||0
+function orderDetails(o){
+ const cn=o.toppings.map(([t,num])=>'<b>'+num+units[t]+fruits[t]+'</b>').join('、')
+ const en=o.toppings.map(([t,num])=>'<b>'+num+' '+(num===1?toppingEnglish[t]:toppingPlurals[t])+'</b>').join(' · ')
+ return dual(cn+' · <b>'+(o.cream===null?'任意':colors[o.cream])+'奶油</b>',en+' · <b>'+(o.cream===null?'any':creamEnglish[o.cream])+' cream</b>')
+}
+function bonusDetail(b){
+ return b.bonus?'<span class="earnedBonus">'+dual(' · 含满单奖励 +'+b.bonus,' · Includes bonus +'+b.bonus)+'</span>':''
+}
 function save(){
 if(s){s.rev=Date.now();s.tool=tool;s.color=color;s.sz=sz}
 db.s=s
@@ -36,22 +73,32 @@ function ib(id,n,label){return btn(id,icon(n),'circle',false,'aria-label="'+labe
 function head(){
 $('header').innerHTML=(outside?portfolioLink():'<div class="brand">'+icon('berry')+'<div><strong>莓日洋菓子店</strong><small>いちご日和</small></div></div>')+'<div class="hud"><div class="stats"><span class="inline day">'+icon('day')+'第 '+(1+Math.floor(db.n/3))+' 天</span><i></i>'+btn('store',icon('coin')+db.money+dual('商店','Shop'),'coinBtn')+'</div>'+ (outside?'':ib('home','home',s?'返回店外，保留进度':'返回店外'))+languageButton()+ib('album','book','甜品手账')+musicButton()+ib('sound',db.mute?'mute':'sound',db.mute?'开启音效':'关闭音效')+'</div>'}
 function sample(){
-let o=order(),a=[]
-for(let i=0;i<15;i++){let t=i*TAU/15;a.push({p:[[300+Math.sin(t)*168,292+Math.cos(t)*168,1.17,t]],color:o[4],star:true})}
-for(let i=0;i<o[3];i++){let t=i*TAU/o[3];a.push({x:300+Math.sin(t)*66,y:294-Math.cos(t)*66,a:t*.3,t:o[2],s:1.42})}
-drawTo($('.sample canvas'),c=>cake(c,a,-1,kindOfOrder()))}
+ const o=order(),a=[],pieces=[]
+ for(let i=0;i<15;i++){let t=i*TAU/15;a.push({p:[[300+Math.sin(t)*168,292+Math.cos(t)*168,1.17,t]],color:o.cream??0,star:true})}
+ // Alternate topping types around the center instead of stacking groups.
+ const left=o.toppings.map(([t,n])=>({t,n}))
+ while(left.some(x=>x.n>0))for(const x of left)if(x.n>0){pieces.push(x.t);x.n--}
+ const radius=pieces.length>5?100:pieces.length>3?84:64
+ const size=pieces.length>6?.84:pieces.length>4?1:1.3
+ pieces.forEach((id,i)=>{let t=i*TAU/pieces.length;a.push({x:300+Math.sin(t)*radius,y:292-Math.cos(t)*radius,a:.22*Math.sin(t),t:id,s:size})})
+ drawTo($('.sample canvas'),c=>cake(c,a,-1,kindOfOrder()))}
 function shop(){counterView()}
 function requirements(){
-let [,,t,n,k]=order(),count=s.design.filter(x=>x.t===t).length,has=s.design.some(x=>x.p&&(db.n%orders.length===0||x.color===k))
-return [count>=n,has,good(),count,n,t,k]}
+ const o=order(),progress=o.toppings.map(([t,n])=>({t,n,count:s.design.filter(x=>x.t===t).length}))
+ const has=s.design.some(x=>x.p?.length&&(o.cream===null||x.color===o.cream))
+ return [progress.every(p=>p.count>=p.n),has,good(),progress,o]
+}
 function checklist(){
-let el=$('.order');if(!el)return
-if(s.free){el.innerHTML=icon('heart').replace('#fff6e5','#fa8497')+nameOf(s.kind||0)+dual(' · 自由创作',' · Free play');return}
-let [fruitOK,creamOK,baked,count,n,t,k]=requirements()
-el.innerHTML='<b class="'+(fruitOK?'pass':'')+'">'+fruits[t]+' '+count+' / '+n+'</b><b class="'+(creamOK?'pass':'')+'">'+(db.n%orders.length===0?'任意':colors[k])+'奶油</b><b class="'+(baked?'pass':'')+'">'+(baked?'火候刚好':s.bake>85?'偏久':'偏早')+'</b>'}
+ const el=$('.order');if(!el)return
+ if(s.free){el.innerHTML=icon('heart').replace('#fff6e5','#fa8497')+nameOf(s.kind||0)+dual(' · 自由创作',' · Free play');return}
+ const [fruitOK,creamOK,baked,progress,o]=requirements()
+ const cream=o.cream
+ el.innerHTML=progress.map(({t,n,count})=>'<b class="'+(count>=n?'pass':'')+'">'+dual(fruits[t]+' '+count+'/'+n,toppingEnglish[t]+' '+count+'/'+n)+'</b>').join('')+
+ '<b class="'+(creamOK?'pass':'')+'">'+dual((cream===null?'任意':colors[cream])+'奶油',(cream===null?'Any':creamEnglish[cream])+' cream')+'</b><b class="'+(baked?'pass':'')+'">'+dual(baked?'火候刚好':s.bake>85?'偏久':'偏早',baked?'Perfect bake':s.bake>85?'Overdone':'Underdone')+'</b>'
+}
 function resetTools(){sel=-1;past=[];future=[];tool='star';color=0;sz=105}
 function start(free,kind=kindOfOrder(),full=false){
- s=fresh(free);s.kind=kind;s.full=full;s.prep=[]
+ s=fresh(free);s.orderVersion=2;s.kind=kind;s.full=full;s.prep=[]
  if(full)s.page=1
  if(kind)s.pour=100
  resetTools();render()
@@ -248,16 +295,17 @@ drawTo(canvas,c=>cake(c,d,-1,k))
 let a=document.createElement('a');a.href=canvas.toDataURL();a.download=(english?'Ichigo-Biyori-':'莓日洋菓子店-')+Date.now()+'.png';a.click()}
 function detail(i){
 let b=db.book[i]
-modal(nameOf(b.kind||0),'<canvas class="photo" width="720" height="720"></canvas><p>'+b.text+tipDetail(b)+' · '+ribbons[b.box]+'礼盒</p>'+bar(btn('album','返回手账')+btn('save'+i,'保存图片','primary')))
+modal(nameOf(b.kind||0),'<canvas class="photo" width="720" height="720"></canvas><p>'+b.text+tipDetail(b)+bonusDetail(b)+' · '+ribbons[b.box]+'礼盒</p>'+bar(btn('album','返回手账')+btn('save'+i,'保存图片','primary')))
 drawTo($('.photo'),c=>cake(c,b.design,-1,b.kind||0))}
 function finish(){
 const tip=liveTip()
 if(!settlePantry()){toast(plateLabel('请先补货','Please restock first.'));return}
-let [fruitOK,creamOK,baked]=requirements(),stars=Number(fruitOK)+Number(creamOK)+Number(baked),earn=15+stars*10+tip
+let [fruitOK,creamOK,baked,progress,o]=requirements(),stars=Number(fruitOK)+Number(creamOK)+Number(baked)
+const bonus=!s.free&&stars===3?o.bonus:0,earn=15+stars*10+tip+bonus
 let free=s.free,day=Math.floor(db.n/3)+1
 let name=free?'自由创作':'第 '+day+' 天 · 第 '+(db.n%3+1)+' 单'
 let text=free?'我的创作':('★'.repeat(stars)+'☆'.repeat(3-stars)+' · 收入 '+earn+' 金币')
-db.book.unshift({name,text,tip,kind:s.kind||0,box:s.box,design:s.design});db.book.length=Math.min(12,db.book.length)
+db.book.unshift({name,text,tip,bonus,kind:s.kind||0,box:s.box,design:s.design});db.book.length=Math.min(12,db.book.length)
 if(!free){db.money+=earn;db.n++;restock()}
 s=null;resetTools();render(true);chime(2)
 if(!free){farewell(fruitOK,creamOK,baked);return}

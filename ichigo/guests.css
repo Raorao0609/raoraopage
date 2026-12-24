@@ -143,3 +143,22 @@ dialog:has(.menuGrid){width:min(630px,94vw);padding:clamp(16px,3vw,28px)}
 .menuGrid button:nth-child(4){grid-column:2/span 2}
 .menuGrid canvas{width:min(100%,18svh);aspect-ratio:1}
 @media(max-width:500px){.menuGrid{gap:9px;grid-template-columns:repeat(2,1fr)}.menuGrid button,.menuGrid button:nth-child(4){grid-column:auto;font-size:14px}.menuGrid canvas{width:min(100%,12svh)}.menuGrid button:last-child{grid-column:1/-1;flex-direction:row}}
+
+/* Multi-topping requests: compact on small screens, with wrapping checklist. */
+.request .copy{min-width:0}
+.requestDetails{font-size:clamp(15px,1.25vw,19px);line-height:1.65;color:#80514d;overflow-wrap:anywhere}
+.requestDetails b{color:#b44c63;font-weight:800}
+.orderMeta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;margin-top:8px;font-size:13px;font-weight:750}
+.difficulty{display:inline-flex;align-items:center;border-radius:12px;padding:3px 8px;line-height:1.4}
+.tier-0{background:#e5f5e9;color:#398066}
+.tier-1{background:#fff0d7;color:#aa7235}
+.tier-2{background:#f3e7fa;color:#9162a9}
+.orderBonus,.earnedBonus{color:#a26b30}
+.order{box-sizing:border-box;max-width:100%;min-width:0;line-height:1.4}
+.order b{white-space:nowrap}
+@media(max-width:720px){
+ .requestDetails{font-size:14px;line-height:1.55}
+ .orderMeta{font-size:12px;margin-top:5px}
+ .order{gap:4px 8px;padding:5px 10px;font-size:13px;border-radius:18px}
+ html[lang=en] .order{font-size:12px}
+}
