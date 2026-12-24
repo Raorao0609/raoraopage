@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>蓝染心事 · 方巾染坊</title><link rel="preload" as="image" href="preview/02.webp" fetchpriority="high"><link rel="preload" as="image" href="preview/08.webp" fetchpriority="high"><link rel="preload" as="image" href="preview/06.webp" fetchpriority="high"><style>
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>蓝染心事 · 方巾染坊</title><style>
 .sample,.rack img,.mini,.square.result{background-color:#dceaf8;background-image:repeating-linear-gradient(45deg,#ffffff42 0 1px,transparent 1px 4px)}
 @media(prefers-reduced-motion:no-preference){.textile-ready{animation:clothIn .32s ease-out both}@keyframes clothIn{from{opacity:.25}to{opacity:1}}}
 
@@ -84,7 +84,7 @@ html[data-workshop-input="keyboard"] #app h1[tabindex="-1"]:focus{outline:3px so
 .bubu-link,.bubu-dialog button{-webkit-tap-highlight-color:transparent}
 html[data-workshop-input="pointer"] :is(.bubu-link,.bubu-dialog button):focus{outline:none}
 html[data-workshop-input="keyboard"] :is(.bubu-link,.bubu-dialog button):focus{outline:3px solid #bd621c;outline-offset:4px}
-</style><link rel="stylesheet" href="style.css"><header><div class="brand"></div><nav><a id="portfolio"></a><button id="restart"></button><button id="toggle"></button></nav></header><main id="app"></main><footer></footer><script src="lang.js"></script><script>
+</style><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="atelier.css"><header><div class="brand"></div><nav><a id="portfolio"></a><button id="restart"></button><button id="toggle"></button></nav></header><main id="app"></main><footer></footer><script src="lang.js"></script><script>
 document.addEventListener('load',event=>{
  if(event.target.matches?.('.sample,.rack img,.mini,.square.result'))event.target.classList.add('textile-ready')
 },true)
@@ -132,14 +132,54 @@ function image(n,c='',alt=tr('蓝染布样',"Indigo textile")){const original=c.
 const url=original?images[n-1]:images[n-1].replace('assets/','preview/')
 const flags=hero||original?'fetchpriority="high"':'loading="lazy" fetchpriority="low"'
 return '<img decoding="async" '+flags+' class="'+c+'" src="'+url+'" alt="'+alt+'">'}
-function screen(step,title,desc,board,hero=false){stepNow=step;app.innerHTML=(hero?'':'<nav class="progress" aria-label="'+tr("体验进度","Progress")+'">'+steps.map((s,i)=>'<span class="'+(i===step?'on':'')+'">'+s+'</span>').join('')+'</nav>')+'<div class="grid '+(hero?'hero':'')+'"><section class="copy"><span class="cap">'+(hero?'Indigo Mood Atelier':steps[step])+'</span><h1 tabindex="-1">'+title+'</h1><p class="lead">'+desc+'</p><div id="controls"></div></section><div class="board">'+board+'</div></div>';window.scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
+function screen(step,title,desc,board,hero=false){stepNow=step;app.dataset.station=['cover','pick','dye','tie','untie','result'][step+1];app.innerHTML=(hero?'':'<nav class="progress" aria-label="'+tr("体验进度","Progress")+'">'+steps.map((s,i)=>'<span class="'+(i===step?'on':'')+'">'+s+'</span>').join('')+'</nav>')+'<div class="grid '+(hero?'hero':'')+'"><section class="copy"><span class="cap">'+(hero?'Indigo Mood Atelier':steps[step])+'</span><h1 tabindex="-1">'+title+'</h1><p class="lead">'+desc+'</p><div id="controls"></div></section><div class="board">'+board+'</div></div>';window.scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true})}
 function controls(){return document.querySelector('#controls')}
 function el(tag,cls,parent){const e=document.createElement(tag);e.className=cls;parent.append(e);return e}
 function button(label,fn,cls='btn',parent=controls()){let b=el('button',cls,parent);b.textContent=label;b.onclick=fn;return b}
-function gallery(){const e=el('section','',app);e.innerHTML='<div class="rule"><h2>'+tr('方巾样本','Scarf collection')+'</h2><small>'+tr('共 13 款','13 patterns')+'</small></div><div class="rack">'+images.map((_,i)=>image(i+1,'',names[i])).join('')+'</div>'}
-function cover(){screen(-1,tr('把今天的心情<br>染成一方蓝',"What shade of blue are you today?"),tr('拾一张布签，把心情浸入靛蓝。等布结解开，看看哪一块方巾和今天的你相像。',"Choose a mood, dip your cloth in indigo and untie the knots to reveal your scarf."),'<div class="collage">'+image(2,'sample s1')+image(8,'sample s2')+image(6,'sample s3')+'</div>',true);const a=el('div','actions',controls());button(tr('开始染布',"Start dyeing"),pick,'btn',a);button(tr('说不清，盲抽一条',"Surprise me"),blind,'back',a);gallery()}
-function pick(){random=false;screen(0,tr('拾一张心情布签',"Pick a mood"),tr('此刻，哪句话最像你？',"Which line sounds most like you right now?"),'<div class="collage">'+image(3,'sample s1')+image(13,'sample s2')+image(2,'sample s3')+'</div>');let box=el('div','choices',controls());groups.forEach(group=>button(tr(group[1],moodsEN[groups.indexOf(group)]),()=>{g=group;level=3;method='捆缚';word='';dye()},'choice',box))}
-function dye(){screen(1,tr('让布角浸入蓝里',"Dip into indigo"),g===groups[3]?tr('你现在有多投入手头这件事？',"How absorbed are you in what you’re doing?"):g===groups[0]?tr('这份喜欢，今天有多浓？',"How strong is that flutter today?"):tr('这份心情，今天有多明显？',"How strongly do you feel it today?"),'<div class="square dip" style="background:repeating-linear-gradient(90deg,#fff 0 3px,#e9e5dd 4px)"></div><div class="vat"></div><span class="tag" id="depth"></span>');let input=el('input','',controls());input.type='range';input.min=1;input.max=6;input.value=level;input.setAttribute('aria-label',tr('染色次数',"Number of dips"));let ends=el('div','ends',controls());ends.innerHTML=tr('<span>1 次</span><span>6 次</span>','<span>1 dip</span><span>6 dips</span>');function update(){level=+input.value;document.querySelector('.dip').style.setProperty('--drop',level*13+'px');document.querySelector('#depth').textContent=tr('浸染 '+level+' 次 / 共六档','Dip '+level+' of 6');document.querySelector('.vat').style.opacity=.50+.08*level}input.oninput=update;update();button(tr('提起布角',"Lift the cloth"),texture,'btn',el('div','actions',controls()));button(tr('重选布签',"Change mood"),pick,'back')}
+function cover(){screen(-1,tr('把今天的心情<br>染成一方蓝',"What shade of blue are you today?"),tr('拾一张布签，把心情浸入靛蓝。等布结解开，看看哪一块方巾和今天的你相像。',"Choose a mood, dip your cloth in indigo and untie the knots to reveal your scarf."),'<img class="atelier-hero" src="assets/workbench.webp" fetchpriority="high" alt="'+tr('窗边的白棉布与靛蓝染缸','White cotton and an indigo vat in the window light')+'">',true);const a=el('div','actions',controls());button(tr('开始染布',"Start dyeing"),pick,'btn',a);button(tr('说不清，盲抽一条',"Surprise me"),blind,'back',a)}
+function pick(){
+ random=false;
+ screen(0,tr('拾一张心情布签','Pick a mood'),tr('此刻，哪句话最像你？','Which line sounds most like you right now?'),'');
+ const display=el('div','mood-display',app.querySelector('.board'));
+ groups.forEach((group,i)=>{
+  const tag=button('',()=>{
+   g=group;level=3;method='捆缚';word='';dye();
+  },'mood-tag',display);
+  el('span','tag-fabric',tag).setAttribute('aria-hidden','true');
+  el('strong','',tag).textContent=feeling(group[0]);
+  el('span','tag-quote',tag).textContent=tr(group[1],moodsEN[i]);
+ });
+}
+function stageControl(label,board){
+ const panel=el('div','stage-control',board);
+ const caption=el('label','stage-label',panel);
+ caption.htmlFor='stage-range';caption.textContent=label;
+ const meter=el('output','stage-value',panel);
+ meter.htmlFor='stage-range';
+ const range=el('input','',panel);range.type='range';range.id='stage-range';
+ return {range,meter};
+}
+function dye(){
+ const desc=g===groups[3]?tr('你现在有多投入手头这件事？','How absorbed are you in what you’re doing?'):g===groups[0]?tr('这份喜欢，今天有多浓？','How strong is that flutter today?'):tr('这份心情，今天有多明显？','How strongly do you feel it today?');
+ screen(1,tr('让布角浸入蓝里','Dip into indigo'),desc,
+  '<div class="dye-scene" aria-hidden="true"><div class="bath-photo"><i class="ink-front"></i></div></div>');
+ const board=app.querySelector('.board');
+ const ticket=el('p','mood-ticket',controls());ticket.textContent=tr('拾得布签 · ','Mood tag · ')+feeling(g[0]);
+ const {range,meter}=stageControl(tr('浸染次数','Number of dips'),board);
+ range.min=1;range.max=6;range.value=level;
+ function update(){
+  level=Number(range.value);
+  board.style.setProperty('--ink-line',(54-level*7)+'%');
+  board.style.setProperty('--saturation',(.28 + level*.11).toFixed(2));
+  board.style.setProperty('--wet-blue',['#6498bd','#467ea8','#296a97','#195d92','#134a83','#163770'][level-1]);
+  range.style.setProperty('--fill',(level-1)*20+'%');
+  meter.value=level+' / 6';
+ }
+ range.oninput=update;update();
+ const actions=el('div','actions',controls());
+ button(tr('提起布角','Lift the cloth'),texture,'btn',actions);
+ button(tr('重选布签','Change mood'),pick,'back',actions);
+}
 function matchedPattern(){
  const [mood,,ids]=g;
  if(ids.length===1)return ids[0];
@@ -149,7 +189,7 @@ function matchedPattern(){
  return ids[bound?1:0];
 }
 function texture(){
- screen(2,tr('给这份心情扎个结',"Tie a knot"),tr('选一种扎结方式，再挑一句贴近此刻的心情短词。每个字对应一个扎结点。',"Choose how to tie your cloth, then pick a phrase. Each knot stands for one character in the original Chinese phrase."),'<div class="clothDemo"><div id="knots"></div></div><span class="tag" id="recipe"></span>');
+ screen(2,tr('给这份心情扎个结',"Tie a knot"),tr('选一种扎结方式，再挑一句贴近此刻的心情短词。每个字对应一个扎结点。',"Choose how to tie your cloth, then pick a phrase. Each knot stands for one character in the original Chinese phrase."),'<div class="clothDemo"><div id="knots" aria-hidden="true"></div></div><span class="tag" id="recipe"></span>');
  function options(title,items,get,set){
    let field=el('fieldset','',controls());el('legend','',field).textContent=title;
    for(const item of items){
@@ -177,7 +217,7 @@ function texture(){
    const cloth=app.querySelector('.clothDemo');cloth.classList.toggle('fold',method==='折叠');
    
    const knots=app.querySelector('#knots');knots.replaceChildren();
-   for(let i=0;i<Math.min(n,6);i++)el('i','tie',knots);
+   for(let i=0;i<n;i++)el('i','tie',knots);
    app.querySelectorAll('[data-option]').forEach(btn=>{const active=method===btn.dataset.option;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',active)});
    next.disabled=!terms[g[0]].includes(word);
    app.querySelector('#recipe').textContent=next.disabled?tr('请选择心情短词',"Choose a phrase"):styleName(method)+' · '+n+tr(' 个扎结点',' knots');
@@ -186,9 +226,21 @@ function texture(){
 }
 function blind(){random=true;id=1+Math.floor(Math.random()*13);g=groups.find(x=>x[2].includes(id));knot()}
 function knot(){
- const upcoming=new Image();upcoming.src=images[id-1]
- screen(3,tr('慢慢抽出棉线',"Pull the thread"),random?tr('今天偶遇的方巾就在布结里。',"Slide to the right to unwrap your surprise."):tr('布已经叠好。沿着棉线往右拉，让方巾慢慢展开。',"Slide the thread to the right and watch your scarf unfold."),'<div class="bound" aria-hidden="true"><i class="cordLoop"></i></div>');let slider=el('input','',controls());slider.type='range';slider.min=0;slider.max=100;slider.value=0;slider.setAttribute('aria-label',tr('向右抽出棉线',"Pull the thread to the right"));slider.oninput=()=>{document.querySelector('.bound').style.setProperty('--draw',Number(slider.value)/100);if(+slider.value===100)result()};button(tr('点一下解结',"Untie with one tap"),result,'back');if(!random)button(tr('调整扎结',"Change knots"),texture,'back')}
-
+ screen(3,tr('慢慢抽出棉线','Pull the thread'),random?tr('今天偶遇的方巾就在布结里。','Your surprise scarf is waiting inside the bundle.'):tr('沿着棉线往右拉，最后一个结松开时，就能看见你的纹样。','Slide the thread all the way to the right to reveal your scarf.'),
+  '<div class="unwrapping" aria-hidden="true"><div class="folded-pattern"><i class="fold-shadow"></i><i class="thread-h"></i><i class="thread-v"></i><i class="thread-bow"></i></div></div>');
+ const board=app.querySelector('.board');
+ const {range,meter}=stageControl(tr('向右抽出棉线','Pull the thread to the right'),board);
+ range.min=0;range.max=100;range.value=0;meter.value='0%';
+ range.oninput=()=>{
+  const value=Number(range.value);
+  board.style.setProperty('--release',value/100);
+  range.style.setProperty('--fill',value+'%');meter.value=value+'%';
+  if(value===100)result();
+ };
+ const actions=el('div','actions',controls());
+ button(tr('点一下解结','Untie with one tap'),result,'btn',actions);
+ if(!random)button(tr('调整扎结','Change knots'),texture,'back',actions);
+}
 function showGuardian(mood){
  const poses={心动:'抱着蓝染爱心，偷偷笑起来。',焦虑:'被绳结绕住了，额头冒出一滴汗。',放空:'软软地坐在云朵上，发一会儿呆。',专注:'摊开书本，认真写下眼前的想法。',疗愈:'闭上眼睛，把缝补好的爱心抱紧。',上头:'张开双手，开心得跳了起来。',摆烂:'把格纹毯子拉过来，软趴趴地躺一会儿。',社恐:'躲进蓝染布里，悄悄看一眼外面。'};
  function portrait(parent){
@@ -235,6 +287,12 @@ function result(){
  const picture=image(id,'square result',feeling(g[0])+' · '+names[id-1]);
  screen(4,names[id-1],details[id-1],picture+'<span class="tag">'+tr('第 ','No. ')+String(id).padStart(2,'0')+tr(' 款','')+'</span>');
  app.querySelector('.cap').textContent=tr('方巾卡 · 主情绪：','Scarf card · ')+feeling(g[0]);
+ const board=app.querySelector('.board');
+ const slip=el('figure','scarf-slip',board);
+ slip.append(board.querySelector('.result'));
+ const label=el('figcaption','sample-caption',slip);
+ el('strong','',label).textContent=names[id-1];
+ label.append(board.querySelector('.tag'));
  showGuardian(g[0]);
 
  const note=el('p','record',controls());
