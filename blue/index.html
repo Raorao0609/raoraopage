@@ -136,7 +136,11 @@ function screen(step,title,desc,board,hero=false){stepNow=step;app.dataset.stati
 function controls(){return document.querySelector('#controls')}
 function el(tag,cls,parent){const e=document.createElement(tag);e.className=cls;parent.append(e);return e}
 function button(label,fn,cls='btn',parent=controls()){let b=el('button',cls,parent);b.textContent=label;b.onclick=fn;return b}
-function cover(){screen(-1,tr('把今天的心情<br>染成一方蓝',"What shade of blue are you today?"),tr('拾一张布签，把心情浸入靛蓝。等布结解开，看看哪一块方巾和今天的你相像。',"Choose a mood, dip your cloth in indigo and untie the knots to reveal your scarf."),'<img class="atelier-hero" src="assets/workbench.webp" fetchpriority="high" alt="'+tr('窗边的白棉布与靛蓝染缸','White cotton and an indigo vat in the window light')+'">',true);const a=el('div','actions',controls());button(tr('开始染布',"Start dyeing"),pick,'btn',a);button(tr('说不清，盲抽一条',"Surprise me"),blind,'back',a)}
+function gallery(){
+ const section=el('section','scarf-gallery',app);
+ section.innerHTML='<div class="rule"><h2>'+tr('方巾样本','Scarf collection')+'</h2><small>'+tr('共 13 款','13 patterns')+'</small></div><div class="rack">'+images.map((_,i)=>'<img decoding="async" loading="eager" fetchpriority="low" src="'+images[i].replace('assets/','preview/')+'" alt="'+tr('蓝染布样 '+(i+1),'Indigo textile '+(i+1))+'">').join('')+'</div>';
+}
+function cover(){screen(-1,tr('把今天的心情<br>染成一方蓝',"What shade of blue are you today?"),tr('拾一张布签，把心情浸入靛蓝。等布结解开，看看哪一块方巾和今天的你相像。',"Choose a mood, dip your cloth in indigo and untie the knots to reveal your scarf."),'<img class="atelier-hero" src="assets/workbench.webp" fetchpriority="high" alt="'+tr('窗边的白棉布与靛蓝染缸','White cotton and an indigo vat in the window light')+'">',true);const a=el('div','actions',controls());button(tr('开始染布',"Start dyeing"),pick,'btn',a);button(tr('说不清，盲抽一条',"Surprise me"),blind,'back',a);gallery()}
 function pick(){
  random=false;
  screen(0,tr('拾一张心情布签','Pick a mood'),tr('此刻，哪句话最像你？','Which line sounds most like you right now?'),'');
